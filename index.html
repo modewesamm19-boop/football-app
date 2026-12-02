@@ -331,6 +331,25 @@
       margin: 0
     }
 
+    .pitch-tools {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.6fr) minmax(170px, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      margin: 14px 0
+    }
+
+    .pitch-tools input,
+    .pitch-tools select {
+      margin: 0
+    }
+
+    @media(max-width:620px) {
+      .pitch-tools {
+        grid-template-columns: 1fr
+      }
+    }
+
     @media(max-width:620px) {
       .player-filters {
         grid-template-columns: 1fr
@@ -556,6 +575,16 @@
     <div id="message" role="status"></div>
     <section id="pitches" class="section active">
       <h2>الملاعب المتاحة</h2>
+      <div class="pitch-tools">
+        <input id="pitchSearch" type="search" placeholder="ابحث باسم الملعب أو موقعه..." oninput="renderPitches()">
+        <select id="pitchSort" aria-label="ترتيب الملاعب حسب السعر" onchange="renderPitches()">
+          <option value="default">الترتيب الافتراضي</option>
+          <option value="price-asc">السعر: من الأقل للأعلى</option>
+          <option value="price-desc">السعر: من الأعلى للأقل</option>
+        </select>
+        <button type="button" onclick="resetPitchFilters()">مسح البحث</button>
+      </div>
+      <p id="pitchCount" class="muted" aria-live="polite"></p>
       <div id="pitchList" class="grid">
         <p>جاري تحميل الملاعب...</p>
       </div>
@@ -722,11 +751,32 @@ async function loadPitches() {
     return;
   }
   pitches = data || [];
-  if (!pitches.length) {
-    container.innerHTML = "<p>لا توجد ملاعب حالياً.</p>";
+  renderPitches();
+}
+
+function renderPitches() {
+  const container = document.getElementById("pitchList");
+  const count = document.getElementById("pitchCount");
+  const query = (document.getElementById("pitchSearch")?.value || "").trim().toLocaleLowerCase("ar");
+  const sort = document.getElementById("pitchSort")?.value || "default";
+  const filtered = pitches.filter(pitch => [pitch.name, pitch.location]
+    .some(value => String(value || "").toLocaleLowerCase("ar").includes(query)));
+
+  if (sort === "price-asc") filtered.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+  if (sort === "price-desc") filtered.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+
+  if (count) count.textContent = `عدد الملاعب: ${filtered.length}`;
+  if (!filtered.length) {
+    container.innerHTML = `<p class="muted">${query ? "ما لقينا ملعب يطابق البحث." : "لا توجد ملاعب حالياً."}</p>`;
     return;
   }
-  container.innerHTML = pitches.map(pitch => `<div class="card"><h3>⚽ ${escapeHTML(pitch.name)}</h3><p class="muted">⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p class="price">${formatPrice(pitch.price)}</p><button class="primary" onclick="bookPitch(${Number(pitch.id)})">احجز الآن ←</button></div>`).join("");
+  container.innerHTML = filtered.map(pitch => `<div class="card"><h3>⚽ ${escapeHTML(pitch.name)}</h3><p class="muted">⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p class="price">${formatPrice(pitch.price)}</p><button class="primary" onclick="bookPitch(${Number(pitch.id)})">احجز الآن ←</button></div>`).join("");
+}
+
+function resetPitchFilters() {
+  document.getElementById("pitchSearch").value = "";
+  document.getElementById("pitchSort").value = "default";
+  renderPitches();
 }
 
 function bookPitch(pitchId) {
