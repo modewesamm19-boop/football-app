@@ -1,4 +1,4 @@
-const CACHE_NAME = "mal3ab-v1";
+const CACHE_NAME = "mal3ab-v4";
 
 const FILES_TO_CACHE = [
   "/football-app/",
