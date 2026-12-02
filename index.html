@@ -4,11 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#05090b">
+  <meta name="theme-color" content="#eaf6ff">
   <title>ملعبنا | MAL3AB</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
+    [hidden] {
+      display: none !important
+    }
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
 
     :root {
@@ -318,6 +321,108 @@
       margin: 4px 4px 0 0
     }
 
+    .auth-section {
+      max-width: 490px;
+      margin: clamp(22px, 6vh, 58px) auto
+    }
+
+    .auth-form {
+      width: 100%;
+      max-width: none;
+      margin: 0 auto;
+      padding: clamp(23px, 5vw, 38px);
+      border-color: rgba(66, 191, 132, .28);
+      border-radius: 24px;
+      background: linear-gradient(150deg, rgba(17, 36, 33, .98), rgba(10, 20, 21, .99) 72%);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .38), inset 0 1px rgba(255, 255, 255, .025)
+    }
+
+    .auth-form > p {
+      margin: 0 0 16px;
+      line-height: 1.8;
+      text-align: center;
+      color: #aebfba
+    }
+
+    .auth-form h2 {
+      justify-content: center;
+      margin-bottom: 5px;
+      color: #f2f6f3;
+      font-size: 25px
+    }
+
+    .auth-form h2:before { display: none }
+
+    .auth-form label {
+      margin: 14px 0 7px;
+      color: #d0ded6
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 5px;
+      margin: 20px 0 18px;
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 14px;
+      background: #091310
+    }
+
+    .auth-tabs button {
+      min-height: 43px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: #aab9b2
+    }
+
+    .auth-tabs button:hover { transform: none; background: rgba(255, 255, 255, .04) }
+
+    .auth-tabs button.active {
+      border-color: rgba(75, 196, 137, .28);
+      background: linear-gradient(135deg, #184c35, #123a2a);
+      color: #eafff2;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .2)
+    }
+
+    .auth-form input {
+      min-height: 49px;
+      border-color: rgba(114, 150, 130, .2);
+      border-radius: 12px;
+      background: #091310
+    }
+
+    .auth-form input:focus {
+      border-color: #45bc82;
+      box-shadow: 0 0 0 3px rgba(69, 188, 130, .13)
+    }
+
+    .auth-form .auth-submit {
+      width: 100%;
+      min-height: 50px;
+      margin: 22px 0 10px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #259b68, #16734b);
+      color: #f4fff8;
+      box-shadow: 0 8px 22px rgba(23, 123, 79, .2)
+    }
+
+    .auth-form .auth-switch {
+      width: 100%;
+      min-height: 46px;
+      margin: 0;
+      border-color: rgba(255, 255, 255, .08);
+      background: rgba(255, 255, 255, .025);
+      color: #d8e3dc
+    }
+
+    .auth-form input.auth-identifier,
+    .auth-form input.auth-code {
+      direction: ltr;
+      text-align: left
+    }
+
     .player-filters {
       display: grid;
       grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(150px, 1fr));
@@ -501,6 +606,10 @@
         padding: 20px 13px
       }
 
+      .auth-section { margin: 18px auto 32px }
+      .auth-form { padding: 23px 19px; border-radius: 20px }
+      .auth-form h2 { font-size: 23px }
+
       nav {
         position: fixed;
         top: auto;
@@ -548,22 +657,1427 @@
         transition-duration: .01ms !important
       }
     }
+
+    /* Calm, bright sky-blue theme */
+    :root {
+      --bg: #edf7ff;
+      --panel: #ffffff;
+      --panel2: #f4faff;
+      --green: #1685b5;
+      --mint: #147ea9;
+      --aqua: #139bc5;
+      --line: rgba(37, 126, 174, .16);
+      --muted: #60788d;
+      --white: #183247
+    }
+
+    body {
+      color: #183247;
+      background: radial-gradient(ellipse at 84% 0%, rgba(90, 190, 235, .22), transparent 42%), radial-gradient(ellipse at 0% 48%, rgba(165, 218, 246, .25), transparent 40%), #edf7ff
+    }
+
+    body:before { color: rgba(39, 135, 184, .045) }
+
+    header {
+      background: linear-gradient(135deg, rgba(255, 255, 255, .97), rgba(224, 243, 255, .94));
+      border-bottom-color: rgba(43, 133, 181, .18)
+    }
+
+    header:after {
+      border-color: rgba(54, 155, 201, .18);
+      box-shadow: 0 0 0 22px rgba(54, 155, 201, .045), 0 0 0 48px rgba(54, 155, 201, .03)
+    }
+
+    .brand-mark {
+      background: linear-gradient(145deg, #55c5ed, #238fc3);
+      box-shadow: 0 8px 25px rgba(35, 143, 195, .24)
+    }
+
+    header h1 { color: #17364c }
+    header h1 span { color: #138bb7 }
+    header p, #accountArea { color: #5d788b }
+
+    nav {
+      background: rgba(237, 247, 255, .94);
+      border-bottom-color: rgba(43, 133, 181, .16);
+      box-shadow: 0 8px 24px rgba(30, 87, 119, .05)
+    }
+
+    button {
+      border-color: rgba(31, 126, 171, .18);
+      background: linear-gradient(145deg, #e1f3ff, #d2ebfa);
+      color: #174663
+    }
+
+    button:hover {
+      border-color: #72bce0;
+      background: #cbeaff;
+      color: #103e5b
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #36acd8, #1689bd);
+      color: #fff;
+      box-shadow: 0 7px 18px rgba(23, 137, 189, .22)
+    }
+
+    button.danger { background: #c94b56; color: #fff }
+
+    .section h2 { color: #15577c }
+    .section h2:before {
+      background: linear-gradient(#39b6e4, #1689bd);
+      box-shadow: 0 0 14px rgba(40, 160, 209, .22)
+    }
+
+    .card, .form {
+      background: linear-gradient(145deg, rgba(255, 255, 255, .97), rgba(239, 249, 255, .98));
+      border-color: rgba(48, 139, 185, .18);
+      box-shadow: 0 14px 35px rgba(31, 88, 119, .09)
+    }
+
+    .card:after {
+      border-color: rgba(61, 166, 210, .12);
+      box-shadow: 0 0 0 13px rgba(61, 166, 210, .045), 0 0 0 27px rgba(61, 166, 210, .025)
+    }
+
+    .card h3, .match-form h3, .match-card h3 { color: #15577c }
+    .card p { color: #60788d }
+    .price { color: #1389b8 !important }
+
+    input, select, textarea {
+      border-color: rgba(58, 130, 164, .22);
+      background: #f8fcff;
+      color: #19394f
+    }
+
+    input::placeholder, textarea::placeholder { color: #8a9eac }
+    input:focus, select:focus, textarea:focus {
+      border-color: #38a9d5;
+      box-shadow: 0 0 0 3px rgba(56, 169, 213, .14)
+    }
+
+    label { color: #365b72 }
+    .muted { color: #60788d !important }
+    .status { color: #9a6a08 !important }
+    #message { color: #8b650d }
+
+    .auth-form {
+      background: linear-gradient(150deg, rgba(255, 255, 255, .99), rgba(239, 249, 255, .99) 72%);
+      border-color: rgba(48, 139, 185, .2);
+      box-shadow: 0 24px 70px rgba(31, 88, 119, .14), inset 0 1px #fff
+    }
+
+    .auth-form > p { color: #60788d }
+    .auth-form h2 { color: #19394f }
+    .auth-form label { color: #365b72 }
+
+    .auth-tabs {
+      border-color: rgba(58, 130, 164, .12);
+      background: #eaf5fc
+    }
+
+    .auth-tabs button { color: #61798a }
+    .auth-tabs button:hover { background: #deeff9 }
+    .auth-tabs button.active {
+      border-color: rgba(38, 141, 188, .2);
+      background: linear-gradient(135deg, #d3efff, #c2e6f8);
+      color: #15577c;
+      box-shadow: 0 4px 12px rgba(31, 88, 119, .08)
+    }
+
+    .auth-form input { border-color: rgba(58, 130, 164, .2); background: #f8fcff }
+    .auth-form input:focus { border-color: #38a9d5; box-shadow: 0 0 0 3px rgba(56, 169, 213, .14) }
+    .auth-form .auth-submit {
+      background: linear-gradient(135deg, #35acd7, #1689bd);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(23, 137, 189, .2)
+    }
+
+    .auth-form .auth-switch {
+      border-color: rgba(58, 130, 164, .16);
+      background: #f3f9fd;
+      color: #315b73
+    }
+
+    footer { color: #6d8798; border-top-color: rgba(43, 133, 181, .16) }
+
+    .time-overlay { background: rgba(26, 57, 77, .38) }
+    .time-box {
+      background: linear-gradient(145deg, #fff, #eef8ff);
+      border-color: rgba(48, 139, 185, .22);
+      box-shadow: 0 20px 70px rgba(22, 66, 91, .22)
+    }
+    .time-box h2 { color: #15577c }
+    .time-grid button { background: #dceffd; border-color: #c2e2f3; color: #174663 }
+    .booking-action.approve { background: #248f68; color: #fff }
+    .booking-action.reject { background: #c94b56; color: #fff }
+
+    @media(max-width:620px) {
+      nav {
+        border-color: rgba(43, 133, 181, .18);
+        background: rgba(244, 250, 255, .96);
+        box-shadow: 0 10px 32px rgba(30, 87, 119, .14)
+      }
+    }
+
+    /* Soft sky glass over the white surfaces */
+    header {
+      background: linear-gradient(125deg, rgba(255, 255, 255, .82), rgba(210, 239, 255, .7));
+      backdrop-filter: saturate(155%) blur(18px)
+    }
+
+    nav {
+      background: rgba(220, 241, 253, .72);
+      backdrop-filter: saturate(165%) blur(20px)
+    }
+
+    .card, .form, .auth-form, .time-box {
+      background: linear-gradient(145deg, rgba(255, 255, 255, .78), rgba(213, 239, 253, .62));
+      border-color: rgba(56, 151, 198, .25);
+      backdrop-filter: saturate(155%) blur(18px);
+      box-shadow: 0 16px 40px rgba(41, 110, 147, .1), inset 0 1px rgba(255, 255, 255, .88)
+    }
+
+    .auth-tabs, .auth-form input, .auth-form .auth-switch {
+      background: rgba(224, 243, 254, .68);
+      backdrop-filter: blur(12px)
+    }
+
+    .auth-tabs button.active {
+      background: linear-gradient(135deg, rgba(177, 225, 248, .88), rgba(203, 237, 253, .82));
+      border-color: rgba(47, 143, 190, .28)
+    }
+
+    button:not(.primary):not(.danger) {
+      background: linear-gradient(135deg, rgba(231, 246, 255, .84), rgba(203, 233, 249, .7));
+      backdrop-filter: blur(10px)
+    }
+
+    .time-grid button { background: rgba(210, 237, 252, .84) }
+
+    /* Mobile-first welcome screen inspired by the reference */
+    body.auth-view {
+      background: #fff;
+      color: #20242a
+    }
+
+    body.auth-view:before,
+    body.auth-view header,
+    body.auth-view footer { display: none }
+
+    body.auth-view main {
+      width: 100%;
+      max-width: 620px;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 25px max(25px, env(safe-area-inset-bottom))
+    }
+
+    body.auth-view #message { margin: 0 0 8px }
+    body.auth-view .auth-section { max-width: none; margin: 0 }
+
+    body.auth-view .auth-form {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100svh - 43px);
+      padding: 12px 0 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: clamp(40px, 8vh, 76px);
+      color: #1689bd;
+      font-size: 15px
+    }
+
+    .auth-brand span {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: #e6f6ff
+    }
+
+    .auth-brand strong { margin-inline-start: auto; margin-inline-end: 9px; color: #185675; letter-spacing: .4px }
+    .auth-brand:after {
+      content: "عربي";
+      display: grid;
+      place-items: center;
+      min-width: 58px;
+      height: 42px;
+      border-radius: 24px;
+      background: #e6f6ff;
+      color: #267da4;
+      font-size: 13px;
+      font-weight: 800
+    }
+
+    body.auth-view .auth-form h2 {
+      justify-content: flex-start;
+      margin: 0 0 4px;
+      color: #191c20;
+      text-align: right;
+      font-size: clamp(29px, 8vw, 36px);
+      line-height: 1.4
+    }
+
+    body.auth-view .auth-form > p {
+      margin: 0 0 34px;
+      color: #718096;
+      text-align: right;
+      font-size: 17px
+    }
+
+    body.auth-view .auth-tabs {
+      order: 0;
+      display: flex;
+      align-self: flex-start;
+      gap: 22px;
+      margin: 0 0 18px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent
+    }
+
+    body.auth-view .auth-tabs button,
+    body.auth-view .auth-tabs button:hover {
+      min-height: 36px;
+      padding: 4px 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #82909d;
+      box-shadow: none;
+      transform: none
+    }
+
+    body.auth-view .auth-tabs button.active {
+      color: #16875c;
+      box-shadow: inset 0 -2px #16875c
+    }
+
+    body.auth-view .auth-form label {
+      margin: 14px 0 9px;
+      color: #252b31;
+      font-size: 16px
+    }
+
+    .auth-phone-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 62px;
+      margin: 0 0 12px;
+      padding: 5px 10px;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      background: #f3f5f7;
+      direction: ltr
+    }
+
+    .auth-phone-field:focus-within {
+      border-color: #80c9aa;
+      box-shadow: 0 0 0 3px rgba(39, 157, 103, .1)
+    }
+
+    .auth-phone-field input.auth-identifier {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      margin: 0;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 12px;
+      outline: none;
+      background: transparent;
+      color: #20242a;
+      font-size: 17px;
+      box-shadow: none
+    }
+
+    .phone-prefix {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      padding: 0 10px;
+      color: #252b31;
+      font-size: 16px
+    }
+
+    .phone-prefix b { letter-spacing: .5px }
+    body.auth-view .auth-form input:not(.auth-identifier) {
+      min-height: 55px;
+      border: 1px solid #e4e9ed;
+      border-radius: 14px;
+      background: #f7f8f9;
+      color: #20242a
+    }
+
+    body.auth-view .auth-form .password-label { margin-top: 13px }
+    body.auth-view .auth-terms {
+      margin: auto 0 24px;
+      padding-top: clamp(44px, 8vh, 90px);
+      color: #778492;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.8
+    }
+
+    body.auth-view .auth-form .auth-submit {
+      min-height: 60px;
+      margin: 0 0 7px;
+      border-radius: 15px;
+      background: #20995e;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 8px 18px rgba(32, 153, 94, .13)
+    }
+
+    body.auth-view .auth-form .auth-switch {
+      min-height: 47px;
+      border: 0;
+      background: transparent;
+      color: #27634a
+    }
+
+    body.auth-view .auth-form .auth-skip {
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      color: #687580;
+      font-size: 15px
+    }
+
+    .guest-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border: 1px solid rgba(48, 139, 185, .18);
+      border-radius: 14px;
+      background: rgba(224, 243, 254, .7);
+      color: #315b73;
+      font-size: 13px
+    }
+
+    .guest-notice button { flex: 0 0 auto }
+
+    @media(max-width:420px) {
+      body.auth-view main { padding-inline: 20px }
+      .auth-brand { margin-bottom: 48px }
+      body.auth-view .auth-form > p { font-size: 15px }
+    }
+
+    /* Gentle green glass accents to soften the white welcome screen */
+    body.auth-view {
+      background:
+        radial-gradient(ellipse at 100% 4%, rgba(72, 166, 108, .14), transparent 34%),
+        radial-gradient(ellipse at 0% 66%, rgba(147, 205, 164, .16), transparent 42%),
+        linear-gradient(145deg, #fbfdfb, #f5faf6 58%, #ffffff)
+    }
+
+    body.auth-view:before {
+      content: "";
+      display: block;
+      position: fixed;
+      z-index: -1;
+      top: 19%;
+      right: -190px;
+      width: 350px;
+      height: 350px;
+      border: 1px solid rgba(54, 153, 94, .1);
+      border-radius: 50%;
+      box-shadow: 0 0 0 18px rgba(70, 163, 105, .035), 0 0 0 42px rgba(70, 163, 105, .025);
+      color: transparent;
+      transform: none
+    }
+
+    .auth-brand span,
+    .auth-brand:after {
+      border: 1px solid rgba(56, 151, 91, .14);
+      background: linear-gradient(140deg, rgba(226, 247, 232, .88), rgba(194, 230, 204, .58));
+      box-shadow: 0 8px 22px rgba(48, 137, 82, .08);
+      backdrop-filter: blur(14px)
+    }
+
+    .auth-brand strong { color: #286b49 }
+    body.auth-view .auth-tabs button.active {
+      color: #187747;
+      box-shadow: inset 0 -2px #28945d
+    }
+
+    .auth-phone-field {
+      border-color: rgba(56, 151, 91, .14);
+      background: linear-gradient(135deg, rgba(247, 252, 248, .86), rgba(223, 242, 228, .72));
+      box-shadow: inset 0 1px rgba(255, 255, 255, .9), 0 8px 22px rgba(46, 121, 72, .035);
+      backdrop-filter: saturate(140%) blur(14px)
+    }
+
+    .auth-phone-field:focus-within {
+      border-color: rgba(38, 149, 88, .42);
+      box-shadow: 0 0 0 3px rgba(39, 157, 103, .09), inset 0 1px #fff
+    }
+
+    body.auth-view .auth-form input:not(.auth-identifier) {
+      border-color: rgba(56, 151, 91, .13);
+      background: linear-gradient(135deg, rgba(250, 253, 250, .92), rgba(235, 247, 238, .82))
+    }
+
+    body.auth-view .auth-terms { color: #718477 }
+
+    body.auth-view .profile-setup {
+      width: 100%;
+      max-width: 570px;
+      margin: 0 auto
+    }
+
+    .profile-setup-head {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      margin: 2px 0 10px
+    }
+
+    .profile-setup-head button {
+      order: 1;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      background: transparent !important;
+      color: #24352d;
+      font-size: 25px
+    }
+
+    .profile-setup-head h2 {
+      order: 2;
+      margin: 0;
+      color: #202720 !important;
+      font-size: 21px !important
+    }
+
+    .profile-setup-head h2:before { display: none }
+
+    .profile-avatar {
+      position: relative;
+      width: 152px;
+      height: 176px;
+      margin: 30px auto 12px
+    }
+
+    .profile-avatar svg { display: block; width: 100%; height: 100% }
+
+    .avatar-plus {
+      position: absolute;
+      bottom: 7px;
+      left: 18px;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border: 2px solid #29945e;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .9);
+      color: #218c58;
+      font-size: 23px;
+      line-height: 1
+    }
+
+    .profile-setup-intro {
+      margin: 0 0 18px;
+      color: #768278;
+      text-align: center;
+      font-size: 14px
+    }
+
+    #playerProfileArea.profile-setup-form {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0 0 18px;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none
+    }
+
+    .profile-setup-form .profile-label {
+      margin: 14px 0 8px;
+      color: #26352d;
+      font-size: 16px
+    }
+
+    .profile-setup-form input,
+    .profile-setup-form select,
+    .profile-setup-form textarea {
+      min-height: 57px;
+      margin: 0 0 12px;
+      padding: 13px 16px;
+      border: 1px solid rgba(75, 126, 91, .08);
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(250, 252, 250, .96), rgba(237, 246, 239, .88));
+      color: #27362e
+    }
+
+    .profile-setup-form input[readonly] {
+      color: #63736a;
+      direction: ltr;
+      text-align: left
+    }
+
+    .profile-setup-form input::placeholder,
+    .profile-setup-form textarea::placeholder { color: #9ba59e }
+
+    .name-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .profile-setup-form textarea { min-height: 88px }
+
+    .profile-setup-form .profile-create-button {
+      position: sticky;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 5;
+      width: 100%;
+      min-height: 61px;
+      margin: 6px 0 0;
+      border-radius: 15px;
+      background: #20995e;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 10px 24px rgba(32, 153, 94, .18)
+    }
+
+    @media(max-width:420px) {
+      .profile-avatar { width: 128px; height: 150px; margin-top: 18px }
+      .profile-setup-form input, .profile-setup-form select { min-height: 53px }
+      .name-fields { gap: 9px }
+    }
+
+    /* Refined white and emerald palette */
+    body.auth-view {
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(53, 150, 91, .085), transparent 32%),
+        radial-gradient(ellipse at 0% 72%, rgba(152, 202, 164, .09), transparent 38%),
+        linear-gradient(145deg, #ffffff, #fbfdfb 58%, #f7faf7)
+    }
+
+    body.auth-view:before {
+      border-color: rgba(29, 137, 77, .09);
+      box-shadow: 0 0 0 18px rgba(36, 146, 82, .025), 0 0 0 42px rgba(36, 146, 82, .016)
+    }
+
+    .auth-brand { color: #168c50 }
+    .auth-brand strong { color: #175c38 }
+    .auth-brand span,
+    .auth-brand:after {
+      border-color: rgba(27, 133, 73, .18);
+      background: linear-gradient(145deg, rgba(226, 245, 231, .76), rgba(207, 235, 216, .52));
+      box-shadow: 0 7px 18px rgba(30, 121, 67, .07)
+    }
+
+    body.auth-view .auth-tabs button.active {
+      color: #157b46;
+      box-shadow: inset 0 -2px #168c50
+    }
+
+    .auth-phone-field {
+      border-color: rgba(67, 111, 79, .1);
+      background: linear-gradient(135deg, rgba(249, 250, 249, .96), rgba(239, 246, 240, .86));
+      box-shadow: inset 0 1px rgba(255, 255, 255, .96), 0 5px 16px rgba(36, 84, 52, .025)
+    }
+
+    .auth-phone-field:focus-within {
+      border-color: rgba(27, 140, 77, .38);
+      box-shadow: 0 0 0 3px rgba(27, 140, 77, .075), inset 0 1px #fff
+    }
+
+    body.auth-view .auth-form input:not(.auth-identifier) {
+      border-color: rgba(67, 111, 79, .1);
+      background: linear-gradient(135deg, #fafbfa, #f1f5f2)
+    }
+
+    body.auth-view .auth-form .auth-submit,
+    .profile-setup-form .profile-create-button {
+      background: linear-gradient(135deg, #209b5b, #16834b);
+      box-shadow: 0 8px 20px rgba(22, 131, 75, .15)
+    }
+
+    .profile-setup-form input,
+    .profile-setup-form select,
+    .profile-setup-form textarea {
+      border-color: rgba(67, 111, 79, .09);
+      background: linear-gradient(135deg, rgba(250, 251, 250, .98), rgba(242, 246, 243, .92))
+    }
+
+    .profile-setup-form .profile-label { color: #294234 }
+    .avatar-plus { border-color: #168c50; color: #168c50 }
+
+    /* Dark green glass interior theme */
+    body:not(.auth-view) {
+      --bg: #05090b;
+      --panel: #101a1c;
+      --panel2: #0a1214;
+      --green: #35d47b;
+      --mint: #a0f0bd;
+      --aqua: #45dfd0;
+      --line: rgba(93, 224, 202, .16);
+      --muted: #a5bdb9;
+      --white: #f3fffc;
+      color: #f3fffc;
+      background: radial-gradient(ellipse at 85% 0%, rgba(34, 147, 115, .22), transparent 38%), radial-gradient(ellipse at 0% 48%, rgba(24, 93, 55, .16), transparent 36%), #05090b
+    }
+
+    body:not(.auth-view):before { color: rgba(145, 238, 178, .025) }
+
+    body:not(.auth-view) header {
+      background: linear-gradient(135deg, rgba(13, 37, 34, .97), rgba(5, 13, 15, .96));
+      border-bottom-color: rgba(93, 224, 202, .16)
+    }
+
+    body:not(.auth-view) .brand-mark {
+      background: linear-gradient(145deg, #45dfd0, #1aa66a);
+      box-shadow: 0 8px 26px #23cd6d40
+    }
+
+    body:not(.auth-view) header h1 { color: #eafff1 }
+    body:not(.auth-view) header h1 span { color: #45dfd0 }
+    body:not(.auth-view) header p,
+    body:not(.auth-view) #accountArea { color: #a9cbb6 }
+
+    body:not(.auth-view) nav {
+      background: rgba(5, 18, 12, .9);
+      border-bottom-color: rgba(93, 224, 202, .16);
+      box-shadow: none
+    }
+
+    body:not(.auth-view) button {
+      border-color: rgba(123, 224, 157, .15);
+      background: linear-gradient(145deg, #193f2a, #102c1d);
+      color: #f2fff6
+    }
+
+    body:not(.auth-view) button:hover {
+      border-color: #57e18b77;
+      background: #205638;
+      color: #f2fff6
+    }
+
+    body:not(.auth-view) button.primary {
+      border: 0;
+      background: linear-gradient(135deg, #45dfd0, #24b77a);
+      color: #052313;
+      box-shadow: 0 7px 18px #21bf652b
+    }
+
+    body:not(.auth-view) button.danger { background: #a8323d; color: #fff }
+    body:not(.auth-view) .section h2 { color: #a2f1bd }
+    body:not(.auth-view) .section h2:before {
+      background: linear-gradient(#35d47b, #137342);
+      box-shadow: 0 0 15px #35d47b59
+    }
+
+    body:not(.auth-view) .card,
+    body:not(.auth-view) .form {
+      background: linear-gradient(145deg, rgba(18, 40, 39, .88), rgba(9, 20, 23, .96));
+      border-color: rgba(93, 224, 202, .16);
+      box-shadow: 0 14px 35px #00000029
+    }
+
+    body:not(.auth-view) .card:after {
+      border-color: #67e39714;
+      box-shadow: 0 0 0 13px #67e39708, 0 0 0 27px #67e39705
+    }
+
+    body:not(.auth-view) .card h3,
+    body:not(.auth-view) .match-form h3,
+    body:not(.auth-view) .match-card h3 { color: #c7f9d7 }
+
+    body:not(.auth-view) .card p,
+    body:not(.auth-view) .match-meta { color: #b5cdbd }
+    body:not(.auth-view) .price { color: #a0f0bd !important }
+
+    body:not(.auth-view) input,
+    body:not(.auth-view) select,
+    body:not(.auth-view) textarea {
+      border-color: #7ecf9733;
+      background: #071910;
+      color: #f3fffc
+    }
+
+    body:not(.auth-view) input::placeholder,
+    body:not(.auth-view) textarea::placeholder { color: #9bb5a4 }
+
+    body:not(.auth-view) input:focus,
+    body:not(.auth-view) select:focus,
+    body:not(.auth-view) textarea:focus {
+      border-color: #39d77d;
+      box-shadow: 0 0 0 3px #39d77d1a
+    }
+
+    body:not(.auth-view) label { color: #cce6d3 }
+    body:not(.auth-view) .muted { color: #a5bdb9 !important }
+    body:not(.auth-view) .status { color: #f2cb70 !important }
+    body:not(.auth-view) #message { color: #ffd779 }
+    body:not(.auth-view) footer { color: #789987; border-top-color: rgba(93, 224, 202, .16) }
+
+    body:not(.auth-view) .time-overlay { background: #000c }
+    body:not(.auth-view) .time-box {
+      background: linear-gradient(145deg, #123522, #081a11);
+      border-color: #77e8a43b;
+      box-shadow: 0 20px 70px #0009
+    }
+    body:not(.auth-view) .time-box h2 { color: #a0f0bd }
+    body:not(.auth-view) .time-grid button { background: #173f29; border-color: #345d43; color: #f2fff6 }
+    body:not(.auth-view) .booking-action.approve { background: #159b55; color: #fff }
+    body:not(.auth-view) .booking-action.reject { background: #c93642; color: #fff }
+
+    @media(max-width:620px) {
+      body:not(.auth-view) nav {
+        border-color: rgba(93, 224, 202, .2);
+        background: rgba(7, 14, 16, .88);
+        box-shadow: 0 14px 40px #0009
+      }
+    }
+
+    /* Shared emerald identity across light entry and dark app */
+    body.auth-view {
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(39, 146, 82, .075), transparent 32%),
+        radial-gradient(ellipse at 0% 72%, rgba(164, 208, 174, .08), transparent 38%),
+        linear-gradient(145deg, #fff, #f9fcfa 62%, #f6faf7)
+    }
+
+    .auth-brand span,
+    .auth-brand:after {
+      border-color: rgba(27, 133, 73, .2);
+      background: linear-gradient(145deg, rgba(217, 242, 224, .88), rgba(190, 225, 201, .68));
+      color: #176f40
+    }
+
+    body.auth-view .auth-tabs button.active {
+      color: #176f40;
+      box-shadow: inset 0 -2px #209b5b
+    }
+
+    body.auth-view .auth-form .auth-submit,
+    body.auth-view .profile-setup-form .profile-create-button {
+      background: linear-gradient(135deg, #27a563, #16834b);
+      box-shadow: 0 8px 20px rgba(22, 131, 75, .14)
+    }
+
+    body:not(.auth-view) .section h2,
+    body:not(.auth-view) .card h3 { text-shadow: 0 1px 12px rgba(53, 212, 123, .08) }
+
+    body:not(.auth-view) .guest-notice {
+      border-color: rgba(93, 224, 202, .18);
+      background: linear-gradient(145deg, rgba(18, 40, 39, .9), rgba(9, 20, 23, .96));
+      color: #b9d8c5;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .14);
+      backdrop-filter: blur(16px)
+    }
+
+    body:not(.auth-view) .guest-notice button {
+      border: 1px solid rgba(93, 224, 202, .2);
+      background: linear-gradient(145deg, #193f2a, #102c1d);
+      color: #eafff1;
+      box-shadow: none
+    }
+
+    /* Softer forest-green palette for the interior screens */
+    body:not(.auth-view) {
+      --bg: #0b120e;
+      --panel: #14231a;
+      --panel2: #0e1912;
+      --green: #36a968;
+      --mint: #b2e4bf;
+      --aqua: #77c99b;
+      --line: rgba(117, 177, 132, .17);
+      --muted: #aebeb1;
+      --white: #f3f8f2;
+      color: #f3f8f2;
+      background: radial-gradient(ellipse at 84% 0%, rgba(61, 126, 76, .18), transparent 40%), radial-gradient(ellipse at 0% 52%, rgba(41, 91, 54, .12), transparent 39%), #0b120e
+    }
+
+    body:not(.auth-view):before { color: rgba(162, 224, 174, .025) }
+    body:not(.auth-view) header {
+      background: linear-gradient(135deg, rgba(16, 37, 26, .98), rgba(9, 20, 13, .97));
+      border-bottom-color: rgba(117, 177, 132, .17)
+    }
+
+    body:not(.auth-view) .brand-mark {
+      background: linear-gradient(145deg, #49c77e, #218a50);
+      box-shadow: 0 8px 26px rgba(38, 154, 84, .25)
+    }
+
+    body:not(.auth-view) header h1 span { color: #70d69a }
+    body:not(.auth-view) header p,
+    body:not(.auth-view) #accountArea { color: #b3c9b7 }
+
+    body:not(.auth-view) nav {
+      background: rgba(8, 19, 12, .93);
+      border-bottom-color: rgba(117, 177, 132, .16)
+    }
+
+    body:not(.auth-view) button {
+      border-color: rgba(120, 184, 135, .18);
+      background: linear-gradient(145deg, #1d3c2a, #14291c);
+      color: #f1f8f1
+    }
+
+    body:not(.auth-view) button:not(.primary):not(.danger) {
+      border-color: rgba(120, 184, 135, .18);
+      background: linear-gradient(145deg, #1d3c2a, #14291c);
+      color: #f1f8f1
+    }
+
+    body:not(.auth-view) button:hover {
+      border-color: rgba(122, 203, 144, .42);
+      background: #26523a
+    }
+
+    body:not(.auth-view) button.primary {
+      background: linear-gradient(135deg, #38bd73, #198a50);
+      color: #fff;
+      box-shadow: 0 7px 18px rgba(25, 138, 80, .22)
+    }
+
+    body:not(.auth-view) .section h2 { color: #b9edc6 }
+    body:not(.auth-view) .section h2:before {
+      background: linear-gradient(#4acb7b, #237c49);
+      box-shadow: 0 0 14px rgba(53, 184, 103, .3)
+    }
+
+    body:not(.auth-view) .card,
+    body:not(.auth-view) .form {
+      background: linear-gradient(145deg, rgba(20, 42, 30, .92), rgba(12, 24, 17, .97));
+      border-color: rgba(100, 166, 116, .2);
+      box-shadow: 0 14px 35px rgba(0, 0, 0, .2)
+    }
+
+    body:not(.auth-view) .card h3,
+    body:not(.auth-view) .match-form h3,
+    body:not(.auth-view) .match-card h3 { color: #c8f1d0 }
+
+    body:not(.auth-view) .card p,
+    body:not(.auth-view) .match-meta { color: #afc2b2 }
+    body:not(.auth-view) .price { color: #b2e4bf !important }
+
+    body:not(.auth-view) input,
+    body:not(.auth-view) select,
+    body:not(.auth-view) textarea {
+      border-color: rgba(112, 170, 123, .22);
+      background: #0e1a12;
+      color: #f3f8f2
+    }
+
+    body:not(.auth-view) input::placeholder,
+    body:not(.auth-view) textarea::placeholder { color: #9eb2a2 }
+    body:not(.auth-view) label { color: #c2d7c5 }
+    body:not(.auth-view) .muted { color: #aebeb1 !important }
+    body:not(.auth-view) footer { color: #8ca391; border-top-color: rgba(117, 177, 132, .16) }
+
+    body:not(.auth-view) .guest-notice {
+      border-color: rgba(117, 177, 132, .2);
+      background: linear-gradient(145deg, rgba(20, 42, 30, .94), rgba(12, 24, 17, .97));
+      color: #c0d5c4
+    }
+
+    body:not(.auth-view) .guest-notice button {
+      border-color: rgba(120, 184, 135, .2);
+      background: linear-gradient(145deg, #1d3c2a, #14291c);
+      color: #f1f8f1
+    }
+
+    body:not(.auth-view) .time-box {
+      background: linear-gradient(145deg, #142a1c, #0b1710);
+      border-color: rgba(117, 177, 132, .24)
+    }
+
+    body:not(.auth-view) .time-grid button { background: #1b3b28; border-color: #365d40 }
+
+    @media(max-width:620px) {
+      body:not(.auth-view) nav {
+        border-color: rgba(117, 177, 132, .2);
+        background: rgba(9, 19, 13, .91)
+      }
+    }
+
+    /* Bright white and emerald glass for the rest of the app */
+    body:not(.auth-view) {
+      --bg: #f7fbf8;
+      --panel: #ffffff;
+      --panel2: #eff7f1;
+      --green: #218c52;
+      --mint: #287c49;
+      --aqua: #2c9a62;
+      --line: rgba(43, 129, 73, .16);
+      --muted: #687d6d;
+      --white: #24372a;
+      color: #24372a;
+      background:
+        radial-gradient(ellipse at 88% 0%, rgba(115, 190, 133, .17), transparent 38%),
+        radial-gradient(ellipse at 0% 55%, rgba(190, 222, 195, .2), transparent 40%),
+        #f7fbf8
+    }
+
+    body:not(.auth-view):before { color: rgba(32, 121, 65, .035) }
+
+    body:not(.auth-view) header {
+      background: linear-gradient(135deg, rgba(255, 255, 255, .9), rgba(226, 242, 230, .82));
+      border-bottom-color: rgba(43, 129, 73, .14);
+      backdrop-filter: blur(18px)
+    }
+
+    body:not(.auth-view) .brand-mark {
+      background: linear-gradient(145deg, #48bd78, #218950);
+      box-shadow: 0 8px 22px rgba(35, 139, 79, .2)
+    }
+
+    body:not(.auth-view) header h1 { color: #1b3d29 }
+    body:not(.auth-view) header h1 span { color: #218c52 }
+    body:not(.auth-view) header p,
+    body:not(.auth-view) #accountArea { color: #5d7663 }
+
+    body:not(.auth-view) nav {
+      background: rgba(242, 249, 244, .88);
+      border-bottom-color: rgba(43, 129, 73, .15);
+      box-shadow: 0 8px 24px rgba(35, 89, 49, .05);
+      backdrop-filter: saturate(145%) blur(18px)
+    }
+
+    body:not(.auth-view) button:not(.primary):not(.danger) {
+      border-color: rgba(47, 132, 75, .16);
+      background: linear-gradient(140deg, rgba(239, 249, 241, .95), rgba(214, 237, 220, .82));
+      color: #245a37;
+      backdrop-filter: blur(12px)
+    }
+
+    body:not(.auth-view) button:not(.primary):not(.danger):hover {
+      border-color: rgba(36, 135, 73, .32);
+      background: #d8efde;
+      color: #174d2b
+    }
+
+    body:not(.auth-view) button.primary {
+      background: linear-gradient(135deg, #2ba765, #19864e);
+      color: #fff;
+      box-shadow: 0 7px 18px rgba(25, 134, 78, .18)
+    }
+
+    body:not(.auth-view) button.danger { background: #c94b56; color: #fff }
+    body:not(.auth-view) .section h2 { color: #25633b }
+    body:not(.auth-view) .section h2:before {
+      background: linear-gradient(#45bd75, #218950);
+      box-shadow: 0 0 13px rgba(42, 157, 88, .2)
+    }
+
+    body:not(.auth-view) .card,
+    body:not(.auth-view) .form {
+      background: linear-gradient(145deg, rgba(241, 249, 243, .97), rgba(215, 237, 220, .9));
+      border-color: rgba(42, 117, 66, .23);
+      box-shadow: 0 16px 36px rgba(36, 90, 50, .11), inset 0 1px rgba(255, 255, 255, .94);
+      backdrop-filter: saturate(150%) blur(16px)
+    }
+
+    body:not(.auth-view) .card:after {
+      border-color: rgba(49, 146, 79, .14);
+      box-shadow: 0 0 0 13px rgba(49, 146, 79, .045), 0 0 0 27px rgba(49, 146, 79, .028)
+    }
+
+    body:not(.auth-view) .card h3,
+    body:not(.auth-view) .match-form h3,
+    body:not(.auth-view) .match-card h3 { color: #24633b }
+
+    body:not(.auth-view) .card p,
+    body:not(.auth-view) .match-meta { color: #687d6d }
+    body:not(.auth-view) .price { color: #218c52 !important }
+
+    body:not(.auth-view) input,
+    body:not(.auth-view) select,
+    body:not(.auth-view) textarea {
+      border-color: rgba(57, 126, 76, .18);
+      background: rgba(250, 253, 250, .92);
+      color: #24372a
+    }
+
+    body:not(.auth-view) input::placeholder,
+    body:not(.auth-view) textarea::placeholder { color: #89998d }
+
+    body:not(.auth-view) input:focus,
+    body:not(.auth-view) select:focus,
+    body:not(.auth-view) textarea:focus {
+      border-color: #4aa96d;
+      box-shadow: 0 0 0 3px rgba(49, 151, 84, .11)
+    }
+
+    body:not(.auth-view) label { color: #365a40 }
+    body:not(.auth-view) .muted { color: #687d6d !important }
+    body:not(.auth-view) .status { color: #93670d !important }
+    body:not(.auth-view) #message { color: #80600e }
+    body:not(.auth-view) footer { color: #708677; border-top-color: rgba(43, 129, 73, .14) }
+
+    body:not(.auth-view) .guest-notice {
+      border-color: rgba(42, 117, 66, .2);
+      background: linear-gradient(140deg, rgba(241, 249, 243, .96), rgba(215, 237, 220, .88));
+      color: #355e40;
+      box-shadow: 0 10px 26px rgba(35, 89, 49, .09)
+    }
+
+    body:not(.auth-view) .guest-notice button {
+      border-color: rgba(47, 132, 75, .2);
+      background: linear-gradient(140deg, #e2f2e6, #cce7d2);
+      color: #245a37
+    }
+
+    body:not(.auth-view) .time-overlay { background: rgba(27, 56, 36, .38) }
+    body:not(.auth-view) .time-box {
+      background: linear-gradient(145deg, rgba(255, 255, 255, .97), rgba(231, 245, 234, .96));
+      border-color: rgba(47, 132, 75, .2);
+      box-shadow: 0 20px 65px rgba(25, 76, 40, .18)
+    }
+    body:not(.auth-view) .time-box h2 { color: #25633b }
+    body:not(.auth-view) .time-grid button { background: #e4f3e8; border-color: #c7e3ce; color: #245a37 }
+    body:not(.auth-view) .booking-action.approve { background: #258d54; color: #fff }
+    body:not(.auth-view) .booking-action.reject { background: #c94b56; color: #fff }
+
+    @media(max-width:620px) {
+      body:not(.auth-view) nav {
+        border-color: rgba(47, 132, 75, .18);
+        background: rgba(246, 251, 247, .9);
+        box-shadow: 0 10px 30px rgba(35, 89, 49, .12)
+      }
+    }
+
+    body:not(.auth-view) .pitch-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px
+    }
+
+    body:not(.auth-view) .pitch-card-actions button { flex: 1 1 120px; margin: 0 }
+    body:not(.auth-view) .pitch-details-card { max-width: 700px; margin: 0 auto }
+
+    body:not(.auth-view) .pitch-detail-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px
+    }
+
+    body:not(.auth-view) .pitch-detail-heading h2 { margin: 0 }
+    body:not(.auth-view) .pitch-detail-heading h2:before { display: none }
+    body:not(.auth-view) .pitch-detail-heading button { flex: 0 0 auto }
+
+    body:not(.auth-view) .pitch-detail-mark {
+      display: grid;
+      place-items: center;
+      min-height: 150px;
+      margin: -19px -19px 18px;
+      background: radial-gradient(circle at 50% 40%, rgba(72, 180, 107, .22), transparent 44%), linear-gradient(135deg, rgba(220, 241, 225, .9), rgba(240, 249, 242, .75));
+      color: #25884d;
+      font-size: 54px
+    }
+
+    body:not(.auth-view) .pitch-detail-facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0
+    }
+
+    body:not(.auth-view) .pitch-detail-fact {
+      padding: 13px;
+      border: 1px solid rgba(42, 117, 66, .14);
+      border-radius: 14px;
+      background: rgba(241, 249, 243, .7)
+    }
+
+    body:not(.auth-view) .pitch-detail-fact span {
+      display: block;
+      margin-bottom: 5px;
+      color: #6b806f;
+      font-size: 12px
+    }
+
+    body:not(.auth-view) .pitch-detail-fact strong { color: #245a37 }
+    body:not(.auth-view) .pitch-detail-fact a { color: #218c52; font-weight: 800 }
+
+    body:not(.auth-view) .booking-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px
+    }
+
+    body:not(.auth-view) .booking-heading h3 { margin: 0 }
+    body:not(.auth-view) .booking-meta { margin: 8px 0; color: #687d6d }
+    body:not(.auth-view) .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900
+    }
+
+    body:not(.auth-view) .status-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor
+    }
+
+    body:not(.auth-view) .status-pill.pending { background: #fff5dd; color: #946900 }
+    body:not(.auth-view) .status-pill.approved { background: #e2f5e8; color: #21834b }
+    body:not(.auth-view) .status-pill.rejected { background: #ffebeb; color: #b43b43 }
+    body:not(.auth-view) .status-pill.unknown { background: #edf1ed; color: #627268 }
+
+    @media(max-width:520px) {
+      body:not(.auth-view) .pitch-detail-heading { align-items: flex-start; flex-direction: column }
+      body:not(.auth-view) .pitch-detail-facts { grid-template-columns: 1fr }
+    }
+
+    body:not(.auth-view) .pitch-type-badge {
+      display: inline-flex;
+      margin: 0 0 8px;
+      padding: 4px 10px;
+      border: 1px solid rgba(42, 117, 66, .16);
+      border-radius: 999px;
+      background: rgba(215, 237, 220, .86);
+      color: #27663c;
+      font-size: 11px;
+      font-weight: 900
+    }
+
+    body:not(.auth-view) .price small { font-size: 12px; font-weight: 700 }
+
+    body:not(.auth-view) .pitch-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px
+    }
+
+    body:not(.auth-view) .pitch-feature {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 11px;
+      border: 1px solid rgba(42, 117, 66, .16);
+      border-radius: 999px;
+      background: rgba(224, 241, 228, .86);
+      color: #2e6941;
+      font-size: 12px;
+      font-weight: 800
+    }
+
+    #profileQuickBtn{position:fixed;z-index:60;top:18px;right:20px;width:46px;height:46px;border:1px solid #b8dec5;border-radius:50%;background:linear-gradient(145deg,#fff,#e5f5eb);color:#16844f;box-shadow:0 8px 24px #17492b22;font-size:21px;cursor:pointer}
+    #profileQuickBtn[hidden],.profile-overlay[hidden]{display:none}
+    .profile-overlay{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end;background:#14251c66;backdrop-filter:blur(5px)}
+    .profile-drawer{width:min(420px,92vw);height:100%;overflow:auto;padding:26px;background:#fbfefc;border-left:1px solid #d8ebdf;box-shadow:-16px 0 50px #10271926;color:#20382a;animation:profileSlide .22s ease-out}
+    @keyframes profileSlide{from{transform:translateX(25px);opacity:.6}to{transform:translateX(0);opacity:1}}
+    .profile-drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.profile-drawer-head h2{margin:0;color:#176b3d;font-size:22px}
+    .profile-drawer-close{width:38px;height:38px;border:1px solid #d6e8dc;border-radius:12px;background:#eff8f2;color:#276442;font-size:22px;cursor:pointer}
+    .profile-drawer-hero{text-align:center;padding:14px 12px 24px;border-bottom:1px solid #e1eee5}.profile-drawer-avatar{width:108px;height:108px;margin:0 auto 14px;display:grid;place-items:center;border:3px solid #27945d;border-radius:34px 34px 40px 40px;background:linear-gradient(145deg,#fff,#e4f3e9);color:#18834e;font-size:48px}
+    .profile-drawer-hero h3{margin:0 0 6px;font-size:23px;color:#183f29}.profile-drawer-hero p{margin:0;color:#718277;direction:ltr;font-size:14px;overflow-wrap:anywhere}
+    .profile-detail-list{display:grid;gap:12px;padding:22px 0}.profile-detail-row{padding:13px 15px;border:1px solid #e0eee4;border-radius:14px;background:#f5faf6}.profile-detail-row span{display:block;margin-bottom:5px;color:#718277;font-size:12px}.profile-detail-row strong{color:#234a31;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .profile-drawer-action{width:100%;min-height:48px;border:0;border-radius:13px;background:#218f57;color:#fff;font-weight:800;cursor:pointer}
+    @media(max-width:620px){#profileQuickBtn{top:12px;right:12px;width:42px;height:42px}.profile-drawer{padding:22px 18px}}
+
+    /* Lavender and violet glass theme for the signed-in app; keep the entry screens as designed. */
+    body:not(.auth-view){--bg:#f8f6ff;--panel:#fff;--panel2:#f0edfa;--green:#7054bd;--mint:#503c82;--aqua:#8b72d1;--line:rgba(103,77,166,.19);--muted:#766d89;--white:#302744;color:#302744;background:radial-gradient(ellipse at 88% 0%,rgba(171,151,224,.22),transparent 38%),radial-gradient(ellipse at 0% 55%,rgba(215,207,239,.3),transparent 42%),#f8f6ff}
+    body:not(.auth-view):before{color:rgba(96,70,155,.045)}
+    body:not(.auth-view) header{background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(235,229,249,.9));border-bottom-color:rgba(103,77,166,.17)}
+    body:not(.auth-view) .brand-mark{background:linear-gradient(145deg,#9b83dc,#684bb3);box-shadow:0 8px 26px rgba(103,75,177,.24)}
+    body:not(.auth-view) header h1{color:#372956} body:not(.auth-view) header h1 span{color:#7054bd}
+    body:not(.auth-view) header p,body:not(.auth-view) #accountArea{color:#726985}
+    body:not(.auth-view) nav{background:rgba(247,244,253,.94);border-bottom-color:rgba(103,77,166,.17)}
+    body:not(.auth-view) button,body:not(.auth-view) button:not(.primary):not(.danger){border-color:rgba(103,77,166,.2);background:linear-gradient(145deg,#eee9f8,#e3dcf3);color:#473568}
+    body:not(.auth-view) button:hover{border-color:rgba(103,77,166,.42);background:#ddd3f0}
+    body:not(.auth-view) button.primary{background:linear-gradient(135deg,#8b70d1,#6449ac);color:#fff;box-shadow:0 7px 18px rgba(100,73,172,.22)}
+    body:not(.auth-view) .section h2{color:#4e397d}body:not(.auth-view) .section h2:before{background:linear-gradient(#a38be0,#674bb0);box-shadow:0 0 14px rgba(103,75,177,.24)}
+    body:not(.auth-view) .card,body:not(.auth-view) .form{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(241,237,250,.97));border-color:rgba(103,77,166,.19);box-shadow:0 14px 35px rgba(73,52,117,.09)}
+    body:not(.auth-view) .card:after{border-color:rgba(124,99,189,.12);box-shadow:0 0 0 13px rgba(124,99,189,.045),0 0 0 27px rgba(124,99,189,.025)}
+    body:not(.auth-view) .card h3,body:not(.auth-view) .match-form h3,body:not(.auth-view) .match-card h3{color:#503b7f}
+    body:not(.auth-view) .card p,body:not(.auth-view) .match-meta{color:#726985}body:not(.auth-view) .price{color:#694eb4!important}
+    body:not(.auth-view) input,body:not(.auth-view) select,body:not(.auth-view) textarea{border-color:rgba(103,77,166,.2);background:#fff;color:#302744}
+    body:not(.auth-view) input::placeholder,body:not(.auth-view) textarea::placeholder{color:#958ca6}
+    body:not(.auth-view) input:focus,body:not(.auth-view) select:focus,body:not(.auth-view) textarea:focus{border-color:#8468c8;box-shadow:0 0 0 3px rgba(132,104,200,.14)}
+    body:not(.auth-view) label{color:#51476a}body:not(.auth-view) .muted{color:#766d89!important}
+    body:not(.auth-view) footer{color:#847b96;border-top-color:rgba(103,77,166,.17)}
+    body:not(.auth-view) .guest-notice{border-color:rgba(103,77,166,.2);background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(241,237,250,.98));color:#51476a}
+    body:not(.auth-view) .guest-notice button{border-color:rgba(103,77,166,.2);background:linear-gradient(145deg,#eee9f8,#e3dcf3);color:#473568}
+    body:not(.auth-view) .time-box{background:linear-gradient(145deg,#fff,#f0edfa);border-color:rgba(103,77,166,.23)}
+    body:not(.auth-view) .time-grid button{background:#eee9f8;border-color:#d7cdee;color:#473568}
+    body:not(.auth-view) .pitch-detail-fact{border-color:rgba(103,77,166,.16);background:rgba(249,247,253,.9)}
+    body:not(.auth-view) .pitch-detail-fact span,body:not(.auth-view) .booking-meta{color:#766d89}
+    body:not(.auth-view) .pitch-detail-fact strong{color:#503b7f}body:not(.auth-view) .pitch-detail-fact a{color:#684bb3}
+    body:not(.auth-view) .pitch-type-badge,body:not(.auth-view) .pitch-feature{border-color:rgba(103,77,166,.18);background:rgba(238,233,248,.92);color:#594286}
+    #profileQuickBtn{border-color:#d8ceed;background:linear-gradient(145deg,#fff,#eee9f8);color:#684bb3;box-shadow:0 8px 24px rgba(73,52,117,.14)}
+    .profile-overlay{background:rgba(43,31,65,.45)}.profile-drawer{background:#fcfbff;border-left-color:#e3dcf3;color:#302744}
+    .profile-drawer-head h2{color:#503b7f}.profile-drawer-close{border-color:#e0d8f0;background:#f3effa;color:#594286}
+    .profile-drawer-hero{border-bottom-color:#e7e1f1}.profile-drawer-avatar{border-color:#8063c4;background:linear-gradient(145deg,#fff,#eee9f8);color:#684bb3}
+    .profile-drawer-hero h3{color:#392956}.profile-drawer-hero p,.profile-detail-row span{color:#766d89}
+    .profile-detail-row{border-color:#e4ddef;background:#f7f4fb}.profile-detail-row strong{color:#49366f}
+    .profile-drawer-action{background:linear-gradient(135deg,#8b70d1,#6449ac)}
+
+    /* Dark violet and black theme across the app, including sign-in and profile setup. */
+    body.auth-view{--bg:#09070d;--panel:#15111d;--panel2:#100d16;--green:#8a67dc;--mint:#d0baff;--aqua:#9a7bea;--line:rgba(167,137,224,.2);--muted:#b9aecb;--white:#f4efff;color:#f4efff;background:radial-gradient(ellipse at 82% 0%,rgba(89,61,143,.3),transparent 42%),radial-gradient(ellipse at 8% 68%,rgba(53,35,83,.28),transparent 44%),#09070d}
+    body.auth-view:before{display:block!important;color:rgba(176,146,235,.035)}
+    body.auth-view main{background:transparent}
+    body.auth-view .auth-form,body.auth-view .profile-setup-form{background:linear-gradient(145deg,rgba(26,20,36,.96),rgba(13,11,18,.98));border:1px solid rgba(165,132,222,.23);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(18px)}
+    body.auth-view .auth-form h2,body.auth-view .profile-setup-head h2{color:#f6f0ff}
+    body.auth-view .auth-form>p,body.auth-view .profile-setup-intro{color:#b8adc9}
+    body.auth-view .auth-form label,body.auth-view .profile-setup-form .profile-label{color:#ded2f4}
+    body.auth-view .auth-tabs{background:#0e0b14;border-color:rgba(164,132,220,.2)}
+    body.auth-view .auth-tabs button,body.auth-view .auth-tabs button:hover{color:#c0b3d4;background:transparent}
+    body.auth-view .auth-tabs button.active{border-color:rgba(181,151,240,.35);background:linear-gradient(135deg,#49346f,#34234f);color:#f5efff;box-shadow:0 5px 18px rgba(0,0,0,.22)}
+    body.auth-view .auth-form input,body.auth-view .auth-form input:not(.auth-identifier),body.auth-view .auth-phone-field,body.auth-view .profile-setup-form input,body.auth-view .profile-setup-form select,body.auth-view .profile-setup-form textarea{border-color:rgba(166,132,224,.24);background:rgba(9,8,13,.82);color:#f4efff}
+    body.auth-view .auth-form input::placeholder,body.auth-view .profile-setup-form input::placeholder,body.auth-view .profile-setup-form textarea::placeholder{color:#8f849f}
+    body.auth-view .auth-form input:focus,body.auth-view .profile-setup-form input:focus,body.auth-view .profile-setup-form select:focus,body.auth-view .profile-setup-form textarea:focus{border-color:#9877df;box-shadow:0 0 0 3px rgba(152,119,223,.16)}
+    body.auth-view .phone-prefix{color:#eee7fa}body.auth-view .auth-terms{color:#a99dbb}
+    body.auth-view .auth-form .auth-submit,body.auth-view .profile-setup-form .profile-create-button{border-color:#9070d7;background:linear-gradient(135deg,#8f6cdb,#5d3d9e);color:#fff;box-shadow:0 9px 24px rgba(91,61,151,.3)}
+    body.auth-view .auth-switch,body.auth-view .auth-skip{color:#d0c1ea;background:transparent}
+    body.auth-view .auth-brand strong{color:#d8c8f7}body.auth-view .auth-brand span{background:linear-gradient(145deg,#8f6cdb,#5d3d9e)}
+    body.auth-view .profile-setup-head>button{background:#20182c;color:#e8dcff;border-color:rgba(166,132,224,.25)}
+    body.auth-view .profile-avatar{background:linear-gradient(145deg,#f0eafa,#cbc0dc);border-color:#9476d2}
+    body.auth-view .profile-setup-form{padding:22px}
+    @media(max-width:620px){body.auth-view .auth-form,body.auth-view .profile-setup-form{border-radius:20px;padding-inline:18px}}
+
+    /* Glass finish for the dark sign-in surfaces and Arabic language badge. */
+    body.auth-view .auth-form,body.auth-view .profile-setup-form{background:linear-gradient(145deg,rgba(40,31,57,.72),rgba(18,14,26,.78));border-color:rgba(191,166,241,.22);box-shadow:0 20px 60px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(24px) saturate(135%)}
+    body.auth-view .auth-form input,body.auth-view .auth-form input:not(.auth-identifier),body.auth-view .auth-phone-field,body.auth-view .profile-setup-form input,body.auth-view .profile-setup-form select,body.auth-view .profile-setup-form textarea{border:1px solid rgba(193,169,241,.25);background:linear-gradient(135deg,rgba(145,117,194,.16),rgba(67,52,93,.24));box-shadow:inset 0 1px rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.12);backdrop-filter:blur(16px);color:#f5efff}
+    body.auth-view .auth-form input:focus,body.auth-view .profile-setup-form input:focus,body.auth-view .profile-setup-form select:focus,body.auth-view .profile-setup-form textarea:focus{background:linear-gradient(135deg,rgba(155,126,208,.22),rgba(83,63,116,.3));border-color:rgba(200,177,246,.56);box-shadow:inset 0 1px rgba(255,255,255,.1),0 0 0 3px rgba(145,112,210,.17)}
+    body.auth-view .auth-brand:after{border:1px solid rgba(198,177,239,.28);background:linear-gradient(145deg,rgba(133,104,190,.48),rgba(80,59,120,.4));box-shadow:inset 0 1px rgba(255,255,255,.16),0 8px 22px rgba(67,45,108,.2);color:#f2eaff;backdrop-filter:blur(14px)}
+    body.auth-view .auth-tabs{background:rgba(16,12,24,.56);backdrop-filter:blur(14px)}
+    body.auth-view .auth-form .auth-switch,body.auth-view .auth-form .auth-skip{color:#d7c7f5!important;background:transparent!important}
+
+    /* More polished glass layout for login method, fields and actions. */
+    body.auth-view .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:6px;margin:25px 0 22px;border:1px solid rgba(194,170,240,.2);border-radius:17px;background:linear-gradient(135deg,rgba(144,115,192,.13),rgba(49,37,68,.22));box-shadow:inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(18px)}
+    body.auth-view .auth-tabs button,body.auth-view .auth-tabs button:hover{min-height:44px;padding:9px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#c2b5d8;font-size:14px;font-weight:800;transition:all .2s ease}
+    body.auth-view .auth-tabs button.active{border-color:rgba(206,187,247,.3);background:linear-gradient(135deg,rgba(162,133,220,.52),rgba(102,76,154,.48));color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.18);backdrop-filter:blur(14px)}
+    body.auth-view .auth-form label{margin:15px 0 9px;font-weight:800}
+    body.auth-view .auth-phone-field{display:flex;align-items:center;gap:8px;min-height:58px;padding:4px 7px;border:1px solid rgba(193,169,241,.26);border-radius:16px;background:linear-gradient(135deg,rgba(145,117,194,.15),rgba(67,52,93,.23));box-shadow:inset 0 1px rgba(255,255,255,.08),0 8px 22px rgba(0,0,0,.12);backdrop-filter:blur(16px)}
+    body.auth-view .auth-form .auth-phone-field input.auth-identifier{flex:1;min-width:0;min-height:48px;padding:0 12px;border:0!important;border-radius:12px;background:transparent!important;box-shadow:none!important;backdrop-filter:none;color:#f5efff}
+    body.auth-view .phone-prefix{padding-inline:10px;color:#eee7fa;white-space:nowrap}
+    body.auth-view .auth-form #loginPassword,body.auth-view .auth-form #signupPassword{min-height:58px;border-radius:16px;background:linear-gradient(135deg,rgba(145,117,194,.15),rgba(67,52,93,.23));box-shadow:inset 0 1px rgba(255,255,255,.08),0 8px 22px rgba(0,0,0,.12);backdrop-filter:blur(16px)}
+    body.auth-view .auth-form .auth-submit{min-height:58px;border:1px solid rgba(207,188,247,.36);border-radius:16px;background:linear-gradient(135deg,#9877df,#6446a7);box-shadow:inset 0 1px rgba(255,255,255,.18),0 10px 26px rgba(74,48,125,.32);font-size:17px;letter-spacing:.1px}
+    body.auth-view .auth-form .auth-switch,body.auth-view .auth-form .auth-skip{min-height:44px;border:1px solid rgba(192,168,239,.15)!important;border-radius:14px;background:linear-gradient(135deg,rgba(131,102,184,.12),rgba(58,43,81,.18))!important;box-shadow:inset 0 1px rgba(255,255,255,.05);color:#d7c7f5!important}
+    body.auth-view .auth-form .auth-switch:hover,body.auth-view .auth-form .auth-skip:hover{background:linear-gradient(135deg,rgba(151,119,211,.24),rgba(79,59,111,.28))!important}
+    body.auth-view .auth-terms{padding:13px 15px;border:1px solid rgba(192,168,239,.12);border-radius:14px;background:linear-gradient(135deg,rgba(131,102,184,.08),rgba(58,43,81,.12));line-height:1.75}
+    @media(max-width:620px){body.auth-view .auth-tabs{margin-top:22px}}
+
+    /* Unified dark violet and black glass theme for every screen. */
+    body:not(.auth-view){--bg:#08070c;--panel:#17131f;--panel2:#100d16;--green:#9874e3;--mint:#e0d1ff;--aqua:#a88be8;--line:rgba(180,151,236,.19);--muted:#b8aec8;--white:#f7f3ff;color:#f5f0ff;background:radial-gradient(ellipse at 85% -8%,rgba(103,72,166,.32),transparent 40%),radial-gradient(ellipse at 2% 58%,rgba(58,40,92,.24),transparent 44%),#08070c}
+    body:not(.auth-view):before{color:rgba(181,151,241,.045)}
+    body:not(.auth-view) header{background:linear-gradient(135deg,rgba(24,19,33,.96),rgba(10,9,14,.95));border-bottom-color:rgba(169,139,225,.17);backdrop-filter:blur(20px)}
+    body:not(.auth-view) .brand-mark{background:linear-gradient(145deg,#a17de8,#6547aa);box-shadow:0 8px 26px rgba(101,70,170,.3)}
+    body:not(.auth-view) header h1{color:#f5efff}body:not(.auth-view) header h1 span{color:#b69aef}
+    body:not(.auth-view) header p,body:not(.auth-view) #accountArea{color:#b9adcd}
+    body:not(.auth-view) nav{background:rgba(12,10,17,.94);border-bottom-color:rgba(169,139,225,.17);backdrop-filter:blur(18px)}
+    body:not(.auth-view) button,body:not(.auth-view) button:not(.primary):not(.danger){border-color:rgba(181,151,236,.22);background:linear-gradient(140deg,rgba(109,82,158,.42),rgba(41,32,57,.86));color:#f1eaff;box-shadow:inset 0 1px rgba(255,255,255,.07)}
+    body:not(.auth-view) button:hover{border-color:rgba(203,183,245,.44);background:linear-gradient(140deg,rgba(131,98,190,.56),rgba(53,40,75,.96))}
+    body:not(.auth-view) button.primary{border-color:rgba(207,189,248,.34);background:linear-gradient(135deg,#9671df,#6546aa);color:#fff;box-shadow:0 8px 22px rgba(80,54,133,.34),inset 0 1px rgba(255,255,255,.16)}
+    body:not(.auth-view) .section h2{color:#ddceff}body:not(.auth-view) .section h2:before{background:linear-gradient(#c0a7f4,#7353bc);box-shadow:0 0 15px rgba(143,111,211,.38)}
+    body:not(.auth-view) .card,body:not(.auth-view) .form{background:linear-gradient(145deg,rgba(31,25,43,.9),rgba(15,12,21,.95));border-color:rgba(166,136,222,.2);box-shadow:0 16px 38px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(18px)}
+    body:not(.auth-view) .card:after{border-color:rgba(163,132,223,.15);box-shadow:0 0 0 13px rgba(151,118,212,.055),0 0 0 27px rgba(151,118,212,.03)}
+    body:not(.auth-view) .card h3,body:not(.auth-view) .match-form h3,body:not(.auth-view) .match-card h3{color:#e1d3ff}
+    body:not(.auth-view) .card p,body:not(.auth-view) .match-meta,body:not(.auth-view) .booking-meta{color:#bdb2cf}
+    body:not(.auth-view) .price{color:#d5c3ff!important}
+    body:not(.auth-view) input,body:not(.auth-view) select,body:not(.auth-view) textarea{border-color:rgba(177,148,232,.24);background:linear-gradient(135deg,rgba(101,78,138,.2),rgba(26,21,36,.8));color:#f6f0ff;box-shadow:inset 0 1px rgba(255,255,255,.04)}
+    body:not(.auth-view) input::placeholder,body:not(.auth-view) textarea::placeholder{color:#a99db8}
+    body:not(.auth-view) input:focus,body:not(.auth-view) select:focus,body:not(.auth-view) textarea:focus{border-color:#ae91ec;box-shadow:0 0 0 3px rgba(157,123,224,.18)}
+    body:not(.auth-view) label{color:#dfd3f3}body:not(.auth-view) .muted{color:#b8aec8!important}
+    body:not(.auth-view) footer{color:#a397b5;border-top-color:rgba(169,139,225,.18)}
+    body:not(.auth-view) .guest-notice{border-color:rgba(169,139,225,.2);background:linear-gradient(145deg,rgba(31,25,43,.94),rgba(15,12,21,.96));color:#e0d5f3}
+    body:not(.auth-view) .time-box{background:linear-gradient(145deg,#211a2d,#100d16);border-color:rgba(169,139,225,.24)}
+    body:not(.auth-view) .time-box h2{color:#e0d2ff}body:not(.auth-view) .time-grid button{background:linear-gradient(145deg,#332746,#211a2c);border-color:#604b82;color:#f2eaff}
+    body:not(.auth-view) .pitch-detail-fact{border-color:rgba(169,139,225,.2);background:rgba(35,28,48,.7)}body:not(.auth-view) .pitch-detail-fact span{color:#b8aec8}body:not(.auth-view) .pitch-detail-fact strong{color:#e0d2ff}body:not(.auth-view) .pitch-detail-fact a{color:#c3a9fb}
+    body:not(.auth-view) .pitch-type-badge,body:not(.auth-view) .pitch-feature{border-color:rgba(181,151,236,.24);background:rgba(102,78,143,.27);color:#e1d3ff}
+    body:not(.auth-view) .status-pill.pending{background:#453519;color:#ffdb85}body:not(.auth-view) .status-pill.approved{background:#27203a;color:#ceb7ff}body:not(.auth-view) .status-pill.rejected{background:#40202a;color:#ffadb4}body:not(.auth-view) .status-pill.unknown{background:#292432;color:#c5bbd2}
+    .profile-overlay{background:rgba(4,3,8,.72)}.profile-drawer{background:linear-gradient(150deg,#1b1525,#0d0a12);border-left-color:rgba(180,151,236,.2);color:#f5efff}
+    .profile-drawer-head h2,.profile-drawer-hero h3{color:#e2d4ff}.profile-drawer-close{border-color:rgba(181,151,236,.24);background:rgba(106,80,151,.32);color:#e5d9ff}
+    .profile-drawer-hero{border-bottom-color:rgba(181,151,236,.17)}.profile-drawer-avatar{border-color:#9875dc;background:linear-gradient(145deg,#392b50,#1a1424);color:#d6c3ff}
+    .profile-drawer-hero p,.profile-detail-row span{color:#b8aec8}.profile-detail-row{border-color:rgba(181,151,236,.2);background:linear-gradient(135deg,rgba(103,79,145,.22),rgba(24,19,33,.72))}.profile-detail-row strong{color:#f1eaff}
+    .profile-drawer-action{background:linear-gradient(135deg,#9671df,#6546aa);color:#fff}
+    /* Compact modern entry panel; avoid stretching the form across the full screen. */
+    body.auth-view{background:radial-gradient(ellipse at 85% 0%,rgba(94,66,150,.28),transparent 42%),radial-gradient(ellipse at 3% 80%,rgba(50,34,82,.22),transparent 44%),#08070c}
+    body.auth-view main{display:grid;place-items:center;min-height:100svh;padding:22px 18px}
+    body.auth-view .auth-form{width:min(100%,430px);min-height:0;margin:0 auto;padding:24px 22px;border-radius:26px;background:linear-gradient(150deg,rgba(34,27,47,.8),rgba(14,11,19,.84));border:1px solid rgba(181,151,236,.23);box-shadow:0 22px 70px rgba(0,0,0,.44),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(26px) saturate(140%)}
+    body.auth-view .auth-form .auth-brand{margin-bottom:28px}
+    body.auth-view .auth-form h2{font-size:32px;letter-spacing:-.4px}
+    body.auth-view .auth-form>p{font-size:15px}
+    body.auth-view .auth-tabs{margin:22px 0 17px;padding:5px;gap:5px;border-radius:16px;background:rgba(12,9,18,.54)}
+    body.auth-view .auth-tabs button,body.auth-view .auth-tabs button:hover{min-height:46px;border-radius:12px;font-size:14px}
+    body.auth-view .auth-form label{margin:13px 0 8px}
+    body.auth-view .auth-phone-field{min-height:58px;padding:4px 6px;border-radius:16px}
+    body.auth-view .auth-form .auth-phone-field input.auth-identifier{min-height:48px}
+    body.auth-view .auth-form #loginPassword,body.auth-view .auth-form #signupPassword{min-height:58px}
+    body.auth-view .auth-terms{margin:24px 0 14px;padding:12px 13px;border-radius:14px;font-size:13px}
+    body.auth-view .auth-form .auth-submit{min-height:58px;border-radius:16px;font-size:17px}
+    body.auth-view .auth-form .auth-switch,body.auth-view .auth-form .auth-skip{min-height:44px;margin-top:8px;border-radius:14px}
+    body.auth-view .auth-form .auth-brand:after{border-color:rgba(196,174,240,.3);background:linear-gradient(135deg,rgba(137,105,197,.5),rgba(75,56,114,.5));color:#f2eaff}
+    body.auth-view .auth-form .auth-brand span{background:linear-gradient(145deg,#9a77e3,#6042a2);box-shadow:0 8px 24px rgba(94,65,151,.3)}
+    @media(max-width:620px){body.auth-view main{padding:18px 16px}body.auth-view .auth-form{padding:22px 18px}}
+
+    /* Keep native select menus readable in the dark theme. */
+    body.auth-view select,body:not(.auth-view) select{color-scheme:dark}
+    body.auth-view select option,body:not(.auth-view) select option{background:#1b1525;color:#f4efff}
+    body.auth-view select option:checked,body:not(.auth-view) select option:checked{background:#6749a7;color:#fff}
+
+    /* Purple and black player avatar artwork on account setup. */
+    body.auth-view .profile-avatar{border:1px solid rgba(182,151,236,.28);border-radius:28px;background:linear-gradient(145deg,rgba(70,53,98,.5),rgba(22,17,31,.72));box-shadow:0 14px 35px rgba(0,0,0,.27),inset 0 1px rgba(255,255,255,.08);overflow:visible}
+    body.auth-view .profile-avatar svg path:nth-of-type(1){fill:#21182e;stroke:#a482e8}
+    body.auth-view .profile-avatar svg path:nth-of-type(2){fill:#8f82a3}
+    body.auth-view .profile-avatar svg path:nth-of-type(3){fill:#4b3b60}
+    body.auth-view .profile-avatar svg path:nth-of-type(4){fill:#6a5a7c}
+    body.auth-view .profile-avatar .avatar-plus{border:2px solid #b194ef;background:linear-gradient(145deg,rgba(122,92,174,.9),rgba(53,39,75,.94));color:#fff;box-shadow:0 5px 15px rgba(0,0,0,.3)}
+    body.auth-view .profile-username-hint{display:block;margin:-5px 2px 12px;color:#aa9cbe;font-size:12px}
   </style>
 </head>
 
 <body>
+  <button id="profileQuickBtn" type="button" aria-label="فتح الملف الشخصي" title="ملفي الشخصي" onclick="openProfileDrawer()" hidden>♙</button>
+  <div id="profileOverlay" class="profile-overlay" role="dialog" aria-modal="true" aria-labelledby="profileDrawerTitle" onclick="if(event.target===this) closeProfileDrawer()" hidden>
+    <aside class="profile-drawer">
+      <div class="profile-drawer-head"><h2 id="profileDrawerTitle">ملفي الشخصي</h2><button class="profile-drawer-close" type="button" aria-label="إغلاق" onclick="closeProfileDrawer()">×</button></div>
+      <div id="profileDrawerContent"><p class="muted">جاري تحميل معلوماتك...</p></div>
+    </aside>
+  </div>
   <header>
     <div class="brand">
       <div class="brand-mark">⚽</div>
       <h1>ملعبنا <span>MAL3AB</span></h1>
     </div>
     <p>احجز ملعبك بسهولة في كربلاء</p>
-    <div id="accountArea" style="margin-top:12px">
-      <button onclick="showSection('login')">تسجيل الدخول</button>
-      <button onclick="showSection('signup')">إنشاء حساب</button>
+    <div id="accountArea" style="margin-top:12px" hidden>
     </div>
   </header>
-  <nav aria-label="التنقل الرئيسي">
+  <nav id="mainNav" aria-label="التنقل الرئيسي" hidden>
     <button onclick="showSection('pitches')">⚽ الملاعب</button>
     <button onclick="showSection('bookings')">▣ حجوزاتي</button>
     <button onclick="showSection('matches')">◉ المباريات</button>
@@ -573,8 +2087,9 @@
   </nav>
   <main>
     <div id="message" role="status"></div>
-    <section id="pitches" class="section active">
+    <section id="pitches" class="section">
       <h2>الملاعب المتاحة</h2>
+      <div id="guestNotice" class="guest-notice" hidden>تتصفح كزائر. سجّل الدخول حتى تحجز ملعباً.<button type="button" onclick="showSection('login')">تسجيل الدخول</button></div>
       <div class="pitch-tools">
         <input id="pitchSearch" type="search" placeholder="ابحث باسم الملعب أو موقعه..." oninput="renderPitches()">
         <select id="pitchSort" aria-label="ترتيب الملاعب حسب السعر" onchange="renderPitches()">
@@ -595,21 +2110,60 @@
         <p class="muted">جاري التحميل...</p>
       </div>
     </section>
-    <section id="login" class="section">
-      <h2>تسجيل الدخول</h2>
-      <div class="form"><label for="loginEmail">البريد الإلكتروني</label><input id="loginEmail" type="email"
-          autocomplete="email" placeholder="example@gmail.com"><label for="loginPassword">كلمة المرور</label><input
-          id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"><button
-          class="primary" onclick="login()">دخول</button><button onclick="showSection('signup')">إنشاء حساب
-          جديد</button></div>
+    <section id="pitchDetails" class="section">
+      <div class="pitch-detail-heading"><button type="button" onclick="showSection('pitches')">← رجوع للملاعب</button><h2>تفاصيل الملعب</h2></div>
+      <div id="pitchDetailContent"></div>
+    </section>
+    <section id="login" class="section auth-section active">
+      <form class="form auth-form" onsubmit="event.preventDefault(); login()">
+        <div class="auth-brand"><span>⚽</span><strong>MAL3AB</strong></div>
+        <h2>أهلاً بيك!</h2>
+        <p class="muted">أدخل بياناتك حتى تحجز ملعبك بسهولة.</p>
+        <div class="auth-tabs" role="tablist" aria-label="طريقة تسجيل الدخول">
+          <button class="active" id="loginPhoneTab" type="button" role="tab" aria-selected="true" onclick="setAuthMode('login','phone')">رقم الهاتف</button>
+          <button id="loginEmailTab" type="button" role="tab" aria-selected="false" onclick="setAuthMode('login','email')">البريد الإلكتروني</button>
+        </div>
+        <label id="loginIdentifierLabel" for="loginIdentifier">رقم الهاتف</label>
+        <div class="auth-phone-field phone-mode" id="loginPhoneField">
+          <span class="phone-prefix" id="loginPhonePrefix" aria-hidden="true">🇮🇶 <b>+964</b></span>
+          <input class="auth-identifier" id="loginIdentifier" type="tel" inputmode="tel" autocomplete="username" placeholder="7xxxxxxxxx" required>
+        </div>
+        <label class="password-label" for="loginPassword">كلمة المرور</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
+        <p class="auth-terms">بمواصلة تسجيل الدخول، أنت توافق على شروط استخدام ملعبنا.</p>
+        <button class="primary auth-submit" type="submit">تسجيل الدخول</button>
+        <button class="auth-switch" type="button" onclick="showSection('signup')">إنشاء حساب جديد</button>
+        <button class="auth-skip" type="button" onclick="continueAsGuest()">تخطي وتصفح الملاعب</button>
+      </form>
     </section>
     <section id="signup" class="section">
-      <h2>إنشاء حساب زبون</h2>
-      <div class="form"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email"
-          autocomplete="email" placeholder="example@gmail.com"><label for="signupPassword">كلمة المرور</label><input
-          id="signupPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل"><button
-          class="primary" onclick="signUp()">إنشاء الحساب</button><button onclick="showSection('login')">لدي حساب
-          بالفعل</button></div>
+      <div class="auth-section">
+        <form class="form auth-form" onsubmit="event.preventDefault(); signUp()">
+          <div class="auth-brand"><span>⚽</span><strong>MAL3AB</strong></div>
+          <h2>أهلاً بيك!</h2>
+          <p class="muted">أنشئ حسابك حتى تحجز وتتابع ملاعبك.</p>
+          <div class="auth-tabs" role="tablist" aria-label="طريقة إنشاء الحساب">
+            <button class="active" id="signupPhoneTab" type="button" role="tab" aria-selected="true" onclick="setAuthMode('signup','phone')">رقم الهاتف</button>
+            <button id="signupEmailTab" type="button" role="tab" aria-selected="false" onclick="setAuthMode('signup','email')">البريد الإلكتروني</button>
+          </div>
+          <label id="signupIdentifierLabel" for="signupIdentifier">رقم الهاتف</label>
+          <div class="auth-phone-field phone-mode" id="signupPhoneField">
+            <span class="phone-prefix" id="signupPhonePrefix" aria-hidden="true">🇮🇶 <b>+964</b></span>
+            <input class="auth-identifier" id="signupIdentifier" type="tel" inputmode="tel" autocomplete="username" placeholder="7xxxxxxxxx" required>
+          </div>
+          <label class="password-label" for="signupPassword">كلمة المرور</label>
+          <input id="signupPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل" minlength="6" required>
+          <p class="auth-terms">بمواصلة التسجيل، أنت توافق على شروط استخدام ملعبنا.</p>
+          <button class="primary auth-submit" type="submit">إنشاء الحساب</button>
+          <button class="auth-switch" type="button" onclick="showSection('login')">عندك حساب؟ تسجيل الدخول</button>
+          <button class="auth-skip" type="button" onclick="continueAsGuest()">تخطي وتصفح الملاعب</button>
+          <div id="signupOtpArea" hidden>
+            <label for="signupOtp">رمز التحقق المرسل برسالة SMS</label>
+            <input class="auth-code" id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام">
+            <button class="primary" type="button" onclick="verifyPhoneSignup()">تأكيد رقم الهاتف</button>
+          </div>
+        </form>
+      </div>
     </section>
     <section id="dashboard" class="section">
       <h2>لوحة الإدارة</h2>
@@ -620,42 +2174,74 @@
       <h2>المباريات</h2>
       <p class="muted">قسم المباريات قيد التجهيز.</p>
     </section>
-    <section id="players" class="section">
-      <h2>⚽ مجتمع اللاعبين</h2>
-      <p class="muted">أنشئ ملفك الشخصي وتعرّف على لاعبين جدد.</p>
+    <section id="profileSetup" class="section profile-setup">
+      <div class="profile-setup-head"><button type="button" onclick="showSection('pitches')" aria-label="رجوع">←</button><h2>إنشاء حساب</h2></div>
+      <div class="profile-avatar" aria-label="صورة افتراضية للاعب">
+        <svg viewBox="0 0 180 210" role="img" aria-hidden="true">
+          <path d="M35 25 90 10l55 15 17 18v115l-72 40-72-40V43z" fill="#e8f5ed" stroke="#29945e" stroke-width="4"/>
+          <path d="M70 53c0-16 9-27 21-27s21 11 21 27l-5 22H75z" fill="#b7c0bd"/>
+          <path d="M75 69c5 7 10 10 16 10s12-4 17-10l8 19 22 9 12 55H38l12-55 22-9z" fill="#a9b4b0"/>
+          <path d="M74 51c0-13 8-21 17-21 11 0 18 8 18 21-5-4-10-6-18-6-8 0-12 2-17 6z" fill="#7e8985"/>
+        </svg>
+        <span class="avatar-plus" aria-hidden="true">+</span>
+      </div>
+      <p class="profile-setup-intro">كمّل ملفك الشخصي حتى يتعرف عليك اللاعبون.</p>
+      <div class="form profile-setup-form" id="playerProfileArea">
+        <label class="profile-label" for="playerFirstName">♙　اسم الكابتن</label>
+        <div class="name-fields">
+          <input id="playerFirstName" type="text" placeholder="الاسم الأول" maxlength="24" autocomplete="given-name">
+          <input id="playerLastName" type="text" placeholder="اللقب" maxlength="24" autocomplete="family-name">
+        </div>
 
-      <div class="form" id="playerProfileArea">
-        <h3>ملفي الشخصي</h3>
+        <label class="profile-label" for="playerUsername">@　اسم المستخدم</label>
+        <input id="playerUsername" type="text" dir="ltr" style="text-align:left" placeholder="اختر يوزراً مثل ali_10" minlength="3" maxlength="20" autocomplete="username" required>
+        <small class="profile-username-hint">3–20 حرفاً: إنجليزي أو أرقام أو . _ -</small>
 
-        <label for="playerName">اسم اللاعب</label>
-        <input id="playerName" type="text" placeholder="اكتب اسمك" maxlength="40">
-
-        <label for="playerCity">المدينة</label>
+        <label class="profile-label" for="playerCity">⚑　المحافظة</label>
         <select id="playerCity">
+          <option value="">اختر المحافظة</option>
           <option value="كربلاء">كربلاء</option>
           <option value="بغداد">بغداد</option>
           <option value="النجف">النجف</option>
           <option value="بابل">بابل</option>
+          <option value="البصرة">البصرة</option>
+          <option value="نينوى">نينوى</option>
+          <option value="الأنبار">الأنبار</option>
+          <option value="ديالى">ديالى</option>
+          <option value="كركوك">كركوك</option>
+          <option value="واسط">واسط</option>
+          <option value="ميسان">ميسان</option>
+          <option value="ذي قار">ذي قار</option>
+          <option value="المثنى">المثنى</option>
+          <option value="القادسية">القادسية</option>
+          <option value="صلاح الدين">صلاح الدين</option>
+          <option value="دهوك">دهوك</option>
+          <option value="أربيل">أربيل</option>
+          <option value="السليمانية">السليمانية</option>
           <option value="باقي المحافظات">باقي المحافظات</option>
         </select>
 
-        <label for="playerArea">المنطقة</label>
-        <input id="playerArea" type="text" placeholder="اسم المنطقة">
+        <label class="profile-label" for="playerArea">⌖　المنطقة</label>
+        <input id="playerArea" type="text" placeholder="اسم المنطقة" maxlength="60">
 
-        <label for="playerPosition">مركز اللعب</label>
+        <label class="profile-label" for="playerPosition">⚽　مركز اللعب</label>
         <select id="playerPosition">
-          <option value="">اختر مركزك</option>
+          <option value="">اختر مركزك (اختياري)</option>
           <option value="حارس مرمى">حارس مرمى</option>
           <option value="مدافع">مدافع</option>
           <option value="وسط">وسط</option>
           <option value="مهاجم">مهاجم</option>
         </select>
 
-        <label for="playerBio">نبذة عنك</label>
+        <label class="profile-label" for="playerBio">نبذة عنك</label>
         <textarea id="playerBio" placeholder="اكتب نبذة بسيطة عنك..." maxlength="250"></textarea>
-
-        <button type="button" onclick="savePlayerProfile()">حفظ الملف الشخصي</button>
+        <button class="primary profile-create-button" type="button" onclick="savePlayerProfile()">إنشاء</button>
       </div>
+    </section>
+
+    <section id="players" class="section">
+      <h2>⚽ مجتمع اللاعبين</h2>
+      <p class="muted">اكتشف لاعبين جدد وتعرّف عليهم.</p>
 
       <div class="player-search">
         <h3>اكتشف اللاعبين</h3>
@@ -697,30 +2283,96 @@ const SUPABASE_URL = "https://ixlgfdtwztfjbbtecspc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Ot3zAIptj_YYbs7F4pHZww_zl1BQHcy";
 const ADMIN_EMAIL = "malabteem@gmail.com";
 const VAPID_PUBLIC_KEY = "BKdSAoVQwe_ll1YrDL8hIexBDfPV42VezGIgKABJ2K7fFntxOhHUIJ_Aoy4FPMBSSz0yU1Yibtsdu2TR-NT1t6c";
+const PITCH_HOURLY_RATE = 20000;
+const PITCH_TYPE_LABEL = "ملعب خماسي";
+const PITCH_FEATURES = [
+  "موقف سيارات", "تحكيم", "ماء للشرب", "إنارة ليلية", "دكة بدلاء",
+  "حمامات", "غرف تبديل", "كرات وسترات", "أماكن جلوس", "مناطق مظللة", "كافتيريا"
+];
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
+let currentPlayerProfile = null;
 let accountRole = null;
 let ownerPitchId = null;
 let pitches = [];
 let playerProfiles = [];
+let pendingPhoneSignup = null;
+let guestMode = false;
+const authModes = { login: "phone", signup: "phone" };
+
+function setAuthMode(form, mode) {
+  if (!authModes[form] || !["email", "phone"].includes(mode)) return;
+  authModes[form] = mode;
+  const prefix = form === "login" ? "login" : "signup";
+  const input = document.getElementById(`${prefix}Identifier`);
+  const label = document.getElementById(`${prefix}IdentifierLabel`);
+  const emailTab = document.getElementById(`${prefix}EmailTab`);
+  const phoneTab = document.getElementById(`${prefix}PhoneTab`);
+  const phoneField = document.getElementById(`${prefix}PhoneField`);
+  const phonePrefix = document.getElementById(`${prefix}PhonePrefix`);
+  const isPhone = mode === "phone";
+  input.type = isPhone ? "tel" : "email";
+  input.inputMode = isPhone ? "tel" : "email";
+  input.placeholder = isPhone ? "07xxxxxxxxx" : "name@example.com";
+  label.textContent = isPhone ? "رقم الهاتف" : "البريد الإلكتروني";
+  phoneField.classList.toggle("phone-mode", isPhone);
+  phonePrefix.hidden = !isPhone;
+  emailTab.classList.toggle("active", !isPhone);
+  phoneTab.classList.toggle("active", isPhone);
+  emailTab.setAttribute("aria-selected", String(!isPhone));
+  phoneTab.setAttribute("aria-selected", String(isPhone));
+}
 
 function showMessage(message) {
   document.getElementById("message").textContent = message || "";
 }
 
 function showSection(id) {
+  const authSections = ["login", "signup"];
+  if (!currentUser && !guestMode && !authSections.includes(id)) id = "login";
+  if (guestMode && !authSections.includes(id) && !["pitches", "pitchDetails"].includes(id)) id = "login";
+  if (currentUser && authSections.includes(id)) id = "pitches";
   document.querySelectorAll(".section").forEach(section => section.classList.remove("active"));
   const section = document.getElementById(id);
   if (!section) return;
+  document.getElementById("mainNav").hidden = !currentUser || id === "profileSetup";
+  document.getElementById("profileQuickBtn").hidden = !currentUser || id === "profileSetup";
+  document.getElementById("guestNotice").hidden = !guestMode || id !== "pitches";
+  document.body.classList.toggle("auth-view", authSections.includes(id) || id === "profileSetup");
   section.classList.add("active");
   showMessage("");
   if (id === "bookings") loadBookings();
   if (id === "dashboard") loadDashboard();
+  if (id === "profileSetup") loadPlayerProfile();
   if (id === "players") {
     loadPlayers();
-    loadPlayerProfile();
   }
+}
+
+async function openProfileDrawer() {
+  if (!currentUser) return showSection("login");
+  const overlay = document.getElementById("profileOverlay");
+  const content = document.getElementById("profileDrawerContent");
+  overlay.hidden = false;
+  document.body.style.overflow = "hidden";
+  content.innerHTML = '<p class="muted">جاري تحميل معلوماتك...</p>';
+  const { data, error } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio").eq("id", currentUser.id).maybeSingle();
+  if (error) { console.error("openProfileDrawer:", error); content.innerHTML = '<p class="muted">تعذر تحميل الملف الشخصي. حاول مرة ثانية.</p>'; return; }
+  currentPlayerProfile = data || currentPlayerProfile || {};
+  const profile = currentPlayerProfile;
+  const displayName = profile.display_name || "لا يوجد اسم محفوظ";
+  const username = currentUser.user_metadata?.username || "لم تختر يوزراً بعد";
+  const details = [["اسم المستخدم", "@" + username], ["مركز اللعب", profile.position || "غير محدد"], ["المحافظة", profile.city || "غير محددة"], ["المنطقة", profile.area || "غير محددة"], ["نبذة", profile.bio || "ما أضفت نبذة بعد"]];
+  const rows = details.map(function(item) { return '<div class="profile-detail-row"><span>' + escapeHTML(item[0]) + '</span><strong>' + escapeHTML(item[1]) + '</strong></div>'; }).join("");
+  content.innerHTML = '<div class="profile-drawer-hero"><div class="profile-drawer-avatar" aria-label="الصورة الشخصية">⚽</div><h3>' + escapeHTML(displayName) + '</h3><p dir="ltr">@' + escapeHTML(username) + '</p></div><div class="profile-detail-list">' + rows + '</div><button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;profileSetup&quot;)">تعديل معلوماتي</button>';
+}
+function closeProfileDrawer() { document.getElementById("profileOverlay").hidden = true; document.body.style.overflow = ""; }
+
+function continueAsGuest() {
+  guestMode = true;
+  showSection("pitches");
+  loadPitches();
 }
 
 function escapeHTML(value) {
@@ -733,13 +2385,43 @@ function formatPrice(price) {
   return Number(price || 0).toLocaleString("en-US") + " د.ع";
 }
 
+function parseAuthIdentifier(rawValue, mode) {
+  const value = String(rawValue || "").trim();
+  if (mode === "email") {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      return { error: "تأكد من كتابة البريد الإلكتروني بشكل صحيح." };
+    }
+    return { credentials: { email: value.toLowerCase() } };
+  }
+
+  const easternDigits = "٠١٢٣٤٥٦٧٨٩";
+  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+  const asciiValue = value
+    .replace(/[٠-٩]/g, digit => String(easternDigits.indexOf(digit)))
+    .replace(/[۰-۹]/g, digit => String(persianDigits.indexOf(digit)));
+  const digits = asciiValue.replace(/\D/g, "");
+  let phone = "";
+  if (digits.startsWith("964")) phone = `+${digits}`;
+  else if (digits.startsWith("0")) phone = `+964${digits.slice(1)}`;
+  else if (digits.startsWith("7")) phone = `+964${digits}`;
+
+  if (!/^\+9647\d{9}$/.test(phone)) {
+    return { error: "اكتب رقم هاتف عراقي صحيح، مثل 07xxxxxxxxx." };
+  }
+  return { credentials: { phone } };
+}
+
 function updateAccountArea() {
   const area = document.getElementById("accountArea");
+  const profileButton = document.getElementById("profileQuickBtn");
+  if (profileButton) profileButton.hidden = !currentUser || document.getElementById("profileSetup").classList.contains("active");
   if (!currentUser) {
-    area.innerHTML = `<button onclick="showSection('login')">تسجيل الدخول</button><button onclick="showSection('signup')">إنشاء حساب</button>`;
+    area.hidden = true;
+    area.innerHTML = "";
     return;
   }
-  area.innerHTML = `<span>مرحباً ${escapeHTML(currentUser.email || "مستخدم")}</span><button onclick="enableNotifications()">🔔 تفعيل الإشعارات</button><button onclick="showSection('bookings')">حجوزاتي</button><button onclick="logout()">تسجيل الخروج</button>`;
+  area.hidden = false;
+  area.innerHTML = `<span>مرحباً ${escapeHTML(currentUser.email || currentUser.phone || "مستخدم")}</span><button onclick="enableNotifications()">🔔 تفعيل الإشعارات</button><button onclick="showSection('bookings')">حجوزاتي</button><button onclick="logout()">تسجيل الخروج</button>`;
 }
 
 async function loadPitches() {
@@ -750,7 +2432,7 @@ async function loadPitches() {
     container.innerHTML = "<p>تعذر تحميل الملاعب.</p>";
     return;
   }
-  pitches = data || [];
+  pitches = (data || []).map(pitch => ({ ...pitch, price: PITCH_HOURLY_RATE }));
   renderPitches();
 }
 
@@ -770,7 +2452,19 @@ function renderPitches() {
     container.innerHTML = `<p class="muted">${query ? "ما لقينا ملعب يطابق البحث." : "لا توجد ملاعب حالياً."}</p>`;
     return;
   }
-  container.innerHTML = filtered.map(pitch => `<div class="card"><h3>⚽ ${escapeHTML(pitch.name)}</h3><p class="muted">⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p class="price">${formatPrice(pitch.price)}</p><button class="primary" onclick="bookPitch(${Number(pitch.id)})">احجز الآن ←</button></div>`).join("");
+  container.innerHTML = filtered.map(pitch => `<div class="card"><h3>⚽ ${escapeHTML(pitch.name)}</h3><span class="pitch-type-badge">${PITCH_TYPE_LABEL}</span><p class="muted">⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p class="price">${formatPrice(PITCH_HOURLY_RATE)} <small>للساعة</small></p><div class="pitch-card-actions"><button type="button" onclick="showPitchDetails(${Number(pitch.id)})">تفاصيل الملعب</button><button class="primary" onclick="bookPitch(${Number(pitch.id)})">احجز الآن ←</button></div></div>`).join("");
+}
+
+function showPitchDetails(pitchId) {
+  const pitch = pitches.find(item => Number(item.id) === Number(pitchId));
+  if (!pitch) return showMessage("لم يتم العثور على الملعب.");
+  const content = document.getElementById("pitchDetailContent");
+  const location = pitch.location || "كربلاء";
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
+  const features = PITCH_FEATURES.map(feature => `<span class="pitch-feature">✓ ${escapeHTML(feature)}</span>`).join("");
+  content.innerHTML = `<article class="card pitch-details-card"><div class="pitch-detail-mark" aria-hidden="true">⚽</div><h3>${escapeHTML(pitch.name)}</h3><p class="muted">${PITCH_TYPE_LABEL} · مرافق الملعب</p><div class="pitch-detail-facts"><div class="pitch-detail-fact"><span>الموقع</span><strong>${escapeHTML(location)}</strong><br><a href="${mapUrl}" target="_blank" rel="noopener noreferrer">عرض الموقع على الخريطة ↗</a></div><div class="pitch-detail-fact"><span>سعر الحجز</span><strong>${formatPrice(PITCH_HOURLY_RATE)} للساعة الواحدة</strong></div><div class="pitch-detail-fact"><span>مدة الحجز</span><strong>ساعة واحدة لكل موعد</strong></div><div class="pitch-detail-fact"><span>نوع الملعب</span><strong>${PITCH_TYPE_LABEL}</strong></div></div><h3>مرافق الملعب</h3><div class="pitch-features">${features}</div><p class="muted">اختَر اليوم والساعة بعد الضغط على الحجز.</p><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">اختيار موعد وحجز الملعب</button></article>`;
+  showSection("pitchDetails");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function resetPitchFilters() {
@@ -812,7 +2506,7 @@ function openBookingDetails(pitch, date) {
   overlay.className = "time-overlay";
   const box = document.createElement("div");
   box.className = "time-box";
-  box.innerHTML = `<h2>بيانات الحجز</h2><p>${escapeHTML(pitch.name)} — ${escapeHTML(date)}</p><label>الاسم الكامل</label><input id="customerName" maxlength="100" placeholder="اكتب اسمك"><label>رقم الهاتف</label><input id="customerPhone" type="tel" maxlength="30" placeholder="07xxxxxxxxx"><button class="primary" id="continueBooking">اختيار الوقت</button><button onclick="this.closest('.time-overlay').remove()">إغلاق</button>`;
+  box.innerHTML = `<h2>بيانات الحجز</h2><p>${escapeHTML(pitch.name)} — ${escapeHTML(date)}</p><p class="muted">مدة الحجز ساعة واحدة · ${formatPrice(PITCH_HOURLY_RATE)}</p><label>الاسم الكامل</label><input id="customerName" maxlength="100" placeholder="اكتب اسمك"><label>رقم الهاتف</label><input id="customerPhone" type="tel" maxlength="30" placeholder="07xxxxxxxxx"><button class="primary" id="continueBooking">اختيار الوقت</button><button onclick="this.closest('.time-overlay').remove()">إغلاق</button>`;
   overlay.appendChild(box);
   document.body.appendChild(overlay);
   box.querySelector("#continueBooking").onclick = () => {
@@ -834,13 +2528,11 @@ function openTimePicker(pitch, name, phone, date) {
   document.body.appendChild(overlay);
   const grid = box.querySelector("#timeGrid");
   for (let hour = 7; hour <= 23; hour++) {
-    for (const minute of [0, 30]) {
-      const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-      const button = document.createElement("button");
-      button.textContent = `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour >= 12 ? "مساءً" : "صباحاً"}`;
-      button.onclick = () => { overlay.remove(); saveBooking(pitch, name, phone, date, time); };
-      grid.appendChild(button);
-    }
+    const time = `${String(hour).padStart(2, "0")}:00`;
+    const button = document.createElement("button");
+    button.textContent = `${hour % 12 || 12}:00 ${hour >= 12 ? "مساءً" : "صباحاً"}`;
+    button.onclick = () => { overlay.remove(); saveBooking(pitch, name, phone, date, time); };
+    grid.appendChild(button);
   }
 }
 
@@ -864,49 +2556,88 @@ async function saveBooking(pitch, name, phone, date, time) {
 }
 
 async function login() {
-  const email = document.getElementById("loginEmail").value.trim();
+  const parsed = parseAuthIdentifier(document.getElementById("loginIdentifier").value, authModes.login);
   const password = document.getElementById("loginPassword").value;
-  if (!email || !password) return showMessage("اكتب البريد الإلكتروني وكلمة المرور.");
+  if (parsed.error) return showMessage(parsed.error);
+  if (!password) return showMessage("اكتب كلمة المرور.");
   showMessage("جاري تسجيل الدخول...");
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ ...parsed.credentials, password });
   if (error) return showMessage("فشل تسجيل الدخول: " + error.message);
   currentUser = data.user;
+  guestMode = false;
   await setAccount();
   updateAccountArea();
-  showMessage("تم تسجيل الدخول بنجاح.");
-  showSection("pitches");
+  showSection("profileSetup");
+  showMessage("سجّل معلومات ملفك الشخصي.");
 }
 
 async function signUp() {
-  const email = document.getElementById("signupEmail").value.trim();
+  const parsed = parseAuthIdentifier(document.getElementById("signupIdentifier").value, authModes.signup);
   const password = document.getElementById("signupPassword").value;
-  if (!email || !password) return showMessage("اكتب البريد الإلكتروني وكلمة المرور.");
+  if (parsed.error) return showMessage(parsed.error);
+  if (!password) return showMessage("اكتب كلمة المرور.");
   if (password.length < 6) return showMessage("كلمة المرور لازم تكون 6 أحرف على الأقل.");
   showMessage("جاري إنشاء الحساب...");
-  const { data, error } = await supabaseClient.auth.signUp({ email, password });
+  const credentials = { ...parsed.credentials, password };
+  if (parsed.credentials.phone) credentials.options = { channel: "sms" };
+  const { data, error } = await supabaseClient.auth.signUp(credentials);
   if (error) return showMessage("فشل إنشاء الحساب: " + error.message);
   if (data.session && data.user) {
     currentUser = data.user;
+    guestMode = false;
     await setAccount();
     updateAccountArea();
-    showMessage("تم إنشاء الحساب وتسجيل الدخول بنجاح.");
-    showSection("pitches");
+    showSection("profileSetup");
+    showMessage("كمّل معلومات ملفك الشخصي.");
+  } else if (parsed.credentials.phone) {
+    pendingPhoneSignup = parsed.credentials.phone;
+    document.getElementById("signupOtpArea").hidden = false;
+    showMessage("أرسلنا رمز تحقق برسالة SMS. أدخله هنا لإكمال التسجيل.");
   } else {
-    showMessage("تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.");
     showSection("login");
+    showMessage("تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.");
   }
+}
+
+async function verifyPhoneSignup() {
+  if (!pendingPhoneSignup) return showMessage("ابدأ التسجيل برقم الهاتف أولاً.");
+  const tokenValue = document.getElementById("signupOtp").value.trim();
+  const easternDigits = "٠١٢٣٤٥٦٧٨٩";
+  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+  const token = tokenValue
+    .replace(/[٠-٩]/g, digit => String(easternDigits.indexOf(digit)))
+    .replace(/[۰-۹]/g, digit => String(persianDigits.indexOf(digit)))
+    .replace(/\D/g, "");
+  if (!/^\d{6}$/.test(token)) return showMessage("اكتب رمز التحقق المكوّن من 6 أرقام.");
+  showMessage("جاري تأكيد رقم الهاتف...");
+  const { data, error } = await supabaseClient.auth.verifyOtp({
+    phone: pendingPhoneSignup,
+    token,
+    type: "sms"
+  });
+  if (error) return showMessage("تعذر تأكيد الرقم: " + error.message);
+  pendingPhoneSignup = null;
+  document.getElementById("signupOtpArea").hidden = true;
+  document.getElementById("signupOtp").value = "";
+  currentUser = data.user;
+  guestMode = false;
+  await setAccount();
+  updateAccountArea();
+  showSection("profileSetup");
+  showMessage("تم تأكيد رقمك. كمّل ملفك الشخصي.");
 }
 
 async function logout() {
   const { error } = await supabaseClient.auth.signOut();
   if (error) return showMessage("تعذر تسجيل الخروج: " + error.message);
   currentUser = null;
+  guestMode = false;
   accountRole = null;
   ownerPitchId = null;
   updateAccountArea();
   document.getElementById("accountInfo").textContent = "سجّل الدخول أولاً.";
+  showSection("login");
   showMessage("تم تسجيل الخروج.");
-  showSection("pitches");
 }
 
 async function setAccount() {
@@ -984,7 +2715,22 @@ function renderBookings(container, bookings) {
     container.innerHTML = "<p>لا توجد حجوزات حالياً.</p>";
     return;
   }
-  container.innerHTML = bookings.map(booking => `<div class="card"><h3>${escapeHTML(booking.customer_name)}</h3><p>الملعب: ${escapeHTML(booking.pitches?.name || "غير معروف")}</p><p>الهاتف: ${escapeHTML(booking.phone)}</p><p>التاريخ: ${escapeHTML(booking.booking_date)}</p><p>الوقت: ${escapeHTML(booking.booking_time)}</p><p class="status">الحالة: ${escapeHTML(booking.status)}</p>${["admin", "owner"].includes(accountRole) && booking.status === "pending" ? `<div class="booking-actions"><button class="booking-action approve" onclick="changeBooking('${booking.id}','approved')">✓ قبول</button><button class="booking-action reject" onclick="changeBooking('${booking.id}','rejected')">✕ رفض</button></div>` : ""}</div>`).join("");
+  container.innerHTML = bookings.map(booking => {
+    const status = bookingStatusInfo(booking.status);
+    return `<article class="card"><div class="booking-heading"><h3>${escapeHTML(booking.customer_name)}</h3><span class="status-pill ${status.className}">${escapeHTML(status.label)}</span></div><p class="booking-meta">الملعب: ${escapeHTML(booking.pitches?.name || "غير معروف")}</p><p class="booking-meta">الهاتف: ${escapeHTML(booking.phone)}</p><p class="booking-meta">التاريخ: ${escapeHTML(booking.booking_date)}　·　الوقت: ${escapeHTML(booking.booking_time)}</p>${["admin", "owner"].includes(accountRole) && booking.status === "pending" ? `<div class="booking-actions"><button class="booking-action approve" onclick="changeBooking('${booking.id}','approved')">✓ قبول</button><button class="booking-action reject" onclick="changeBooking('${booking.id}','rejected')">✕ رفض</button></div>` : ""}</article>`;
+  }).join("");
+}
+
+function bookingStatusInfo(status) {
+  const statuses = {
+    pending: { label: "بانتظار الموافقة", className: "pending" },
+    approved: { label: "تم تأكيد الحجز", className: "approved" },
+    rejected: { label: "تم رفض الحجز", className: "rejected" }
+  };
+  return statuses[String(status || "").toLowerCase()] || {
+    label: String(status || "حالة غير محددة"),
+    className: "unknown"
+  };
 }
 
 async function changeBooking(id, status) {
@@ -1014,14 +2760,20 @@ async function loadPlayerProfile() {
     showMessage("سجّل الدخول حتى تحفظ ملفك الشخصي.");
     return;
   }
+  const usernameInput = document.getElementById("playerUsername");
+  if (usernameInput) usernameInput.value = currentUser.user_metadata?.username || "";
   const { data, error } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio").eq("id", currentUser.id).maybeSingle();
   if (error) {
     console.error("loadPlayerProfile:", error);
     showMessage("تعذر تحميل ملف اللاعب: " + error.message);
     return;
   }
+  currentPlayerProfile = data || null;
   if (!data) return;
-  document.getElementById("playerName").value = data.display_name || "";
+  document.getElementById("playerUsername").value = currentUser.user_metadata?.username || "";
+  const nameParts = String(data.display_name || "").trim().split(/\s+/).filter(Boolean);
+  document.getElementById("playerFirstName").value = nameParts.shift() || "";
+  document.getElementById("playerLastName").value = nameParts.join(" ");
   document.getElementById("playerCity").value = data.city || "كربلاء";
   document.getElementById("playerArea").value = data.area || "";
   document.getElementById("playerPosition").value = data.position || "";
@@ -1034,12 +2786,24 @@ async function savePlayerProfile() {
     showSection("login");
     return;
   }
-  const displayName = document.getElementById("playerName").value.trim();
+  const username = document.getElementById("playerUsername").value.trim().replace(/^@/, "").toLowerCase();
+  if (!/^[a-z0-9._-]{3,20}$/.test(username)) return showMessage("اختار يوزراً من 3 إلى 20 حرفاً إنجليزياً أو رقماً، ويسمح بـ . _ -");
+  const firstName = document.getElementById("playerFirstName").value.trim();
+  const lastName = document.getElementById("playerLastName").value.trim();
+  const displayName = [firstName, lastName].filter(Boolean).join(" ");
   if (!displayName) return showMessage("اكتب اسم اللاعب أولاً.");
+  const city = document.getElementById("playerCity").value;
+  if (!city) return showMessage("اختار المحافظة أولاً.");
+  const { data: authUpdate, error: usernameError } = await supabaseClient.auth.updateUser({ data: { ...(currentUser.user_metadata || {}), username } });
+  if (usernameError) {
+    console.error("save username:", usernameError);
+    return showMessage("تعذر حفظ اسم المستخدم: " + usernameError.message);
+  }
+  currentUser = authUpdate.user || currentUser;
   const profile = {
     id: currentUser.id,
     display_name: displayName,
-    city: document.getElementById("playerCity").value,
+    city,
     area: document.getElementById("playerArea").value.trim() || null,
     position: document.getElementById("playerPosition").value || null,
     bio: document.getElementById("playerBio").value.trim() || null,
@@ -1050,8 +2814,9 @@ async function savePlayerProfile() {
     console.error("savePlayerProfile:", error);
     return showMessage("تعذر حفظ ملف اللاعب: " + error.message);
   }
-  showMessage("تم حفظ ملفك الشخصي.");
-  await loadPlayers();
+  showMessage("تم حفظ ملفك الشخصي واسم المستخدم.");
+  showSection("pitches");
+  await loadPitches();
 }
 
 async function loadPlayers() {
@@ -1118,14 +2883,31 @@ async function initializeApp() {
     console.error("getSession:", error);
   }
   currentUser = data?.session?.user || null;
-  if (currentUser) await setAccount();
   updateAccountArea();
-  await loadPitches();
+  if (currentUser) {
+    await setAccount();
+    showSection("pitches");
+    await loadPitches();
+  } else {
+    showSection("login");
+  }
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
     setTimeout(async () => {
+      if (!currentUser) {
+        accountRole = null;
+        ownerPitchId = null;
+        updateAccountArea();
+        showSection("login");
+        return;
+      }
       await setAccount();
       updateAccountArea();
+      const authPageOpen = document.getElementById("login").classList.contains("active")
+        || document.getElementById("signup").classList.contains("active");
+      if (authPageOpen) {
+        showSection("profileSetup");
+      }
       if (document.getElementById("bookings").classList.contains("active")) await loadBookings();
       if (document.getElementById("dashboard").classList.contains("active")) await loadDashboard();
       if (document.getElementById("players").classList.contains("active")) {
@@ -1144,4 +2926,5 @@ initializeApp();
 </body>
 
 </html>
+
 
