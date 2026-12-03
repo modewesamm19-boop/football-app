@@ -2188,6 +2188,98 @@
       body:not(.auth-view) #pitchList .pitch-card-actions button{min-height:48px;flex:1 1 130px}
       body:not(.auth-view) footer{padding:22px 14px calc(26px + env(safe-area-inset-bottom))}
     }
+
+    /* Public landing experience, with sport categories available before sign-in. */
+    body:not(.auth-view) #publicNav,
+    body:not(.auth-view) #mainNav{
+      position:sticky;top:0;bottom:auto;left:auto;right:auto;z-index:100;
+      width:100%;max-width:none;margin:0;padding:10px max(14px,calc((100vw - 1080px)/2));
+      border:0;border-bottom:1px solid rgba(181,151,236,.17);border-radius:0;
+      background:rgba(13,10,19,.96);box-shadow:0 10px 28px rgba(0,0,0,.28);backdrop-filter:blur(20px)
+    }
+    body:not(.auth-view) #publicNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+    body:not(.auth-view) #publicNav .nav-tile{min-height:56px;border-radius:15px}
+    body:not(.auth-view) #mainNav{grid-template-columns:repeat(6,minmax(0,1fr))}
+    body:not(.auth-view) #accountArea{gap:9px}
+    body:not(.auth-view) #accountArea button{min-height:42px;border-radius:13px}
+    .home-section{max-width:1080px;margin-inline:auto}
+    .landing-hero{
+      position:relative;isolation:isolate;display:flex;align-items:center;min-height:320px;overflow:hidden;
+      margin:0 0 18px;padding:34px;border:1px solid rgba(187,159,242,.25);border-radius:28px;
+      background:radial-gradient(ellipse at 78% 28%,rgba(139,106,216,.42),transparent 38%),linear-gradient(115deg,#261b39,#100d17 72%);
+      box-shadow:0 20px 50px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.08)
+    }
+    .landing-hero-copy{position:relative;z-index:2;max-width:56%}
+    .landing-kicker{color:#d4c0ff;font-size:13px;font-weight:900}
+    .landing-hero h2{display:block;margin:7px 0 8px;color:#f5efff;font-size:clamp(28px,5vw,46px);line-height:1.25}
+    .landing-hero h2:before{display:none}
+    .landing-hero p{max-width:42ch;margin:0 0 20px;color:#c2b7d3;font-size:16px;line-height:1.8}
+    .landing-hero-copy button{min-height:50px;padding-inline:20px;border-radius:15px}
+    .landing-hero-ball{position:absolute;z-index:1;right:8%;top:50%;transform:translateY(-50%) rotate(-16deg);font-size:clamp(100px,22vw,230px);filter:drop-shadow(0 18px 28px #0008);opacity:.88}
+    .landing-field-lines{position:absolute;z-index:0;right:-4%;bottom:-28%;width:55%;height:63%;border:2px solid rgba(198,176,246,.2);border-radius:48% 48% 0 0;transform:rotate(-10deg)}
+    .landing-field-lines:before,.landing-field-lines:after{content:"";position:absolute;border:2px solid rgba(198,176,246,.15)}
+    .landing-field-lines:before{inset:16% 17%;border-radius:50%}
+    .landing-field-lines:after{left:36%;right:36%;top:-2px;height:42%;border-top:0;border-radius:0 0 40% 40%}
+    .landing-booking-strip{display:flex;align-items:center;gap:15px;margin:0 0 24px;padding:18px 22px;border:1px solid rgba(183,157,238,.2);border-radius:20px;background:linear-gradient(110deg,rgba(108,76,171,.56),rgba(40,30,59,.92));box-shadow:0 12px 30px #0003}
+    .landing-strip-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:15px;background:rgba(255,255,255,.12);color:#fff;font-size:29px}
+    .landing-booking-strip strong{color:#fff;font-size:20px}
+    .landing-booking-strip p{margin:2px 0 0;color:#d2c7e2;font-size:14px}
+    .landing-booking-strip button{margin-inline-start:auto;min-height:46px;background:linear-gradient(135deg,#9b7ae5,#694bb3)}
+    .landing-welcome{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px}
+    .landing-welcome h2{margin:0;color:#f4edff;font-size:clamp(20px,3vw,27px)}
+    .landing-welcome h2:before{display:none}
+    .landing-welcome p{margin:3px 0 0;color:#b8aec8}
+    .landing-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(150px,1fr));gap:14px}
+    .landing-service{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:180px;overflow:hidden;padding:20px;border:1px solid rgba(193,171,242,.2);border-radius:22px;text-align:right;white-space:normal;background:linear-gradient(150deg,#29203a,#15111c);box-shadow:0 14px 34px #0003}
+    .landing-service:before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 30% 20%,rgba(162,132,228,.24),transparent 58%)}
+    .landing-service>*{position:relative;z-index:1}
+    .landing-service .landing-service-icon{align-self:flex-start;margin-bottom:auto;font-size:42px;opacity:.9}
+    .landing-service strong{font-size:21px;color:#fff}
+    .landing-service small{margin-top:3px;color:#d2c7e2;font-size:13px;line-height:1.6}
+    .landing-service-arrow{position:absolute;left:17px;bottom:18px;color:#d8c8ff;font-size:22px}
+    .booking-service{grid-column:1;grid-row:1/span 2;min-height:350px;background:radial-gradient(ellipse at 55% 26%,rgba(109,163,115,.35),transparent 45%),linear-gradient(155deg,#193b2a,#111722 72%)}
+    .booking-service:before{background:repeating-linear-gradient(164deg,transparent 0 26px,rgba(124,198,139,.07) 27px 29px)}
+    .booking-service .landing-service-icon{font-size:76px}
+    .news-service{grid-column:2;grid-row:1;background:linear-gradient(145deg,#49345f,#21182e)}
+    .market-service{grid-column:2;grid-row:2;background:linear-gradient(145deg,#31503c,#171f24)}
+    .public-feature-page{max-width:1080px;margin-inline:auto}
+    .section-back{margin-bottom:16px}
+    .section-intro{margin:-7px 0 18px;color:#b8aec8}
+    .feature-empty-state{display:grid;place-items:center;min-height:260px;padding:28px;border:1px solid rgba(181,151,236,.2);border-radius:24px;background:linear-gradient(145deg,rgba(38,29,53,.86),rgba(17,13,23,.95));text-align:center}
+    .feature-empty-state>span{color:#bea4f1;font-size:42px}
+    .feature-empty-state h3{margin:10px 0 4px;color:#eee5ff;font-size:22px}
+    .feature-empty-state p{max-width:44ch;margin:0;color:#b8aec8;line-height:1.8}
+    @media(max-width:620px){
+      body:not(.auth-view) #publicNav{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 9px}
+      body:not(.auth-view) #publicNav .nav-tile{min-height:54px;gap:3px;padding:6px 3px;border-radius:13px}
+      body:not(.auth-view) #publicNav .nav-tile-icon{font-size:18px}
+      body:not(.auth-view) #publicNav .nav-tile-label{font-size:10px}
+      body:not(.auth-view) #mainNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px 11px}
+      body:not(.auth-view) #mainNav .nav-tile{min-height:60px}
+      body:not(.auth-view) header{padding:20px 54px 16px 12px}
+      body:not(.auth-view) #accountArea{margin-top:12px;font-size:12px}
+      body:not(.auth-view) #accountArea button{min-height:40px;padding:8px 11px;font-size:12px}
+      body:not(.auth-view) main{max-width:none;margin:0 auto 25px;padding:14px 14px 40px}
+      .landing-hero{min-height:270px;margin-bottom:13px;padding:24px 20px;border-radius:23px}
+      .landing-hero-copy{max-width:72%}
+      .landing-hero h2{font-size:30px}
+      .landing-hero p{font-size:14px;line-height:1.7}
+      .landing-hero-ball{right:2%;top:29%;font-size:104px;opacity:.66}
+      .landing-field-lines{right:-24%;bottom:-32%;width:92%;height:55%}
+      .landing-booking-strip{gap:10px;margin-bottom:21px;padding:14px;border-radius:17px}
+      .landing-strip-icon{flex-basis:42px;height:42px;font-size:25px}
+      .landing-booking-strip strong{font-size:17px}
+      .landing-booking-strip p{font-size:12px}
+      .landing-booking-strip button{min-height:42px;padding:8px 11px;font-size:12px}
+      .landing-service-grid{grid-template-rows:repeat(2,minmax(145px,1fr));gap:10px}
+      .landing-service{min-height:150px;padding:15px;border-radius:18px}
+      .booking-service{min-height:305px}
+      .landing-service .landing-service-icon{font-size:34px}
+      .booking-service .landing-service-icon{font-size:58px}
+      .landing-service strong{font-size:17px;line-height:1.45}
+      .landing-service small{font-size:11px}
+      .landing-service-arrow{left:12px;bottom:12px}
+    }
   </style>
 </head>
 
@@ -2218,6 +2310,12 @@
     <div id="accountArea" style="margin-top:12px" hidden>
     </div>
   </header>
+  <nav id="publicNav" aria-label="أقسام ملعبنا" hidden>
+    <button class="nav-tile" type="button" onclick="showSection('home')"><span class="nav-tile-icon" aria-hidden="true">⌂</span><span class="nav-tile-label">الرئيسية</span></button>
+    <button class="nav-tile" type="button" onclick="showSection('pitches')"><span class="nav-tile-icon" aria-hidden="true">⚽</span><span class="nav-tile-label">الحجوزات</span></button>
+    <button class="nav-tile" type="button" onclick="showSection('sportsNews')"><span class="nav-tile-icon" aria-hidden="true">▤</span><span class="nav-tile-label">الأخبار</span></button>
+    <button class="nav-tile" type="button" onclick="showSection('sportsMarket')"><span class="nav-tile-icon" aria-hidden="true">◈</span><span class="nav-tile-label">السوق</span></button>
+  </nav>
   <nav id="mainNav" aria-label="التنقل الرئيسي" hidden>
     <button class="nav-tile" type="button" onclick="showSection('pitches')" aria-label="الملاعب"><span class="nav-tile-icon" aria-hidden="true">⚽</span><span class="nav-tile-label">الملاعب</span></button>
     <button class="nav-tile" type="button" onclick="showSection('bookings')" aria-label="حجوزاتي"><span class="nav-tile-icon" aria-hidden="true">▣</span><span class="nav-tile-label">حجوزاتي</span></button>
@@ -2228,16 +2326,43 @@
   </nav>
   <main>
     <div id="message" role="status"></div>
-    <section id="pitches" class="section">
-      <div class="home-booking-banner">
-        <div class="home-booking-copy">
-          <span class="home-booking-kicker">ملعبك المفضل صار أقرب</span>
-          <h2>احجز ملعبك الآن</h2>
-          <p>اختار الملعب والوقت المناسب، وخلي حجزك جاهز بخطوات بسيطة.</p>
+    <section id="home" class="section home-section active">
+      <div class="landing-hero">
+        <div class="landing-hero-copy">
+          <span class="landing-kicker">مَلعبك صار أقرب</span>
+          <h2>اكتشف ملاعب قريبة منك</h2>
+          <p>احجز ملعبك، تابع أخبار الرياضة، واكتشف كل جديد بمكان واحد.</p>
+          <button class="primary" type="button" onclick="showSection('pitches')">استكشف الحجوزات الرياضية <span aria-hidden="true">←</span></button>
         </div>
-        <button class="home-booking-cta" type="button" onclick="document.getElementById('pitchList').scrollIntoView({behavior:'smooth',block:'start'})">تصفح الملاعب ↓</button>
+        <div class="landing-hero-ball" aria-hidden="true">⚽</div>
+        <div class="landing-field-lines" aria-hidden="true"></div>
       </div>
-      <h2>الملاعب المتاحة</h2>
+      <div class="landing-booking-strip">
+        <span class="landing-strip-icon" aria-hidden="true">◷</span>
+        <div><strong>احجز ملعبك الآن</strong><p>اختَر ملعبك ووقتك، واستعد للمباراة.</p></div>
+        <button type="button" onclick="showSection('pitches')">احجز الآن</button>
+      </div>
+      <div class="landing-welcome"><div><h2>أهلاً بك في ملعبنا</h2><p>كل ما تحتاجه لعالم كرة القدم.</p></div><button type="button" onclick="showSection('login')">تسجيل الدخول</button></div>
+      <div class="landing-service-grid">
+        <button class="landing-service booking-service" type="button" onclick="showSection('pitches')"><span class="landing-service-icon" aria-hidden="true">⚽</span><strong>الحجوزات الرياضية</strong><small>الملاعب، المواعيد، وتفاصيل الحجز</small><span class="landing-service-arrow" aria-hidden="true">←</span></button>
+        <button class="landing-service news-service" type="button" onclick="showSection('sportsNews')"><span class="landing-service-icon" aria-hidden="true">▤</span><strong>الأخبار الرياضية</strong><small>تابع آخر أخبار الرياضة</small><span class="landing-service-arrow" aria-hidden="true">←</span></button>
+        <button class="landing-service market-service" type="button" onclick="showSection('sportsMarket')"><span class="landing-service-icon" aria-hidden="true">◈</span><strong>السوق الرياضي</strong><small>مستلزمات ومعدات رياضية</small><span class="landing-service-arrow" aria-hidden="true">←</span></button>
+      </div>
+    </section>
+    <section id="sportsNews" class="section public-feature-page">
+      <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
+      <h2>الأخبار الرياضية</h2>
+      <article class="feature-empty-state"><span aria-hidden="true">▤</span><h3>الأخبار الرياضية</h3><p>هنا راح تتابع أخبار الرياضة والمباريات. قسم الأخبار قيد التجهيز.</p></article>
+    </section>
+    <section id="sportsMarket" class="section public-feature-page">
+      <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
+      <h2>السوق الرياضي</h2>
+      <article class="feature-empty-state"><span aria-hidden="true">◈</span><h3>السوق الرياضي</h3><p>اكتشف المستلزمات والمعدات الرياضية. السوق قيد التجهيز.</p></article>
+    </section>
+    <section id="pitches" class="section">
+      <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
+      <h2>الحجوزات الرياضية</h2>
+      <p class="section-intro">تصفح الملاعب الخماسية واختر الوقت المناسب إلك.</p>
       <div id="guestNotice" class="guest-notice" hidden>تتصفح كزائر. سجّل الدخول حتى تحجز ملعباً.<button type="button" onclick="showSection('login')">تسجيل الدخول</button></div>
       <div class="pitch-tools">
         <input id="pitchSearch" type="search" placeholder="ابحث باسم الملعب أو موقعه..." oninput="renderPitches()">
@@ -2263,7 +2388,7 @@
       <div class="pitch-detail-heading"><button type="button" onclick="showSection('pitches')">← رجوع للملاعب</button><h2>تفاصيل الملعب</h2></div>
       <div id="pitchDetailContent"></div>
     </section>
-    <section id="login" class="section auth-section active">
+    <section id="login" class="section auth-section">
       <form class="form auth-form" onsubmit="event.preventDefault(); login()">
         <div class="auth-brand"><span>⚽</span><strong>MAL3AB</strong></div>
         <h2>أهلاً بيك!</h2>
@@ -2479,19 +2604,21 @@ function showMessage(message) {
 
 function showSection(id) {
   const authSections = ["login", "signup"];
-  if (!currentUser && !guestMode && !authSections.includes(id)) id = "login";
-  if (guestMode && !authSections.includes(id) && !["pitches", "pitchDetails"].includes(id)) id = "login";
+  const publicSections = ["home", "pitches", "pitchDetails", "sportsNews", "sportsMarket"];
+  if (!currentUser && !authSections.includes(id) && !publicSections.includes(id)) id = "home";
   if (currentUser && authSections.includes(id)) id = "pitches";
   document.querySelectorAll(".section").forEach(section => section.classList.remove("active"));
   const section = document.getElementById(id);
   if (!section) return;
   document.getElementById("mainNav").hidden = !currentUser || id === "profileSetup";
+  document.getElementById("publicNav").hidden = Boolean(currentUser) || !publicSections.includes(id);
   document.getElementById("profileQuickBtn").hidden = !currentUser || id === "profileSetup";
-  document.getElementById("guestNotice").hidden = !guestMode || id !== "pitches";
+  document.getElementById("guestNotice").hidden = Boolean(currentUser) || id !== "pitches";
   document.body.classList.toggle("auth-view", authSections.includes(id) || id === "profileSetup");
   section.classList.add("active");
   showMessage("");
-  if (id === "bookings") loadBookings();
+  if (id === "pitches" && !pitches.length) loadPitches();
+      if (id === "bookings") loadBookings();
   if (id === "dashboard") loadDashboard();
   if (id === "profileSetup") loadPlayerProfile();
   if (id === "players") {
@@ -2520,8 +2647,7 @@ function closeProfileDrawer() { document.getElementById("profileOverlay").hidden
 
 function continueAsGuest() {
   guestMode = true;
-  showSection("pitches");
-  loadPitches();
+  showSection("home");
 }
 
 function escapeHTML(value) {
@@ -2565,8 +2691,8 @@ function updateAccountArea() {
   const profileButton = document.getElementById("profileQuickBtn");
   if (profileButton) profileButton.hidden = !currentUser || document.getElementById("profileSetup").classList.contains("active");
   if (!currentUser) {
-    area.hidden = true;
-    area.innerHTML = "";
+    area.hidden = false;
+    area.innerHTML = '<button type="button" onclick="showSection(\'login\')">تسجيل الدخول</button><button type="button" onclick="showSection(\'signup\')">إنشاء حساب</button>';
     return;
   }
   area.hidden = false;
@@ -2627,8 +2753,8 @@ function bookPitch(pitchId) {
   const pitch = pitches.find(item => Number(item.id) === Number(pitchId));
   if (!pitch) return showMessage("لم يتم العثور على الملعب.");
   if (!currentUser) {
-    showMessage("سجّل الدخول أولاً حتى نربط الحجز بحسابك.");
     showSection("login");
+    showMessage("سجّل الدخول أولاً حتى نربط الحجز بحسابك.");
     return;
   }
   const overlay = document.createElement("div");
@@ -2787,7 +2913,7 @@ async function logout() {
   currentPlayerProfile = null;
   updateAccountArea();
   document.getElementById("accountInfo").textContent = "سجّل الدخول أولاً.";
-  showSection("login");
+  showSection("home");
   showMessage("تم تسجيل الخروج.");
 }
 
@@ -3059,10 +3185,9 @@ async function initializeApp() {
     await setAccount();
     updateAccountArea();
     showSection("pitches");
-    await loadPitches();
     promptNotificationsOnce();
   } else {
-    showSection("login");
+    showSection("home");
   }
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
@@ -3072,7 +3197,7 @@ async function initializeApp() {
         ownerPitchId = null;
         currentPlayerProfile = null;
         updateAccountArea();
-        showSection("login");
+        showSection("home");
         return;
       }
       await setAccount();
