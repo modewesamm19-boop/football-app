@@ -2057,6 +2057,28 @@
     body.auth-view .profile-avatar svg path:nth-of-type(4){fill:#6a5a7c}
     body.auth-view .profile-avatar .avatar-plus{border:2px solid #b194ef;background:linear-gradient(145deg,rgba(122,92,174,.9),rgba(53,39,75,.94));color:#fff;box-shadow:0 5px 15px rgba(0,0,0,.3)}
     body.auth-view .profile-username-hint{display:block;margin:-5px 2px 12px;color:#aa9cbe;font-size:12px}
+
+    /* Mobile navigation stays at the top; account actions live in profile settings. */
+    body:not(.auth-view) #accountArea{display:flex;justify-content:center;align-items:center;gap:0;margin:10px auto 0;font-size:14px;font-weight:800}
+    .profile-settings{margin-top:18px;padding-top:16px;border-top:1px solid rgba(181,151,236,.17)}
+    .profile-settings h3{margin:0 0 10px;color:#bca4ed;font-size:14px}
+    #profileQuickBtn{z-index:110}
+    .profile-logout{width:100%;min-height:48px;border:1px solid rgba(255,133,150,.28)!important;border-radius:14px;background:linear-gradient(135deg,rgba(128,45,66,.42),rgba(61,25,39,.72))!important;color:#ffdce3!important;font-weight:800;cursor:pointer}
+    .notification-prompt[hidden]{display:none}
+    .notification-prompt{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:rgba(4,3,8,.72);backdrop-filter:blur(8px)}
+    .notification-prompt-card{width:min(100%,380px);padding:24px;border:1px solid rgba(181,151,236,.25);border-radius:22px;background:linear-gradient(145deg,#211a2d,#100d16);color:#f5efff;box-shadow:0 22px 70px rgba(0,0,0,.5);text-align:center}
+    .notification-prompt-card h2{margin:0 0 9px;color:#e2d4ff;font-size:21px}
+    .notification-prompt-card p{margin:0 0 20px;color:#b8aec8;line-height:1.7}
+    .notification-prompt-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .notification-prompt-actions button{min-height:46px;border-radius:13px;font:inherit;font-weight:800;cursor:pointer}
+    .notification-prompt-actions .allow{border:0;background:linear-gradient(135deg,#9671df,#6546aa);color:white}
+    .notification-prompt-actions .later{border:1px solid rgba(181,151,236,.2);background:rgba(103,79,145,.18);color:#e1d3ff}
+    @media(max-width:620px){
+      body:not(.auth-view) nav#mainNav{position:sticky;top:0;bottom:auto;left:auto;right:auto;z-index:100;justify-content:flex-start;flex-wrap:nowrap;gap:6px;padding:8px 60px 8px 8px;border:0;border-bottom:1px solid rgba(169,139,225,.2);border-radius:0;background:rgba(12,10,17,.96);box-shadow:0 8px 22px rgba(0,0,0,.24);backdrop-filter:blur(20px)}
+      body:not(.auth-view) nav#mainNav button{flex:0 0 auto;padding:9px 11px;font-size:12px;border-radius:14px}
+      body:not(.auth-view) main{margin-top:14px;padding-bottom:28px}
+      body:not(.auth-view) #accountArea{margin-top:9px;font-size:13px}
+    }
   </style>
 </head>
 
@@ -2064,9 +2086,19 @@
   <button id="profileQuickBtn" type="button" aria-label="فتح الملف الشخصي" title="ملفي الشخصي" onclick="openProfileDrawer()" hidden>♙</button>
   <div id="profileOverlay" class="profile-overlay" role="dialog" aria-modal="true" aria-labelledby="profileDrawerTitle" onclick="if(event.target===this) closeProfileDrawer()" hidden>
     <aside class="profile-drawer">
-      <div class="profile-drawer-head"><h2 id="profileDrawerTitle">ملفي الشخصي</h2><button class="profile-drawer-close" type="button" aria-label="إغلاق" onclick="closeProfileDrawer()">×</button></div>
+      <div class="profile-drawer-head"><h2 id="profileDrawerTitle">الملف الشخصي والإعدادات</h2><button class="profile-drawer-close" type="button" aria-label="إغلاق" onclick="closeProfileDrawer()">×</button></div>
       <div id="profileDrawerContent"><p class="muted">جاري تحميل معلوماتك...</p></div>
     </aside>
+  </div>
+  <div id="notificationPrompt" class="notification-prompt" role="dialog" aria-modal="true" aria-labelledby="notificationPromptTitle" hidden>
+    <div class="notification-prompt-card">
+      <h2 id="notificationPromptTitle">تريد تفعيل الإشعارات؟</h2>
+      <p>حتى توصلك تحديثات الحجز والمباريات أولاً بأول.</p>
+      <div class="notification-prompt-actions">
+        <button class="allow" type="button" onclick="chooseNotificationPrompt(true)">إي، فعّلها</button>
+        <button class="later" type="button" onclick="chooseNotificationPrompt(false)">لا، لاحقاً</button>
+      </div>
+    </div>
   </div>
   <header>
     <div class="brand">
@@ -2365,7 +2397,7 @@ async function openProfileDrawer() {
   const username = currentUser.user_metadata?.username || "لم تختر يوزراً بعد";
   const details = [["اسم المستخدم", "@" + username], ["مركز اللعب", profile.position || "غير محدد"], ["المحافظة", profile.city || "غير محددة"], ["المنطقة", profile.area || "غير محددة"], ["نبذة", profile.bio || "ما أضفت نبذة بعد"]];
   const rows = details.map(function(item) { return '<div class="profile-detail-row"><span>' + escapeHTML(item[0]) + '</span><strong>' + escapeHTML(item[1]) + '</strong></div>'; }).join("");
-  content.innerHTML = '<div class="profile-drawer-hero"><div class="profile-drawer-avatar" aria-label="الصورة الشخصية">⚽</div><h3>' + escapeHTML(displayName) + '</h3><p dir="ltr">@' + escapeHTML(username) + '</p></div><div class="profile-detail-list">' + rows + '</div><button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;profileSetup&quot;)">تعديل معلوماتي</button>';
+  content.innerHTML = '<div class="profile-drawer-hero"><div class="profile-drawer-avatar" aria-label="الصورة الشخصية">⚽</div><h3>' + escapeHTML(displayName) + '</h3><p dir="ltr">@' + escapeHTML(username) + '</p></div><div class="profile-detail-list">' + rows + '</div><button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;profileSetup&quot;)">تعديل معلوماتي</button><div class="profile-settings"><h3>الإعدادات</h3><button class="profile-logout" type="button" onclick="closeProfileDrawer(); logout()">تسجيل الخروج</button></div>';
 }
 function closeProfileDrawer() { document.getElementById("profileOverlay").hidden = true; document.body.style.overflow = ""; }
 
@@ -2421,7 +2453,8 @@ function updateAccountArea() {
     return;
   }
   area.hidden = false;
-  area.innerHTML = `<span>مرحباً ${escapeHTML(currentUser.email || currentUser.phone || "مستخدم")}</span><button onclick="enableNotifications()">🔔 تفعيل الإشعارات</button><button onclick="showSection('bookings')">حجوزاتي</button><button onclick="logout()">تسجيل الخروج</button>`;
+  const captainName = currentPlayerProfile?.display_name || currentUser.user_metadata?.display_name || currentUser.user_metadata?.username || "كابتن";
+  area.innerHTML = `<span>مرحباً كابتن ${escapeHTML(captainName)}</span>`;
 }
 
 async function loadPitches() {
@@ -2634,6 +2667,7 @@ async function logout() {
   guestMode = false;
   accountRole = null;
   ownerPitchId = null;
+  currentPlayerProfile = null;
   updateAccountArea();
   document.getElementById("accountInfo").textContent = "سجّل الدخول أولاً.";
   showSection("login");
@@ -2669,6 +2703,9 @@ async function setAccount() {
   document.getElementById("accountInfo").textContent = accountRole === "admin"
     ? "أنت مسجل دخول كمدير الموقع."
     : accountRole === "owner" ? "أنت مسجل دخول كصاحب ملعب." : "أنت مسجل دخول كزبون.";
+  const { data: playerData, error: playerError } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio").eq("id", currentUser.id).maybeSingle();
+  if (playerError) console.warn("Could not load captain name:", playerError.message);
+  else currentPlayerProfile = playerData || currentPlayerProfile || null;
 }
 
 async function loadBookings() {
@@ -2814,6 +2851,8 @@ async function savePlayerProfile() {
     console.error("savePlayerProfile:", error);
     return showMessage("تعذر حفظ ملف اللاعب: " + error.message);
   }
+  currentPlayerProfile = profile;
+  updateAccountArea();
   showMessage("تم حفظ ملفك الشخصي واسم المستخدم.");
   showSection("pitches");
   await loadPitches();
@@ -2876,6 +2915,21 @@ async function enableNotifications() {
   }
 }
 
+const NOTIFICATION_PROMPT_KEY = "mal3ab-notification-choice-v1";
+function promptNotificationsOnce() {
+  if (!currentUser || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window) || Notification.permission !== "default") return;
+  try {
+    if (localStorage.getItem(NOTIFICATION_PROMPT_KEY)) return;
+    document.getElementById("notificationPrompt").hidden = false;
+  } catch (error) { console.warn("Notification prompt state:", error); }
+}
+
+async function chooseNotificationPrompt(allow) {
+  document.getElementById("notificationPrompt").hidden = true;
+  try { localStorage.setItem(NOTIFICATION_PROMPT_KEY, "1"); } catch (error) { console.warn(error); }
+  if (allow) await enableNotifications();
+}
+
 async function initializeApp() {
   const { data, error } = await supabaseClient.auth.getSession();
   if (error) {
@@ -2886,8 +2940,10 @@ async function initializeApp() {
   updateAccountArea();
   if (currentUser) {
     await setAccount();
+    updateAccountArea();
     showSection("pitches");
     await loadPitches();
+    promptNotificationsOnce();
   } else {
     showSection("login");
   }
@@ -2897,12 +2953,14 @@ async function initializeApp() {
       if (!currentUser) {
         accountRole = null;
         ownerPitchId = null;
+        currentPlayerProfile = null;
         updateAccountArea();
         showSection("login");
         return;
       }
       await setAccount();
       updateAccountArea();
+      if (_event === "SIGNED_IN") promptNotificationsOnce();
       const authPageOpen = document.getElementById("login").classList.contains("active")
         || document.getElementById("signup").classList.contains("active");
       if (authPageOpen) {
