@@ -2199,7 +2199,7 @@
     }
     body:not(.auth-view) #publicNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
     body:not(.auth-view) #publicNav .nav-tile{min-height:56px;border-radius:15px}
-    body:not(.auth-view) #mainNav{grid-template-columns:repeat(6,minmax(0,1fr))}
+    body:not(.auth-view) nav#mainNav{grid-template-columns:repeat(7,minmax(0,1fr))}
     body:not(.auth-view) #accountArea{gap:9px}
     body:not(.auth-view) #accountArea button{min-height:42px;border-radius:13px}
     .home-section{max-width:1080px;margin-inline:auto}
@@ -2254,7 +2254,7 @@
       body:not(.auth-view) #publicNav .nav-tile{min-height:54px;gap:3px;padding:6px 3px;border-radius:13px}
       body:not(.auth-view) #publicNav .nav-tile-icon{font-size:18px}
       body:not(.auth-view) #publicNav .nav-tile-label{font-size:10px}
-      body:not(.auth-view) #mainNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px 11px}
+      body:not(.auth-view) nav#mainNav{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:9px 11px}
       body:not(.auth-view) #mainNav .nav-tile{min-height:60px}
       body:not(.auth-view) header{padding:20px 54px 16px 12px}
       body:not(.auth-view) #accountArea{margin-top:12px;font-size:12px}
@@ -2283,7 +2283,7 @@
   </style>
 </head>
 
-<body>
+<body class="auth-view">
   <button id="profileQuickBtn" type="button" aria-label="فتح الملف الشخصي" title="ملفي الشخصي" onclick="openProfileDrawer()" hidden>♙</button>
   <div id="profileOverlay" class="profile-overlay" role="dialog" aria-modal="true" aria-labelledby="profileDrawerTitle" onclick="if(event.target===this) closeProfileDrawer()" hidden>
     <aside class="profile-drawer">
@@ -2310,13 +2310,8 @@
     <div id="accountArea" style="margin-top:12px" hidden>
     </div>
   </header>
-  <nav id="publicNav" aria-label="أقسام ملعبنا" hidden>
-    <button class="nav-tile" type="button" onclick="showSection('home')"><span class="nav-tile-icon" aria-hidden="true">⌂</span><span class="nav-tile-label">الرئيسية</span></button>
-    <button class="nav-tile" type="button" onclick="showSection('pitches')"><span class="nav-tile-icon" aria-hidden="true">⚽</span><span class="nav-tile-label">الحجوزات</span></button>
-    <button class="nav-tile" type="button" onclick="showSection('sportsNews')"><span class="nav-tile-icon" aria-hidden="true">▤</span><span class="nav-tile-label">الأخبار</span></button>
-    <button class="nav-tile" type="button" onclick="showSection('sportsMarket')"><span class="nav-tile-icon" aria-hidden="true">◈</span><span class="nav-tile-label">السوق</span></button>
-  </nav>
   <nav id="mainNav" aria-label="التنقل الرئيسي" hidden>
+    <button class="nav-tile" type="button" onclick="showSection('home')" aria-label="الرئيسية"><span class="nav-tile-icon" aria-hidden="true">⌂</span><span class="nav-tile-label">الرئيسية</span></button>
     <button class="nav-tile" type="button" onclick="showSection('pitches')" aria-label="الملاعب"><span class="nav-tile-icon" aria-hidden="true">⚽</span><span class="nav-tile-label">الملاعب</span></button>
     <button class="nav-tile" type="button" onclick="showSection('bookings')" aria-label="حجوزاتي"><span class="nav-tile-icon" aria-hidden="true">▣</span><span class="nav-tile-label">حجوزاتي</span></button>
     <button class="nav-tile" type="button" onclick="showSection('matches')" aria-label="المباريات"><span class="nav-tile-icon" aria-hidden="true">◉</span><span class="nav-tile-label">المباريات</span></button>
@@ -2326,7 +2321,7 @@
   </nav>
   <main>
     <div id="message" role="status"></div>
-    <section id="home" class="section home-section active">
+    <section id="home" class="section home-section">
       <div class="landing-hero">
         <div class="landing-hero-copy">
           <span class="landing-kicker">مَلعبك صار أقرب</span>
@@ -2388,7 +2383,7 @@
       <div class="pitch-detail-heading"><button type="button" onclick="showSection('pitches')">← رجوع للملاعب</button><h2>تفاصيل الملعب</h2></div>
       <div id="pitchDetailContent"></div>
     </section>
-    <section id="login" class="section auth-section">
+    <section id="login" class="section auth-section active">
       <form class="form auth-form" onsubmit="event.preventDefault(); login()">
         <div class="auth-brand"><span>⚽</span><strong>MAL3AB</strong></div>
         <h2>أهلاً بيك!</h2>
@@ -2407,7 +2402,6 @@
         <p class="auth-terms">بمواصلة تسجيل الدخول، أنت توافق على شروط استخدام ملعبنا.</p>
         <button class="primary auth-submit" type="submit">تسجيل الدخول</button>
         <button class="auth-switch" type="button" onclick="showSection('signup')">إنشاء حساب جديد</button>
-        <button class="auth-skip" type="button" onclick="continueAsGuest()">تخطي وتصفح الملاعب</button>
       </form>
     </section>
     <section id="signup" class="section">
@@ -2430,7 +2424,6 @@
           <p class="auth-terms">بمواصلة التسجيل، أنت توافق على شروط استخدام ملعبنا.</p>
           <button class="primary auth-submit" type="submit">إنشاء الحساب</button>
           <button class="auth-switch" type="button" onclick="showSection('login')">عندك حساب؟ تسجيل الدخول</button>
-          <button class="auth-skip" type="button" onclick="continueAsGuest()">تخطي وتصفح الملاعب</button>
           <div id="signupOtpArea" hidden>
             <label for="signupOtp">رمز التحقق المرسل برسالة SMS</label>
             <input class="auth-code" id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام">
@@ -2604,16 +2597,14 @@ function showMessage(message) {
 
 function showSection(id) {
   const authSections = ["login", "signup"];
-  const publicSections = ["home", "pitches", "pitchDetails", "sportsNews", "sportsMarket"];
-  if (!currentUser && !authSections.includes(id) && !publicSections.includes(id)) id = "home";
-  if (currentUser && authSections.includes(id)) id = "pitches";
+  if (!currentUser && !authSections.includes(id)) id = "login";
+  if (currentUser && authSections.includes(id)) id = "home";
   document.querySelectorAll(".section").forEach(section => section.classList.remove("active"));
   const section = document.getElementById(id);
   if (!section) return;
   document.getElementById("mainNav").hidden = !currentUser || id === "profileSetup";
-  document.getElementById("publicNav").hidden = Boolean(currentUser) || !publicSections.includes(id);
   document.getElementById("profileQuickBtn").hidden = !currentUser || id === "profileSetup";
-  document.getElementById("guestNotice").hidden = Boolean(currentUser) || id !== "pitches";
+  document.getElementById("guestNotice").hidden = true;
   document.body.classList.toggle("auth-view", authSections.includes(id) || id === "profileSetup");
   section.classList.add("active");
   showMessage("");
@@ -2646,8 +2637,7 @@ async function openProfileDrawer() {
 function closeProfileDrawer() { document.getElementById("profileOverlay").hidden = true; document.body.style.overflow = ""; }
 
 function continueAsGuest() {
-  guestMode = true;
-  showSection("home");
+  showMessage("سجّل الدخول حتى تدخل إلى أقسام ملعبنا.");
 }
 
 function escapeHTML(value) {
@@ -2691,8 +2681,8 @@ function updateAccountArea() {
   const profileButton = document.getElementById("profileQuickBtn");
   if (profileButton) profileButton.hidden = !currentUser || document.getElementById("profileSetup").classList.contains("active");
   if (!currentUser) {
-    area.hidden = false;
-    area.innerHTML = '<button type="button" onclick="showSection(\'login\')">تسجيل الدخول</button><button type="button" onclick="showSection(\'signup\')">إنشاء حساب</button>';
+    area.hidden = true;
+    area.innerHTML = "";
     return;
   }
   area.hidden = false;
@@ -2843,8 +2833,8 @@ async function login() {
   guestMode = false;
   await setAccount();
   updateAccountArea();
-  showSection("profileSetup");
-  showMessage("سجّل معلومات ملفك الشخصي.");
+  showSection("home");
+  showMessage("تم تسجيل الدخول، أهلاً بك.");
 }
 
 async function signUp() {
@@ -3097,8 +3087,7 @@ async function savePlayerProfile() {
   currentPlayerProfile = profile;
   updateAccountArea();
   showMessage("تم حفظ ملفك الشخصي واسم المستخدم.");
-  showSection("pitches");
-  await loadPitches();
+  showSection("home");
 }
 
 async function loadPlayers() {
@@ -3184,10 +3173,10 @@ async function initializeApp() {
   if (currentUser) {
     await setAccount();
     updateAccountArea();
-    showSection("pitches");
+    showSection("home");
     promptNotificationsOnce();
   } else {
-    showSection("home");
+    showSection("login");
   }
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
@@ -3197,7 +3186,7 @@ async function initializeApp() {
         ownerPitchId = null;
         currentPlayerProfile = null;
         updateAccountArea();
-        showSection("home");
+        showSection("login");
         return;
       }
       await setAccount();
@@ -3206,7 +3195,7 @@ async function initializeApp() {
       const authPageOpen = document.getElementById("login").classList.contains("active")
         || document.getElementById("signup").classList.contains("active");
       if (authPageOpen) {
-        showSection("profileSetup");
+        showSection(_event === "SIGNED_IN" ? "home" : "profileSetup");
       }
       if (document.getElementById("bookings").classList.contains("active")) await loadBookings();
       if (document.getElementById("dashboard").classList.contains("active")) await loadDashboard();
