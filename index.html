@@ -2797,12 +2797,6 @@ function baghdadDateKey(date = new Date()) {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-function previousDateKey(dateKey) {
-  const date = new Date(`${dateKey}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() - 1);
-  return date.toISOString().slice(0, 10);
-}
-
 function readSportsScoresCache() {
   try {
     const cache = JSON.parse(localStorage.getItem(SPORTS_SCORES_CACHE_KEY) || "null");
@@ -2879,6 +2873,17 @@ function renderSportsScores(cache) {
     : sourceText;
 }
 
+async function fetchSportsScoreboard(url) {
+  try {
+    const direct = await fetch(url, { credentials: "omit", cache: "no-store" });
+    if (direct.ok) return await direct.json();
+  } catch (_) {}
+
+  const proxied = await fetch(SPORTS_NEWS_PROXY_URL + url, { credentials: "omit", cache: "no-store" });
+  if (!proxied.ok) throw new Error(`Scoreboard request failed: ${proxied.headers.get("X-Cors-Error") || proxied.status}`);
+  return proxied.json();
+}
+
 async function loadSportsScores(forceRefresh = false) {
   if (sportsScoresLoading) return;
   const dateKey = baghdadDateKey();
@@ -2896,12 +2901,10 @@ async function loadSportsScores(forceRefresh = false) {
     ? "نعرض النتائج المحفوظة ونحدّثها الآن..."
     : "جاري تحميل نتائج اليوم...";
   try {
-    const dateRange = `${previousDateKey(dateKey).replace(/-/g, "")}-${dateKey.replace(/-/g, "")}`;
+    const scoreboardDate = dateKey.replace(/-/g, "");
     const responses = await Promise.allSettled(SPORTS_COMPETITIONS.map(async competition => {
-      const url = `${SPORTS_SCOREBOARD_URL}${competition.id}/scoreboard?dates=${dateRange}`;
-      const response = await fetch(SPORTS_NEWS_PROXY_URL + url, { credentials: "omit", cache: "no-store" });
-      if (!response.ok) throw new Error(`Scoreboard failed: ${response.headers.get("X-Cors-Error") || response.status}`);
-      const data = await response.json();
+      const url = `${SPORTS_SCOREBOARD_URL}${competition.id}/scoreboard?dates=${scoreboardDate}`;
+      const data = await fetchSportsScoreboard(url);
       return { competition, events: Array.isArray(data.events) ? data.events : [] };
     }));
 
