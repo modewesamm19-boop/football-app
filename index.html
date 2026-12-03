@@ -2249,6 +2249,22 @@
     .feature-empty-state>span{color:#bea4f1;font-size:42px}
     .feature-empty-state h3{margin:10px 0 4px;color:#eee5ff;font-size:22px}
     .feature-empty-state p{max-width:44ch;margin:0;color:#b8aec8;line-height:1.8}
+    .news-heading-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+    .news-heading-row h2{margin:0 0 8px}
+    .news-heading-row .section-intro{margin:0}
+    .news-refresh{flex:0 0 auto;min-height:44px;padding:9px 16px;border:1px solid rgba(181,151,236,.24);border-radius:13px;background:linear-gradient(145deg,rgba(55,42,76,.9),rgba(26,20,37,.95));color:#e9ddff;font:inherit;font-weight:800;cursor:pointer}
+    .news-feed-status{margin:0 0 14px;color:#b8aec8;font-size:13px}
+    .news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .news-card{display:flex;min-width:0;flex-direction:column;gap:12px;padding:19px;border:1px solid rgba(181,151,236,.2);border-radius:20px;background:linear-gradient(145deg,rgba(38,29,53,.92),rgba(17,13,23,.96));box-shadow:0 12px 28px rgba(0,0,0,.2)}
+    .news-card.is-featured{grid-column:1/-1;background:radial-gradient(ellipse at 8% 0%,rgba(139,106,216,.23),transparent 48%),linear-gradient(145deg,rgba(44,33,63,.96),rgba(17,13,23,.98))}
+    .news-card-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b8aec8;font-size:12px}
+    .news-card-tag{padding:5px 9px;border:1px solid rgba(181,151,236,.2);border-radius:999px;background:rgba(116,88,163,.2);color:#dfd1ff;font-weight:800}
+    .news-card h3{margin:0;color:#f3edff;font-size:18px;line-height:1.6}
+    .news-card.is-featured h3{font-size:22px}
+    .news-card-summary{margin:0;color:#bdb3cc;font-size:14px;line-height:1.8}
+    .news-card-link{align-self:flex-start;margin-top:auto;color:#d6c3ff;font-size:13px;font-weight:800;text-decoration:none}
+    .news-card-link:hover{text-decoration:underline}
+    .news-empty{grid-column:1/-1;padding:24px;border:1px dashed rgba(181,151,236,.28);border-radius:18px;color:#c5bbd2;text-align:center}
     @media(max-width:620px){
       body:not(.auth-view) header{padding:12px 50px 10px 10px}
       body:not(.auth-view) header .brand-mark{width:38px;height:38px;border-radius:12px;font-size:20px}
@@ -2277,6 +2293,14 @@
       .landing-service strong{font-size:14px;line-height:1.4}
       .landing-service small{font-size:10px;line-height:1.4}
       .landing-service-arrow{left:10px;bottom:8px;font-size:17px}
+      .news-heading-row{align-items:flex-start}
+      .news-heading-row h2{font-size:22px}
+      .news-heading-row .section-intro{font-size:12px;line-height:1.6}
+      .news-refresh{min-height:40px;padding:7px 11px;font-size:12px}
+      .news-grid{grid-template-columns:1fr;gap:10px}
+      .news-card,.news-card.is-featured{grid-column:auto;padding:16px;border-radius:16px}
+      .news-card h3,.news-card.is-featured h3{font-size:17px}
+      .news-card-summary{font-size:13px}
     }
   </style>
 </head>
@@ -2343,8 +2367,12 @@
     </section>
     <section id="sportsNews" class="section public-feature-page">
       <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
-      <h2>الأخبار الرياضية</h2>
-      <article class="feature-empty-state"><span aria-hidden="true">▤</span><h3>الأخبار الرياضية</h3><p>هنا راح تتابع أخبار الرياضة والمباريات. قسم الأخبار قيد التجهيز.</p></article>
+      <div class="news-heading-row">
+        <div><h2>الأخبار الرياضية</h2><p class="section-intro">آخر أخبار كرة القدم من كووورة.</p></div>
+        <button class="news-refresh" type="button" onclick="loadSportsNews(true)">↻ تحديث</button>
+      </div>
+      <p id="sportsNewsStatus" class="news-feed-status" role="status" aria-live="polite">جاري تحميل الأخبار...</p>
+      <div id="sportsNewsList" class="news-grid"></div>
     </section>
     <section id="sportsMarket" class="section public-feature-page">
       <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
@@ -2592,6 +2620,126 @@ function showMessage(message) {
   document.getElementById("message").textContent = message || "";
 }
 
+const SPORTS_NEWS_FEED_URL = "https://feeds.footballco.com/kooora/feed/6p5bsxot7te8yick";
+const SPORTS_NEWS_PROXY_URL = "https://proxy.cors.dev/";
+const SPORTS_NEWS_CACHE_KEY = "mal3ab-sports-news-v1";
+const SPORTS_NEWS_CACHE_TTL = 10 * 60 * 1000;
+let sportsNewsLoading = false;
+
+function readSportsNewsCache() {
+  try {
+    const cache = JSON.parse(localStorage.getItem(SPORTS_NEWS_CACHE_KEY) || "null");
+    return cache && Array.isArray(cache.items) ? cache : null;
+  } catch (_) { return null; }
+}
+
+function newsSummaryText(value) {
+  if (!value) return "";
+  return new DOMParser().parseFromString(String(value), "text/html").body.textContent.replace(/\s+/g, " ").trim();
+}
+
+function safeNewsLink(value) {
+  try {
+    const url = new URL(String(value || ""));
+    return url.protocol === "https:" ? url.href : "";
+  } catch (_) { return ""; }
+}
+
+function renderSportsNews(items) {
+  const list = document.getElementById("sportsNewsList");
+  list.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "news-empty";
+    empty.textContent = "ماكو أخبار متاحة حالياً. جرّب التحديث بعد شوي.";
+    list.append(empty);
+    return;
+  }
+
+  items.slice(0, 12).forEach((item, index) => {
+    const card = document.createElement("article");
+    card.className = "news-card" + (index === 0 ? " is-featured" : "");
+    const meta = document.createElement("div");
+    meta.className = "news-card-meta";
+    const tag = document.createElement("span");
+    tag.className = "news-card-tag";
+    tag.textContent = "كرة القدم";
+    meta.append(tag);
+
+    const date = new Date(item.publishedAt);
+    if (item.publishedAt && !Number.isNaN(date.getTime())) {
+      const time = document.createElement("time");
+      time.dateTime = date.toISOString();
+      time.textContent = date.toLocaleString("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
+      meta.append(time);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = item.title || "خبر رياضي";
+    card.append(meta, title);
+    if (item.summary) {
+      const summary = document.createElement("p");
+      summary.className = "news-card-summary";
+      summary.textContent = item.summary;
+      card.append(summary);
+    }
+
+    const linkUrl = safeNewsLink(item.link);
+    if (linkUrl) {
+      const link = document.createElement("a");
+      link.className = "news-card-link";
+      link.href = linkUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "اقرأ الخبر في كووورة ←";
+      card.append(link);
+    }
+    list.append(card);
+  });
+}
+
+async function loadSportsNews(forceRefresh = false) {
+  const status = document.getElementById("sportsNewsStatus");
+  if (sportsNewsLoading) return;
+  const cached = readSportsNewsCache();
+  const cacheFresh = cached && Date.now() - Number(cached.savedAt || 0) < SPORTS_NEWS_CACHE_TTL;
+  if (cached) renderSportsNews(cached.items);
+  if (cacheFresh && !forceRefresh) {
+    status.textContent = "آخر تحديث " + new Date(cached.savedAt).toLocaleTimeString("ar-IQ", { hour: "numeric", minute: "2-digit" }) + " · المصدر كووورة";
+    return;
+  }
+
+  sportsNewsLoading = true;
+  status.textContent = cached ? "نعرض الأخبار المحفوظة ونحدّثها الآن..." : "جاري تحميل آخر الأخبار...";
+  try {
+    const response = await fetch(SPORTS_NEWS_PROXY_URL + SPORTS_NEWS_FEED_URL, { credentials: "omit" });
+    if (!response.ok) throw new Error("Feed request failed: " + (response.headers.get("X-Cors-Error") || response.status));
+    const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+    if (xml.querySelector("parsererror")) throw new Error("Invalid sports news feed");
+
+    const items = Array.from(xml.querySelectorAll("item")).map(entry => {
+      const title = entry.querySelector("title")?.textContent.trim() || "";
+      const linkNode = entry.querySelector("link");
+      const link = linkNode?.getAttribute("href") || linkNode?.textContent.trim() || "";
+      const publishedAt = entry.querySelector("pubDate")?.textContent.trim() || "";
+      const summary = newsSummaryText(entry.querySelector("description")?.textContent || "").slice(0, 260);
+      return { title, link: safeNewsLink(link), publishedAt, summary };
+    }).filter(item => item.title && item.link);
+
+    items.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+    if (!items.length) throw new Error("No sports news items found");
+    const cache = { savedAt: Date.now(), items: items.slice(0, 30) };
+    try { localStorage.setItem(SPORTS_NEWS_CACHE_KEY, JSON.stringify(cache)); } catch (_) {}
+    renderSportsNews(cache.items);
+    status.textContent = "آخر تحديث " + new Date(cache.savedAt).toLocaleTimeString("ar-IQ", { hour: "numeric", minute: "2-digit" }) + " · المصدر كووورة";
+  } catch (error) {
+    console.warn("Sports news feed:", error);
+    status.textContent = cached ? "تعذر التحديث حالياً؛ الأخبار المحفوظة ظاهرة." : "تعذر تحميل الأخبار حالياً. تأكد من الاتصال وحاول التحديث.";
+  } finally {
+    sportsNewsLoading = false;
+  }
+}
+
 function showSection(id) {
   const authSections = ["login", "signup"];
   if (!currentUser && !authSections.includes(id)) id = "login";
@@ -2608,6 +2756,7 @@ function showSection(id) {
   if (id === "pitches" && !pitches.length) loadPitches();
       if (id === "bookings") loadBookings();
   if (id === "dashboard") loadDashboard();
+  if (id === "sportsNews") loadSportsNews();
   if (id === "profileSetup") loadPlayerProfile();
   if (id === "players") {
     loadPlayers();
