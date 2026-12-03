@@ -1,9 +1,12 @@
-const CACHE_NAME = "mal3ab-v17";
+const CACHE_NAME = "mal3ab-v18";
 
 const FILES_TO_CACHE = [
   "/football-app/",
   "/football-app/index.html",
-  "/football-app/manifest.json"
+  "/football-app/manifest.json",
+  "/football-app/ad-booking-nearby.jpg",
+  "/football-app/ad-booking-easy.jpg",
+  "/football-app/ad-booking-tonight.jpg"
 ];
 
 self.addEventListener("install", (event) => {
