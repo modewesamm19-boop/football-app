@@ -2375,6 +2375,23 @@
       .ad-dot.active{width:21px}
     }
     @media(prefers-reduced-motion:reduce){.ad-slide,.ad-dot{transition:none}}
+    .shop-order-form label{display:block;margin:12px 0 6px;color:#e4d7ff;font-weight:800}
+    .shop-order-form input,.shop-order-form select,.shop-order-form textarea{box-sizing:border-box;width:100%;margin:0 0 8px;padding:12px 13px;border:1px solid rgba(184,155,235,.25);border-radius:12px;background:rgba(255,255,255,.07);color:#f6f0ff;font:inherit}
+    .shop-order-form select{color-scheme:dark}
+    .shop-order-form textarea{min-height:78px;resize:vertical}
+    .shop-order-form #shopDeliveryAddressWrap small{display:block;margin:0 0 9px}
+    .shop-order-form>button{width:100%;min-height:45px;margin-top:8px}
+    .booking-slot-legend{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 16px;color:#d6ccdf;font-size:13px}
+    .booking-slot-legend span{display:inline-flex;align-items:center;gap:6px}
+    .booking-slot-dot{width:10px;height:10px;border-radius:50%}
+    .booking-slot-dot.available{background:#35d487;box-shadow:0 0 10px #35d48766}
+    .booking-slot-dot.booked{background:#f06b79;box-shadow:0 0 10px #f06b7966}
+    .time-grid button.booking-time-slot{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;font-size:14px;font-weight:800;transition:transform .16s,border-color .16s,box-shadow .16s}
+    .time-grid button.booking-time-slot.available{border:1px solid rgba(70,225,150,.4);background:linear-gradient(145deg,rgba(29,111,73,.54),rgba(17,57,42,.88));color:#b8ffd9;box-shadow:inset 0 1px rgba(255,255,255,.06)}
+    .time-grid button.booking-time-slot.available:hover{transform:translateY(-2px);border-color:#49e59a;box-shadow:0 8px 18px rgba(36,194,119,.18)}
+    .time-grid button.booking-time-slot.booked,.time-grid button.booking-time-slot.booked:disabled{border:1px solid rgba(245,108,122,.38);background:linear-gradient(145deg,rgba(117,38,53,.62),rgba(58,22,34,.88));color:#ffc1c7;opacity:.86;cursor:not-allowed}
+    .booking-time-status{font-size:10px;font-weight:700;opacity:.9}
+    .booking-slots-error{padding:12px;border:1px solid rgba(245,108,122,.3);border-radius:13px;background:rgba(107,34,48,.24);color:#ffc1c7;line-height:1.7}
    </style>
 </head>
 
@@ -3275,11 +3292,26 @@ function openShopOrder(productId) {
   const overlay = document.createElement("div");
   overlay.className = "time-overlay";
   const box = document.createElement("form");
-  box.className = "time-box";
+  box.className = "time-box shop-order-form";
   box.onsubmit = event => submitShopOrder(event, product, overlay);
-  box.innerHTML = `<h2>طلب المنتج</h2><p class="muted">${escapeHTML(product.name)} · ${formatIqd(product.price)}</p><label for="shopOrderCustomer">اسمك</label><input id="shopOrderCustomer" required maxlength="100" value="${escapeHTML(currentPlayerProfile?.display_name || currentUser.user_metadata?.display_name || "")}"><label for="shopOrderPhone">رقم الهاتف</label><input id="shopOrderPhone" type="tel" required maxlength="24" placeholder="07xxxxxxxxx"><label for="shopOrderQuantity">الكمية</label><input id="shopOrderQuantity" type="number" min="1" max="99" value="1" required><label for="shopOrderNote">ملاحظة للمحل (اختياري)</label><textarea id="shopOrderNote" maxlength="300" placeholder="العنوان أو تفاصيل الطلب"></textarea><button class="primary" type="submit">إرسال الطلب</button><button type="button" onclick="this.closest('.time-overlay').remove()">إلغاء</button>`;
+  box.innerHTML = `<h2>طلب المنتج</h2><p class="muted">${escapeHTML(product.name)} · ${formatIqd(product.price)}</p>
+    <label for="shopOrderCustomer">اسمك</label><input id="shopOrderCustomer" required maxlength="100" value="${escapeHTML(currentPlayerProfile?.display_name || currentUser.user_metadata?.display_name || "")}">
+    <label for="shopOrderPhone">رقم الهاتف</label><input id="shopOrderPhone" type="tel" required maxlength="24" placeholder="07xxxxxxxxx">
+    <label for="shopOrderQuantity">الكمية</label><input id="shopOrderQuantity" type="number" min="1" max="99" value="1" required>
+    <label for="shopOrderFulfillment">طريقة استلام الطلب</label><select id="shopOrderFulfillment" onchange="toggleShopDeliveryFields(this)"><option value="pickup">استلام من المحل</option><option value="delivery">توصيل للعنوان</option></select>
+    <div id="shopDeliveryAddressWrap" hidden><label for="shopDeliveryAddress">عنوان التوصيل</label><textarea id="shopDeliveryAddress" maxlength="300" placeholder="المحافظة، المنطقة، أقرب نقطة دالة"></textarea><small class="muted">اكتب عنواناً يساعد المحل على توصيل طلبك.</small></div>
+    <label for="shopOrderNote">ملاحظات أخرى (اختياري)</label><textarea id="shopOrderNote" maxlength="300" placeholder="أي تفاصيل إضافية للمحل"></textarea>
+    <button class="primary" type="submit">إرسال الطلب</button><button type="button" onclick="this.closest('.time-overlay').remove()">إلغاء</button>`;
   overlay.appendChild(box);
   document.body.appendChild(overlay);
+}
+
+function toggleShopDeliveryFields(select) {
+  const addressWrap = document.getElementById("shopDeliveryAddressWrap");
+  const addressInput = document.getElementById("shopDeliveryAddress");
+  const needsDelivery = select.value === "delivery";
+  addressWrap.hidden = !needsDelivery;
+  addressInput.required = needsDelivery;
 }
 
 async function submitShopOrder(event, product, overlay) {
@@ -3287,13 +3319,18 @@ async function submitShopOrder(event, product, overlay) {
   const customerName = document.getElementById("shopOrderCustomer").value.trim();
   const customerPhone = document.getElementById("shopOrderPhone").value.trim();
   const quantity = Number(document.getElementById("shopOrderQuantity").value);
+  const deliveryMethod = document.getElementById("shopOrderFulfillment").value;
+  const deliveryAddress = document.getElementById("shopDeliveryAddress").value.trim();
   if (!customerName || !customerPhone || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) return showMessage("تأكد من الاسم ورقم الهاتف والكمية.");
+  if (deliveryMethod === "delivery" && deliveryAddress.length < 5) return showMessage("اكتب عنوان التوصيل بالتفصيل حتى يوصل طلبك.");
   const { error } = await supabaseClient.from("shop_orders").insert({
     buyer_id: currentUser.id,
     product_id: product.id,
     quantity,
     customer_name: customerName,
     customer_phone: customerPhone,
+    delivery_method: deliveryMethod,
+    delivery_address: deliveryMethod === "delivery" ? deliveryAddress : null,
     delivery_note: document.getElementById("shopOrderNote").value.trim() || null
   });
   if (error) {
@@ -3309,7 +3346,7 @@ const shopOrderStatusLabels = { pending: "طلب جديد", confirmed: "تم ق�
 
 async function loadShopOrders(forSeller) {
   const container = document.getElementById(forSeller ? "shopSellerOrders" : "shopBuyerOrders");
-  let query = supabaseClient.from("shop_orders").select("id,buyer_id,store_owner_id,product_name,unit_price,quantity,customer_name,customer_phone,delivery_note,status,created_at").order("created_at", { ascending: false }).limit(50);
+  let query = supabaseClient.from("shop_orders").select("id,buyer_id,store_owner_id,product_name,unit_price,quantity,customer_name,customer_phone,delivery_method,delivery_address,delivery_note,status,created_at").order("created_at", { ascending: false }).limit(50);
   query = forSeller ? query.eq("store_owner_id", currentUser.id) : query.eq("buyer_id", currentUser.id);
   const { data, error } = await query;
   if (error) {
@@ -3327,9 +3364,17 @@ function renderShopOrders(container, orders, forSeller) {
   }
   const nextStatus = { pending: ["confirmed", "قبول الطلب"], confirmed: ["preparing", "بدء التجهيز"], preparing: ["ready", "جاهز للتسليم"], ready: ["completed", "إكمال الطلب"] };
   container.innerHTML = orders.map(order => {
-    const actions = forSeller && nextStatus[order.status]
-      ? `<div class="shop-order-actions"><button type="button" onclick="updateShopOrder('${order.id}','${nextStatus[order.status][0]}')">${nextStatus[order.status][1]}</button>${order.status === "pending" ? `<button class="danger" type="button" onclick="updateShopOrder('${order.id}','cancelled')">رفض</button>` : ""}</div>` : "";
-    return `<article class="shop-order-card"><div class="shop-order-head"><strong>${escapeHTML(order.product_name)} × ${order.quantity}</strong><span>${escapeHTML(shopOrderStatusLabels[order.status] || order.status)}</span></div><p>${formatIqd(Number(order.unit_price) * Number(order.quantity))}</p>${forSeller ? `<p>الزبون: ${escapeHTML(order.customer_name)} · ${escapeHTML(order.customer_phone)}</p>${order.delivery_note ? `<p>ملاحظة: ${escapeHTML(order.delivery_note)}</p>` : ""}` : "<p>تم إرسال طلبك إلى المحل.</p>"}${actions}</article>`;
+    const fulfillment = order.delivery_method === "delivery"
+      ? `<p>طريقة الاستلام: توصيل</p>${order.delivery_address ? `<p>عنوان التوصيل: ${escapeHTML(order.delivery_address)}</p>` : ""}`
+      : "<p>طريقة الاستلام: من المحل</p>";
+    const nextAction = nextStatus[order.status];
+    const nextLabel = order.status === "preparing" && order.delivery_method !== "delivery" ? "جاهز للاستلام" : nextAction?.[1];
+    const actions = forSeller && nextAction
+      ? `<div class="shop-order-actions"><button type="button" onclick="updateShopOrder('${order.id}','${nextAction[0]}')">${nextLabel}</button>${order.status === "pending" ? `<button class="danger" type="button" onclick="updateShopOrder('${order.id}','cancelled')">رفض</button>` : ""}</div>` : "";
+    const customerDetails = forSeller
+      ? `<p>الزبون: ${escapeHTML(order.customer_name)} · ${escapeHTML(order.customer_phone)}</p>${fulfillment}${order.delivery_note ? `<p>ملاحظات: ${escapeHTML(order.delivery_note)}</p>` : ""}`
+      : `<p>تم إرسال طلبك للمحل.</p>${fulfillment}`;
+    return `<article class="shop-order-card"><div class="shop-order-head"><strong>${escapeHTML(order.product_name)} × ${order.quantity}</strong><span>${escapeHTML(shopOrderStatusLabels[order.status] || order.status)}</span></div><p>المجموع: ${formatIqd(Number(order.unit_price) * Number(order.quantity))}</p>${customerDetails}${actions}</article>`;
   }).join("");
 }
 
@@ -3459,20 +3504,36 @@ function openBookingDetails(pitch, date) {
   };
 }
 
-function openTimePicker(pitch, name, phone, date) {
+async function openTimePicker(pitch, name, phone, date) {
   const overlay = document.createElement("div");
   overlay.className = "time-overlay";
   const box = document.createElement("div");
   box.className = "time-box";
-  box.innerHTML = `<h2>اختار وقت الحجز</h2><p class="muted">${escapeHTML(pitch.name)} - ${escapeHTML(date)}</p><div class="time-grid" id="timeGrid"></div><button style="margin-top:15px" onclick="this.closest('.time-overlay').remove()">إغلاق</button>`;
+  box.innerHTML = `<h2>اختار وقت الحجز</h2><p class="muted">${escapeHTML(pitch.name)} - ${escapeHTML(date)}</p><div class="booking-slot-legend"><span><i class="booking-slot-dot available"></i> متاح</span><span><i class="booking-slot-dot booked"></i> محجوز</span></div><div class="time-grid" id="timeGrid"><p class="muted">جاري التحقق من الأوقات...</p></div><button style="margin-top:15px" onclick="this.closest('.time-overlay').remove()">إغلاق</button>`;
   overlay.appendChild(box);
   document.body.appendChild(overlay);
   const grid = box.querySelector("#timeGrid");
+  const { data: bookedTimes, error } = await supabaseClient.rpc("get_unavailable_booking_times", {
+    p_pitch_id: Number(pitch.id),
+    p_booking_date: date
+  });
+  if (error) {
+    console.error("get_unavailable_booking_times:", error);
+    grid.innerHTML = '<p class="booking-slots-error">تعذر التحقق من المواعيد هسه. سكّر النافذة وجرب مرة ثانية.</p>';
+    return;
+  }
+  const unavailable = new Set((bookedTimes || []).map(row => String(row.booking_time || "").slice(0, 5)));
+  grid.innerHTML = "";
   for (let hour = 7; hour <= 23; hour++) {
     const time = `${String(hour).padStart(2, "0")}:00`;
     const button = document.createElement("button");
-    button.textContent = `${hour % 12 || 12}:00 ${hour >= 12 ? "مساءً" : "صباحاً"}`;
-    button.onclick = () => { overlay.remove(); saveBooking(pitch, name, phone, date, time); };
+    const booked = unavailable.has(time);
+    button.type = "button";
+    button.className = `booking-time-slot ${booked ? "booked" : "available"}`;
+    button.disabled = booked;
+    button.setAttribute("aria-label", `${hour % 12 || 12}:00 ${hour >= 12 ? "مساءً" : "صباحاً"}، ${booked ? "محجوز" : "متاح"}`);
+    button.innerHTML = `<span>${hour % 12 || 12}:00 ${hour >= 12 ? "مساءً" : "صباحاً"}</span><span class="booking-time-status">${booked ? "محجوز" : "متاح"}</span>`;
+    if (!booked) button.onclick = () => { overlay.remove(); saveBooking(pitch, name, phone, date, time); };
     grid.appendChild(button);
   }
 }
@@ -3486,6 +3547,7 @@ async function saveBooking(pitch, name, phone, date, time) {
   }).select().single();
   if (error) {
     console.error("saveBooking:", error);
+    if (error.code === "23505") return showMessage("هذا الوقت انحجز للتو. اختار وقت ثاني.");
     return showMessage("فشل الحجز: " + error.message);
   }
   try {
