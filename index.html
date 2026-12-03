@@ -2265,6 +2265,21 @@
     .news-card-link{align-self:flex-start;margin-top:auto;color:#d6c3ff;font-size:13px;font-weight:800;text-decoration:none}
     .news-card-link:hover{text-decoration:underline}
     .news-empty{grid-column:1/-1;padding:24px;border:1px dashed rgba(181,151,236,.28);border-radius:18px;color:#c5bbd2;text-align:center}
+    .sports-subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:6px;border:1px solid rgba(181,151,236,.18);border-radius:16px;background:rgba(17,13,24,.72)}
+    .sports-subtab{min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#c8bdd9;font:inherit;font-size:13px;font-weight:800;white-space:normal}
+    .sports-subtab:hover{transform:none;background:rgba(143,111,203,.12)}
+    .sports-subtab.active{border-color:rgba(190,164,245,.34);background:linear-gradient(135deg,rgba(117,83,178,.62),rgba(61,43,91,.78));color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.08)}
+    .fixture-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .fixture-card{min-width:0;padding:16px;border:1px solid rgba(181,151,236,.2);border-radius:18px;background:linear-gradient(145deg,rgba(38,29,53,.92),rgba(17,13,23,.96));box-shadow:0 10px 24px rgba(0,0,0,.18)}
+    .fixture-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px;color:#d8c8f1;font-size:12px;font-weight:800}
+    .fixture-league{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fixture-state{flex:0 0 auto;padding:4px 9px;border:1px solid rgba(190,164,245,.2);border-radius:999px;background:rgba(116,88,163,.18);color:#dfd1ff}
+    .fixture-state.is-live{border-color:rgba(255,112,126,.3);background:rgba(172,48,67,.18);color:#ffb4bd}
+    .fixture-state.is-finished{color:#c8bdd9}
+    .fixture-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;direction:ltr;text-align:center}
+    .fixture-team{min-width:0;color:#f2edfa;font-size:14px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+    .fixture-score{min-width:52px;color:#cdb7ff;font-size:20px;font-weight:900;white-space:nowrap}
+    .fixture-time{margin:12px 0 0;color:#b8aec8;font-size:12px;text-align:center}
     @media(max-width:620px){
       body:not(.auth-view) header{padding:12px 50px 10px 10px}
       body:not(.auth-view) header .brand-mark{width:38px;height:38px;border-radius:12px;font-size:20px}
@@ -2301,6 +2316,11 @@
       .news-card,.news-card.is-featured{grid-column:auto;padding:16px;border-radius:16px}
       .news-card h3,.news-card.is-featured h3{font-size:17px}
       .news-card-summary{font-size:13px}
+      .sports-subtabs{gap:5px;padding:4px}
+      .sports-subtab{min-height:42px;padding:7px 4px;font-size:11px;line-height:1.35}
+      .fixture-grid{grid-template-columns:1fr;gap:9px}
+      .fixture-card{padding:14px;border-radius:15px}
+      .fixture-team{font-size:13px}
     }
   </style>
 </head>
@@ -2368,11 +2388,26 @@
     <section id="sportsNews" class="section public-feature-page">
       <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
       <div class="news-heading-row">
-        <div><h2>الأخبار الرياضية</h2><p class="section-intro">آخر أخبار كرة القدم من كووورة.</p></div>
-        <button class="news-refresh" type="button" onclick="loadSportsNews(true)">↻ تحديث</button>
+        <div><h2 id="sportsPageTitle">الأخبار الرياضية</h2><p id="sportsPageIntro" class="section-intro">آخر أخبار كرة القدم من كووورة.</p></div>
+        <button class="news-refresh" type="button" onclick="refreshSportsCurrentTab()">↻ تحديث</button>
       </div>
-      <p id="sportsNewsStatus" class="news-feed-status" role="status" aria-live="polite">جاري تحميل الأخبار...</p>
-      <div id="sportsNewsList" class="news-grid"></div>
+      <div class="sports-subtabs" role="tablist" aria-label="أقسام الرياضة">
+        <button id="sportsTabNews" class="sports-subtab active" type="button" role="tab" aria-selected="true" onclick="setSportsTab('news')">الأخبار</button>
+        <button id="sportsTabMatches" class="sports-subtab" type="button" role="tab" aria-selected="false" onclick="setSportsTab('matches')">مباريات اليوم</button>
+        <button id="sportsTabResults" class="sports-subtab" type="button" role="tab" aria-selected="false" onclick="setSportsTab('results')">النتائج</button>
+      </div>
+      <div id="sportsNewsPanel" role="tabpanel">
+        <p id="sportsNewsStatus" class="news-feed-status" role="status" aria-live="polite">جاري تحميل الأخبار...</p>
+        <div id="sportsNewsList" class="news-grid"></div>
+      </div>
+      <div id="sportsMatchesPanel" role="tabpanel" hidden>
+        <p id="sportsMatchesStatus" class="news-feed-status" role="status" aria-live="polite">جاري تحميل مباريات اليوم...</p>
+        <div id="sportsMatchesList" class="fixture-grid"></div>
+      </div>
+      <div id="sportsResultsPanel" role="tabpanel" hidden>
+        <p id="sportsResultsStatus" class="news-feed-status" role="status" aria-live="polite">جاري تحميل النتائج...</p>
+        <div id="sportsResultsList" class="fixture-grid"></div>
+      </div>
     </section>
     <section id="sportsMarket" class="section public-feature-page">
       <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
@@ -2740,6 +2775,217 @@ async function loadSportsNews(forceRefresh = false) {
   }
 }
 
+const SPORTS_COMPETITIONS = [
+  { id: "eng.1", name: "الدوري الإنجليزي الممتاز" },
+  { id: "esp.1", name: "الدوري الإسباني" },
+  { id: "ita.1", name: "الدوري الإيطالي" },
+  { id: "ger.1", name: "الدوري الألماني" },
+  { id: "fra.1", name: "الدوري الفرنسي" },
+  { id: "uefa.champions", name: "دوري أبطال أوروبا" }
+];
+const SPORTS_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
+const SPORTS_SCORES_CACHE_KEY = "mal3ab-sports-scores-v1";
+const SPORTS_SCORES_CACHE_TTL = 3 * 60 * 1000;
+let sportsScoresLoading = false;
+let activeSportsTab = "news";
+
+function baghdadDateKey(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Baghdad", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function previousDateKey(dateKey) {
+  const date = new Date(`${dateKey}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+function readSportsScoresCache() {
+  try {
+    const cache = JSON.parse(localStorage.getItem(SPORTS_SCORES_CACHE_KEY) || "null");
+    return cache && Array.isArray(cache.matches) && Array.isArray(cache.results) ? cache : null;
+  } catch (_) { return null; }
+}
+
+function renderSportsFixtures(listId, events, emptyText) {
+  const list = document.getElementById(listId);
+  list.replaceChildren();
+  if (!events.length) {
+    const empty = document.createElement("div");
+    empty.className = "news-empty";
+    empty.textContent = emptyText;
+    list.append(empty);
+    return;
+  }
+
+  events.forEach(event => {
+    const card = document.createElement("article");
+    card.className = "fixture-card";
+    const head = document.createElement("div");
+    head.className = "fixture-card-head";
+    const league = document.createElement("span");
+    league.className = "fixture-league";
+    league.textContent = event.leagueName;
+    const state = document.createElement("span");
+    state.className = "fixture-state" + (event.state === "in" ? " is-live" : event.completed ? " is-finished" : "");
+    state.textContent = event.state === "in" ? "مباشر" : event.completed ? "انتهت" : event.statusText || "قادمة";
+    head.append(league, state);
+
+    const teams = document.createElement("div");
+    teams.className = "fixture-teams";
+    teams.dir = "ltr";
+    const home = document.createElement("div");
+    home.className = "fixture-team";
+    home.textContent = event.homeName || "الفريق الأول";
+    const score = document.createElement("div");
+    score.className = "fixture-score";
+    score.textContent = event.completed || event.state === "in"
+      ? `${event.homeScore ?? "0"} - ${event.awayScore ?? "0"}`
+      : "VS";
+    const away = document.createElement("div");
+    away.className = "fixture-team";
+    away.textContent = event.awayName || "الفريق الثاني";
+    teams.append(home, score, away);
+
+    const time = document.createElement("p");
+    time.className = "fixture-time";
+    const kickoff = new Date(event.date);
+    const kickoffText = !Number.isNaN(kickoff.getTime())
+      ? kickoff.toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Baghdad" })
+      : "";
+    time.textContent = event.state === "in"
+      ? (event.statusDetail || "المباراة جارية")
+      : event.completed
+        ? `انتهت · ${kickoffText}`
+        : `${event.statusText || "موعد المباراة"} · ${kickoffText}`;
+    card.append(head, teams, time);
+    list.append(card);
+  });
+}
+
+function renderSportsScores(cache) {
+  renderSportsFixtures("sportsMatchesList", cache.matches, "ماكو مباريات مجدولة اليوم بالدوريات المختارة.");
+  renderSportsFixtures("sportsResultsList", cache.results, "ماكو نتائج مكتملة لحد الآن اليوم.");
+  const updatedAt = new Date(cache.savedAt).toLocaleTimeString("ar-IQ", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Baghdad" });
+  const sourceText = `آخر تحديث ${updatedAt} · المصدر ESPN`;
+  document.getElementById("sportsMatchesStatus").textContent = cache.failedCompetitions
+    ? `${sourceText} · بعض الدوريات تعذر تحميلها`
+    : sourceText;
+  document.getElementById("sportsResultsStatus").textContent = cache.failedCompetitions
+    ? `${sourceText} · بعض الدوريات تعذر تحميلها`
+    : sourceText;
+}
+
+async function loadSportsScores(forceRefresh = false) {
+  if (sportsScoresLoading) return;
+  const dateKey = baghdadDateKey();
+  const cached = readSportsScoresCache();
+  const usableCache = cached && cached.dateKey === dateKey ? cached : null;
+  const cacheFresh = usableCache && Date.now() - Number(usableCache.savedAt || 0) < SPORTS_SCORES_CACHE_TTL;
+  if (usableCache) renderSportsScores(usableCache);
+  if (cacheFresh && !forceRefresh) return;
+
+  sportsScoresLoading = true;
+  document.getElementById("sportsMatchesStatus").textContent = usableCache
+    ? "نعرض المباريات المحفوظة ونحدّثها الآن..."
+    : "جاري تحميل مباريات اليوم من الدوريات الكبرى...";
+  document.getElementById("sportsResultsStatus").textContent = usableCache
+    ? "نعرض النتائج المحفوظة ونحدّثها الآن..."
+    : "جاري تحميل نتائج اليوم...";
+  try {
+    const dateRange = `${previousDateKey(dateKey).replace(/-/g, "")}-${dateKey.replace(/-/g, "")}`;
+    const responses = await Promise.allSettled(SPORTS_COMPETITIONS.map(async competition => {
+      const url = `${SPORTS_SCOREBOARD_URL}${competition.id}/scoreboard?dates=${dateRange}`;
+      const response = await fetch(SPORTS_NEWS_PROXY_URL + url, { credentials: "omit", cache: "no-store" });
+      if (!response.ok) throw new Error(`Scoreboard failed: ${response.headers.get("X-Cors-Error") || response.status}`);
+      const data = await response.json();
+      return { competition, events: Array.isArray(data.events) ? data.events : [] };
+    }));
+
+    const successful = responses.filter(result => result.status === "fulfilled").map(result => result.value);
+    const failedCompetitions = responses.length - successful.length;
+    if (!successful.length) throw new Error("All scoreboard requests failed");
+
+    const seen = new Set();
+    const events = successful.flatMap(({ competition, events: entries }) => entries.map(event => {
+      const id = String(event.id || `${competition.id}-${event.date}-${event.name || ""}`);
+      if (seen.has(id)) return null;
+      seen.add(id);
+      const eventDate = new Date(event.date);
+      if (Number.isNaN(eventDate.getTime()) || baghdadDateKey(eventDate) !== dateKey) return null;
+      const competitors = event.competitions?.[0]?.competitors || [];
+      const home = competitors.find(team => team.homeAway === "home") || competitors[0];
+      const away = competitors.find(team => team.homeAway === "away") || competitors[1];
+      const type = event.competitions?.[0]?.status?.type || event.status?.type || {};
+      const state = type.state || "pre";
+      return {
+        id,
+        leagueName: competition.name,
+        date: event.date,
+        state,
+        completed: Boolean(type.completed) || state === "post",
+        statusText: String(type.name || "").toLowerCase().includes("postpon")
+          ? "مؤجلة"
+          : state === "pre" ? "موعد المباراة" : type.shortDetail || type.description || "قادمة",
+        statusDetail: event.competitions?.[0]?.status?.displayClock || type.shortDetail || "مباشرة الآن",
+        homeName: home?.team?.displayName || home?.team?.name || "الفريق الأول",
+        awayName: away?.team?.displayName || away?.team?.name || "الفريق الثاني",
+        homeScore: home?.score ?? "0",
+        awayScore: away?.score ?? "0"
+      };
+    }).filter(Boolean));
+    events.sort((a, b) => new Date(a.date) - new Date(b.date));
+    const cache = {
+      savedAt: Date.now(),
+      dateKey,
+      failedCompetitions,
+      matches: events.filter(event => !event.completed),
+      results: events.filter(event => event.completed).reverse()
+    };
+    try { localStorage.setItem(SPORTS_SCORES_CACHE_KEY, JSON.stringify(cache)); } catch (_) {}
+    renderSportsScores(cache);
+  } catch (error) {
+    console.warn("Sports scores feed:", error);
+    const message = usableCache
+      ? "تعذر تحديث النتائج حالياً؛ البيانات المحفوظة ظاهرة."
+      : "تعذر تحميل المباريات والنتائج حالياً. تأكد من الاتصال وحاول التحديث.";
+    document.getElementById("sportsMatchesStatus").textContent = message;
+    document.getElementById("sportsResultsStatus").textContent = message;
+  } finally {
+    sportsScoresLoading = false;
+  }
+}
+
+function setSportsTab(tab) {
+  activeSportsTab = ["news", "matches", "results"].includes(tab) ? tab : "news";
+  const config = {
+    news: { title: "الأخبار الرياضية", intro: "آخر أخبار كرة القدم من كووورة." },
+    matches: { title: "مباريات اليوم", intro: "مواعيد مباريات الدوريات الكبرى بتوقيت العراق." },
+    results: { title: "نتائج المباريات", intro: "نتائج مباريات اليوم والدوريات الكبرى." }
+  }[activeSportsTab];
+  document.getElementById("sportsPageTitle").textContent = config.title;
+  document.getElementById("sportsPageIntro").textContent = config.intro;
+  document.getElementById("sportsNewsPanel").hidden = activeSportsTab !== "news";
+  document.getElementById("sportsMatchesPanel").hidden = activeSportsTab !== "matches";
+  document.getElementById("sportsResultsPanel").hidden = activeSportsTab !== "results";
+  [["news", "sportsTabNews"], ["matches", "sportsTabMatches"], ["results", "sportsTabResults"]].forEach(([name, id]) => {
+    const button = document.getElementById(id);
+    const selected = name === activeSportsTab;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+  if (activeSportsTab === "news") loadSportsNews();
+  else loadSportsScores();
+}
+
+function refreshSportsCurrentTab() {
+  if (activeSportsTab === "news") loadSportsNews(true);
+  else loadSportsScores(true);
+}
+
 function showSection(id) {
   const authSections = ["login", "signup"];
   if (!currentUser && !authSections.includes(id)) id = "login";
@@ -2756,7 +3002,10 @@ function showSection(id) {
   if (id === "pitches" && !pitches.length) loadPitches();
       if (id === "bookings") loadBookings();
   if (id === "dashboard") loadDashboard();
-  if (id === "sportsNews") loadSportsNews();
+  if (id === "sportsNews") {
+    if (activeSportsTab === "news") loadSportsNews();
+    else loadSportsScores();
+  }
   if (id === "profileSetup") loadPlayerProfile();
   if (id === "players") {
     loadPlayers();
