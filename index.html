@@ -2322,7 +2322,19 @@
       .fixture-card{padding:14px;border-radius:15px}
       .fixture-team{font-size:13px}
     }
-  </style>
+    .seller-type-picker{display:grid;gap:8px;margin:2px 0 14px}.seller-type-picker label{font-weight:800}.seller-type-picker select{min-height:48px;border-radius:13px;padding:10px 13px}
+    .seller-type-hint{margin:-5px 0 12px;color:#766d89;font-size:12px;line-height:1.6}
+    .market-toolbar{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}.market-toolbar input{flex:1;min-width:180px}
+    .shop-product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0 26px}
+    .shop-product-card{overflow:hidden;border:1px solid rgba(103,77,166,.2);border-radius:18px;background:linear-gradient(145deg,#fff,#f0edfa);box-shadow:0 12px 28px rgba(73,52,117,.09)}
+    .shop-product-image{display:block;width:100%;height:170px;object-fit:cover;background:#e8e2f3}.shop-product-placeholder{display:grid;place-items:center;width:100%;height:150px;background:linear-gradient(135deg,#e8e2f3,#d9ceec);color:#7054bd;font-size:48px}
+    .shop-product-body{padding:15px}.shop-product-body h3{margin:0 0 6px;color:#503b7f}.shop-product-body p{margin:5px 0;color:#766d89;line-height:1.6}.shop-product-price{color:#694eb4!important;font-weight:900;font-size:19px}.shop-product-store{font-size:12px}
+    .shop-panel{margin:16px 0;padding:18px;border:1px solid rgba(103,77,166,.2);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(241,237,250,.97));box-shadow:0 12px 28px rgba(73,52,117,.08)}
+    .shop-panel h3{margin:0 0 14px;color:#503b7f}.shop-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shop-form-grid textarea,.shop-form-grid .wide{grid-column:1/-1}.shop-form-grid input,.shop-form-grid textarea,.shop-form-grid select{width:100%}
+    .shop-order-card{margin:10px 0;padding:14px;border:1px solid rgba(103,77,166,.16);border-radius:15px;background:rgba(255,255,255,.76)}.shop-order-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.shop-order-head strong{color:#503b7f}.shop-order-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .shop-notice{margin:12px 0;padding:13px 15px;border:1px solid rgba(199,145,45,.28);border-radius:14px;background:#fff8e7;color:#795c1c;line-height:1.7}
+    @media(max-width:620px){.shop-form-grid{grid-template-columns:1fr}.shop-form-grid textarea,.shop-form-grid .wide{grid-column:auto}.shop-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.shop-product-image{height:125px}.shop-product-body{padding:11px}}
+   </style>
 </head>
 
 <body class="auth-view">
@@ -2411,8 +2423,27 @@
     </section>
     <section id="sportsMarket" class="section public-feature-page">
       <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
-      <h2>السوق الرياضي</h2>
-      <article class="feature-empty-state"><span aria-hidden="true">◈</span><h3>السوق الرياضي</h3><p>اكتشف المستلزمات والمعدات الرياضية. السوق قيد التجهيز.</p></article>
+      <div class="news-heading-row"><div><h2>السوق الرياضي</h2><p class="section-intro">منتجات المحلات الرياضية في مكان واحد.</p></div><button class="news-refresh" type="button" onclick="loadShopMarket()">↻ تحديث</button></div>
+      <div id="shopSellerPanel" hidden>
+        <div id="shopSellerNotice" class="shop-notice" hidden></div>
+        <div class="shop-panel"><h3>إضافة منتج للمحل</h3>
+          <form id="shopProductForm" class="shop-form-grid" onsubmit="event.preventDefault(); addShopProduct()">
+            <input id="shopProductName" type="text" placeholder="اسم المنتج" maxlength="120" required>
+            <select id="shopProductCategory"><option>ملابس رياضية</option><option>أحذية</option><option>كرات</option><option>معدات تدريب</option><option>مستلزمات رياضية</option><option>أخرى</option></select>
+            <input id="shopProductPrice" type="number" min="1" step="1" placeholder="السعر بالدينار العراقي" required>
+            <input id="shopProductImage" type="file" accept="image/png,image/jpeg,image/webp">
+            <textarea id="shopProductDescription" class="wide" placeholder="وصف مختصر للمنتج" maxlength="500"></textarea>
+            <button class="primary wide" type="submit">نشر المنتج</button>
+          </form><small class="muted">الصورة اختيارية، الحد الأعلى 5 ميغابايت.</small>
+        </div>
+        <div class="shop-panel"><h3>طلبات الزبائن</h3><div id="shopSellerOrders"><p class="muted">جاري تحميل الطلبات...</p></div></div>
+        <div class="shop-panel"><h3>منتجات المحل</h3><div id="shopOwnerProducts" class="shop-product-grid"></div></div>
+      </div>
+      <div id="shopBrowsePanel">
+        <div class="market-toolbar"><input id="shopProductSearch" type="search" placeholder="ابحث عن منتج أو محل..." oninput="renderShopProducts()"></div>
+        <div id="shopProductList" class="shop-product-grid"><p class="muted">جاري تحميل المنتجات...</p></div>
+        <div class="shop-panel"><h3>طلباتي من السوق</h3><div id="shopBuyerOrders"><p class="muted">جاري تحميل الطلبات...</p></div></div>
+      </div>
     </section>
     <section id="pitches" class="section">
       <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
@@ -2470,6 +2501,8 @@
           <div class="auth-brand"><span>⚽</span><strong>MAL3AB</strong></div>
           <h2>أهلاً بيك!</h2>
           <p class="muted">أنشئ حسابك حتى تحجز وتتابع ملاعبك.</p>
+          <div class="seller-type-picker"><label for="signupAccountType">نوع الحساب</label><select id="signupAccountType" onchange="setSignupAccountType(this.value)"><option value="player">لاعب</option><option value="shop_owner">صاحب محل رياضي</option></select></div>
+          <p id="signupAccountHint" class="seller-type-hint">حساب لاعب لتصفح الملاعب والحجز.</p>
           <div class="auth-tabs" role="tablist" aria-label="طريقة إنشاء الحساب">
             <button class="active" id="signupPhoneTab" type="button" role="tab" aria-selected="true" onclick="setAuthMode('signup','phone')">رقم الهاتف</button>
             <button id="signupEmailTab" type="button" role="tab" aria-selected="false" onclick="setAuthMode('signup','email')">البريد الإلكتروني</button>
@@ -2495,6 +2528,7 @@
     <section id="dashboard" class="section">
       <h2>لوحة الإدارة</h2>
       <p id="accountInfo" class="muted">سجّل الدخول أولاً.</p>
+      <div id="shopApplicationsPanel" class="shop-panel" hidden><h3>طلبات حسابات المحلات</h3><div id="shopApplicationsList"></div></div>
       <div id="dashboardBookings" class="grid"></div>
     </section>
     <section id="matches" class="section">
@@ -2564,6 +2598,15 @@
         <textarea id="playerBio" placeholder="اكتب نبذة بسيطة عنك..." maxlength="250"></textarea>
         <button class="primary profile-create-button" type="button" onclick="savePlayerProfile()">إنشاء</button>
       </div>
+      <div class="form profile-setup-form" id="shopProfileArea" hidden>
+        <label class="profile-label" for="shopStoreName">اسم المحل</label>
+        <input id="shopStoreName" type="text" placeholder="اسم المحل الرياضي" maxlength="100" required>
+        <label class="profile-label" for="shopStoreCity">المحافظة</label>
+        <select id="shopStoreCity"><option value="">اختر المحافظة</option><option>كربلاء</option><option>بغداد</option><option>النجف</option><option>بابل</option><option>البصرة</option><option>نينوى</option><option>الأنبار</option><option>ديالى</option><option>كركوك</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>صلاح الدين</option><option>دهوك</option><option>أربيل</option><option>السليمانية</option></select>
+        <label class="profile-label" for="shopStoreArea">المنطقة</label>
+        <input id="shopStoreArea" type="text" placeholder="المنطقة أو عنوان المحل" maxlength="100">
+        <button class="primary profile-create-button" type="button" onclick="saveShopProfile()">إنشاء حساب المحل</button>
+      </div>
     </section>
 
     <section id="players" class="section">
@@ -2620,6 +2663,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let currentPlayerProfile = null;
+let currentShopProfile = null;
 let accountRole = null;
 let ownerPitchId = null;
 let pitches = [];
@@ -2627,6 +2671,15 @@ let playerProfiles = [];
 let pendingPhoneSignup = null;
 let guestMode = false;
 const authModes = { login: "phone", signup: "phone" };
+let signupAccountType = "player";
+
+function setSignupAccountType(type) {
+  signupAccountType = type === "shop_owner" ? "shop_owner" : "player";
+  const hint = document.getElementById("signupAccountHint");
+  if (hint) hint.textContent = signupAccountType === "shop_owner"
+    ? "حساب خاص بصاحب محل رياضي لإضافة المنتجات ومتابعة الطلبات."
+    : "حساب لاعب لتصفح الملاعب والحجز.";
+}
 
 function setAuthMode(form, mode) {
   if (!authModes[form] || !["email", "phone"].includes(mode)) return;
@@ -2954,7 +3007,8 @@ function showSection(id) {
     if (activeSportsTab === "news") loadSportsNews();
     else loadSportsScores();
   }
-  if (id === "profileSetup") loadPlayerProfile();
+  if (id === "sportsMarket") loadShopMarket();
+  if (id === "profileSetup") configureProfileSetup();
   if (id === "players") {
     loadPlayers();
   }
@@ -3030,7 +3084,233 @@ function updateAccountArea() {
   }
   area.hidden = false;
   const captainName = currentPlayerProfile?.display_name || currentUser.user_metadata?.display_name || currentUser.user_metadata?.username || "كابتن";
-  area.innerHTML = `<span>مرحباً كابتن ${escapeHTML(captainName)}</span>`;
+  area.innerHTML = accountRole === "shop_owner" || accountRole === "shop_pending"
+    ? `<span>مرحباً ${escapeHTML(currentShopProfile?.store_name || "صاحب المحل")}</span>`
+    : `<span>مرحباً كابتن ${escapeHTML(captainName)}</span>`;
+}
+
+let shopProductsCache = [];
+
+function formatIqd(value) {
+  return `${Number(value || 0).toLocaleString("ar-IQ")} د.ع`;
+}
+
+function safeShopImageUrl(value) {
+  try {
+    const url = new URL(String(value || ""));
+    return url.protocol === "https:" ? url.href : "";
+  } catch (_) { return ""; }
+}
+
+async function loadShopMarket() {
+  const sellerPanel = document.getElementById("shopSellerPanel");
+  const notice = document.getElementById("shopSellerNotice");
+  const isSeller = ["shop_owner", "shop_pending"].includes(accountRole);
+  sellerPanel.hidden = !isSeller;
+  notice.hidden = true;
+  if (isSeller) {
+    const active = accountRole === "shop_owner";
+    notice.hidden = active;
+    notice.textContent = active ? "" : "حساب المحل بانتظار التفعيل من الإدارة. بعد التفعيل تگدر تضيف المنتجات وتستقبل الطلبات.";
+    document.querySelectorAll("#shopProductForm input,#shopProductForm select,#shopProductForm textarea,#shopProductForm button")
+      .forEach(control => { control.disabled = !active; });
+  }
+
+  const productsContainer = document.getElementById("shopProductList");
+  productsContainer.innerHTML = '<p class="muted">جاري تحميل المنتجات...</p>';
+  const [{ data: shops, error: shopsError }, { data: products, error: productsError }] = await Promise.all([
+    supabaseClient.from("shop_profiles").select("owner_id,store_name,city,area,status"),
+    supabaseClient.from("shop_products").select("id,store_owner_id,name,category,description,price,image_url,is_available,created_at").eq("is_available", true).order("created_at", { ascending: false }).limit(80)
+  ]);
+  if (shopsError || productsError) {
+    console.error("loadShopMarket:", shopsError || productsError);
+    productsContainer.innerHTML = '<div class="news-empty">تعذر تحميل السوق. تأكد من تجهيز جداول السوق في قاعدة البيانات.</div>';
+  } else {
+    const shopById = Object.fromEntries((shops || []).map(shop => [shop.owner_id, shop]));
+    shopProductsCache = (products || []).map(product => ({ ...product, shop: shopById[product.store_owner_id] || null }));
+    renderShopProducts();
+  }
+
+  if (accountRole === "shop_owner") {
+    const { data: ownProducts, error } = await supabaseClient.from("shop_products")
+      .select("id,store_owner_id,name,category,description,price,image_url,is_available,created_at")
+      .eq("store_owner_id", currentUser.id).order("created_at", { ascending: false });
+    const ownerList = document.getElementById("shopOwnerProducts");
+    if (error) ownerList.innerHTML = '<p class="muted">تعذر تحميل منتجات المحل.</p>';
+    else renderShopOwnerProducts(ownProducts || []);
+    await loadShopOrders(true);
+  } else if (isSeller) {
+    document.getElementById("shopOwnerProducts").innerHTML = '<p class="muted">تظهر المنتجات بعد تفعيل الحساب.</p>';
+    document.getElementById("shopSellerOrders").innerHTML = '<p class="muted">تظهر الطلبات بعد تفعيل الحساب.</p>';
+  }
+  if (currentUser) await loadShopOrders(false);
+}
+
+function renderShopProducts() {
+  const container = document.getElementById("shopProductList");
+  const term = (document.getElementById("shopProductSearch")?.value || "").trim().toLowerCase();
+  const filtered = shopProductsCache.filter(product => {
+    const haystack = [product.name, product.category, product.description, product.shop?.store_name, product.shop?.city]
+      .filter(Boolean).join(" ").toLowerCase();
+    return !term || haystack.includes(term);
+  });
+  if (!filtered.length) {
+    container.innerHTML = '<div class="news-empty">ماكو منتجات منشورة حالياً. نضيف منتجات المحل بعد تفعيل حسابه.</div>';
+    return;
+  }
+  container.innerHTML = filtered.map(product => {
+    const image = safeShopImageUrl(product.image_url);
+    return `<article class="shop-product-card">${image ? `<img class="shop-product-image" src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy">` : '<div class="shop-product-placeholder" aria-hidden="true">◈</div>'}<div class="shop-product-body"><h3>${escapeHTML(product.name)}</h3><p>${escapeHTML(product.category || "معدات رياضية")}</p><p class="shop-product-store">${escapeHTML(product.shop?.store_name || "محل رياضي")}${product.shop?.city ? ` · ${escapeHTML(product.shop.city)}` : ""}</p>${product.description ? `<p>${escapeHTML(product.description)}</p>` : ""}<p class="shop-product-price">${formatIqd(product.price)}</p><button class="primary" type="button" onclick="openShopOrder('${product.id}')">اطلب المنتج</button></div></article>`;
+  }).join("");
+}
+
+function renderShopOwnerProducts(products) {
+  const container = document.getElementById("shopOwnerProducts");
+  if (!products.length) {
+    container.innerHTML = '<p class="muted">ما أضفت منتجات بعد. استخدم النموذج بالأعلى لنشر أول منتج.</p>';
+    return;
+  }
+  container.innerHTML = products.map(product => {
+    const image = safeShopImageUrl(product.image_url);
+    return `<article class="shop-product-card">${image ? `<img class="shop-product-image" src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy">` : '<div class="shop-product-placeholder" aria-hidden="true">◈</div>'}<div class="shop-product-body"><h3>${escapeHTML(product.name)}</h3><p>${escapeHTML(product.category || "معدات رياضية")}</p><p class="shop-product-price">${formatIqd(product.price)}</p><p>${product.is_available ? "منشور في السوق" : "مخفي مؤقتاً"}</p><button type="button" onclick="toggleShopProduct('${product.id}',${!product.is_available})">${product.is_available ? "إخفاء المنتج" : "إظهاره في السوق"}</button></div></article>`;
+  }).join("");
+}
+
+async function addShopProduct() {
+  if (accountRole !== "shop_owner") return showMessage("حساب المحل بعده ينتظر التفعيل.");
+  const name = document.getElementById("shopProductName").value.trim();
+  const price = Number(document.getElementById("shopProductPrice").value);
+  const file = document.getElementById("shopProductImage").files?.[0] || null;
+  if (name.length < 2 || !Number.isFinite(price) || price <= 0) return showMessage("اكتب اسم المنتج وسعر صحيح.");
+  if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) return showMessage("الصورة لازم تكون JPG أو PNG أو WebP وأقل من 5 ميغابايت.");
+  showMessage("جاري نشر المنتج...");
+  let imageUrl = null;
+  if (file) {
+    const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path = `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabaseClient.storage.from("shop-product-images").upload(path, file, { contentType: file.type, upsert: false });
+    if (uploadError) return showMessage("تعذر رفع صورة المنتج: " + uploadError.message);
+    imageUrl = supabaseClient.storage.from("shop-product-images").getPublicUrl(path).data.publicUrl;
+  }
+  const { error } = await supabaseClient.from("shop_products").insert({
+    store_owner_id: currentUser.id,
+    name,
+    category: document.getElementById("shopProductCategory").value,
+    description: document.getElementById("shopProductDescription").value.trim() || null,
+    price,
+    image_url: imageUrl
+  });
+  if (error) {
+    console.error("addShopProduct:", error);
+    return showMessage("تعذر نشر المنتج: " + error.message);
+  }
+  document.getElementById("shopProductForm").reset();
+  await loadShopMarket();
+  showMessage("تم نشر المنتج في السوق الرياضي.");
+}
+
+async function toggleShopProduct(productId, isAvailable) {
+  const { error } = await supabaseClient.from("shop_products").update({ is_available: isAvailable }).eq("id", productId).eq("store_owner_id", currentUser.id);
+  if (error) return showMessage("تعذر تحديث المنتج: " + error.message);
+  await loadShopMarket();
+  showMessage(isAvailable ? "ظهر المنتج في السوق." : "تم إخفاء المنتج من السوق.");
+}
+
+function openShopOrder(productId) {
+  if (!currentUser) return showSection("login");
+  const product = shopProductsCache.find(item => item.id === productId);
+  if (!product) return showMessage("المنتج غير متوفر حالياً.");
+  const overlay = document.createElement("div");
+  overlay.className = "time-overlay";
+  const box = document.createElement("form");
+  box.className = "time-box";
+  box.onsubmit = event => submitShopOrder(event, product, overlay);
+  box.innerHTML = `<h2>طلب المنتج</h2><p class="muted">${escapeHTML(product.name)} · ${formatIqd(product.price)}</p><label for="shopOrderCustomer">اسمك</label><input id="shopOrderCustomer" required maxlength="100" value="${escapeHTML(currentPlayerProfile?.display_name || currentUser.user_metadata?.display_name || "")}"><label for="shopOrderPhone">رقم الهاتف</label><input id="shopOrderPhone" type="tel" required maxlength="24" placeholder="07xxxxxxxxx"><label for="shopOrderQuantity">الكمية</label><input id="shopOrderQuantity" type="number" min="1" max="99" value="1" required><label for="shopOrderNote">ملاحظة للمحل (اختياري)</label><textarea id="shopOrderNote" maxlength="300" placeholder="العنوان أو تفاصيل الطلب"></textarea><button class="primary" type="submit">إرسال الطلب</button><button type="button" onclick="this.closest('.time-overlay').remove()">إلغاء</button>`;
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+}
+
+async function submitShopOrder(event, product, overlay) {
+  event.preventDefault();
+  const customerName = document.getElementById("shopOrderCustomer").value.trim();
+  const customerPhone = document.getElementById("shopOrderPhone").value.trim();
+  const quantity = Number(document.getElementById("shopOrderQuantity").value);
+  if (!customerName || !customerPhone || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) return showMessage("تأكد من الاسم ورقم الهاتف والكمية.");
+  const { error } = await supabaseClient.from("shop_orders").insert({
+    buyer_id: currentUser.id,
+    product_id: product.id,
+    quantity,
+    customer_name: customerName,
+    customer_phone: customerPhone,
+    delivery_note: document.getElementById("shopOrderNote").value.trim() || null
+  });
+  if (error) {
+    console.error("submitShopOrder:", error);
+    return showMessage("تعذر إرسال الطلب: " + error.message);
+  }
+  overlay.remove();
+  showMessage("وصل طلبك للمحل. تابع حالته من طلباتي في السوق.");
+  await loadShopMarket();
+}
+
+const shopOrderStatusLabels = { pending: "طلب جديد", confirmed: "تم قبول الطلب", preparing: "قيد التجهيز", ready: "جاهز للتسليم", completed: "مكتمل", cancelled: "ملغي" };
+
+async function loadShopOrders(forSeller) {
+  const container = document.getElementById(forSeller ? "shopSellerOrders" : "shopBuyerOrders");
+  let query = supabaseClient.from("shop_orders").select("id,buyer_id,store_owner_id,product_name,unit_price,quantity,customer_name,customer_phone,delivery_note,status,created_at").order("created_at", { ascending: false }).limit(50);
+  query = forSeller ? query.eq("store_owner_id", currentUser.id) : query.eq("buyer_id", currentUser.id);
+  const { data, error } = await query;
+  if (error) {
+    console.error("loadShopOrders:", error);
+    container.innerHTML = '<p class="muted">تعذر تحميل طلبات السوق.</p>';
+    return;
+  }
+  renderShopOrders(container, data || [], forSeller);
+}
+
+function renderShopOrders(container, orders, forSeller) {
+  if (!orders.length) {
+    container.innerHTML = '<p class="muted">ماكو طلبات حالياً.</p>';
+    return;
+  }
+  const nextStatus = { pending: ["confirmed", "قبول الطلب"], confirmed: ["preparing", "بدء التجهيز"], preparing: ["ready", "جاهز للتسليم"], ready: ["completed", "إكمال الطلب"] };
+  container.innerHTML = orders.map(order => {
+    const actions = forSeller && nextStatus[order.status]
+      ? `<div class="shop-order-actions"><button type="button" onclick="updateShopOrder('${order.id}','${nextStatus[order.status][0]}')">${nextStatus[order.status][1]}</button>${order.status === "pending" ? `<button class="danger" type="button" onclick="updateShopOrder('${order.id}','cancelled')">رفض</button>` : ""}</div>` : "";
+    return `<article class="shop-order-card"><div class="shop-order-head"><strong>${escapeHTML(order.product_name)} × ${order.quantity}</strong><span>${escapeHTML(shopOrderStatusLabels[order.status] || order.status)}</span></div><p>${formatIqd(Number(order.unit_price) * Number(order.quantity))}</p>${forSeller ? `<p>الزبون: ${escapeHTML(order.customer_name)} · ${escapeHTML(order.customer_phone)}</p>${order.delivery_note ? `<p>ملاحظة: ${escapeHTML(order.delivery_note)}</p>` : ""}` : "<p>تم إرسال طلبك إلى المحل.</p>"}${actions}</article>`;
+  }).join("");
+}
+
+async function updateShopOrder(orderId, status) {
+  const { error } = await supabaseClient.from("shop_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", orderId).eq("store_owner_id", currentUser.id);
+  if (error) return showMessage("تعذر تحديث الطلب: " + error.message);
+  await loadShopOrders(true);
+  showMessage("تم تحديث حالة الطلب.");
+}
+
+async function loadShopApplications() {
+  const panel = document.getElementById("shopApplicationsPanel");
+  const list = document.getElementById("shopApplicationsList");
+  panel.hidden = accountRole !== "admin";
+  if (accountRole !== "admin") return;
+  list.innerHTML = '<p class="muted">جاري تحميل الطلبات...</p>';
+  const { data, error } = await supabaseClient.from("shop_profiles").select("owner_id,store_name,city,area,created_at").eq("status", "pending").order("created_at", { ascending: true });
+  if (error) {
+    list.innerHTML = '<p class="muted">تعذر تحميل طلبات المحلات.</p>';
+    return;
+  }
+  if (!data?.length) {
+    list.innerHTML = '<p class="muted">ماكو حسابات تنتظر التفعيل.</p>';
+    return;
+  }
+  list.innerHTML = data.map(shop => `<article class="shop-order-card"><strong>${escapeHTML(shop.store_name)}</strong><p>${escapeHTML(shop.city)}${shop.area ? ` · ${escapeHTML(shop.area)}` : ""}</p><button class="primary" type="button" onclick="activateShopAccount('${shop.owner_id}')">تفعيل حساب المحل</button></article>`).join("");
+}
+
+async function activateShopAccount(ownerId) {
+  const { error } = await supabaseClient.from("shop_profiles").update({ status: "active" }).eq("owner_id", ownerId);
+  if (error) return showMessage("تعذر تفعيل المحل: " + error.message);
+  await loadShopApplications();
+  showMessage("تم تفعيل حساب المحل.");
 }
 
 async function loadPitches() {
@@ -3176,8 +3456,13 @@ async function login() {
   guestMode = false;
   await setAccount();
   updateAccountArea();
-  showSection("home");
-  showMessage("تم تسجيل الدخول، أهلاً بك.");
+  if (accountRole === "shop_setup") {
+    showSection("profileSetup");
+    showMessage("كمّل معلومات المحل حتى نجهّز حسابك.");
+  } else {
+    showSection("home");
+    showMessage("تم تسجيل الدخول، أهلاً بك.");
+  }
 }
 
 async function signUp() {
@@ -3188,7 +3473,8 @@ async function signUp() {
   if (password.length < 6) return showMessage("كلمة المرور لازم تكون 6 أحرف على الأقل.");
   showMessage("جاري إنشاء الحساب...");
   const credentials = { ...parsed.credentials, password };
-  if (parsed.credentials.phone) credentials.options = { channel: "sms" };
+  credentials.options = { data: { account_type: signupAccountType } };
+  if (parsed.credentials.phone) credentials.options.channel = "sms";
   const { data, error } = await supabaseClient.auth.signUp(credentials);
   if (error) return showMessage("فشل إنشاء الحساب: " + error.message);
   if (data.session && data.user) {
@@ -3243,6 +3529,7 @@ async function logout() {
   guestMode = false;
   accountRole = null;
   ownerPitchId = null;
+  currentShopProfile = null;
   currentPlayerProfile = null;
   updateAccountArea();
   document.getElementById("accountInfo").textContent = "سجّل الدخول أولاً.";
@@ -3254,8 +3541,10 @@ async function setAccount() {
   if (!currentUser) {
     accountRole = null;
     ownerPitchId = null;
+    currentShopProfile = null;
     return;
   }
+  currentShopProfile = null;
   if ((currentUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
     accountRole = "admin";
     ownerPitchId = null;
@@ -3272,13 +3561,28 @@ async function setAccount() {
       accountRole = "owner";
       ownerPitchId = data.pitch_id;
     } else {
-      accountRole = "customer";
       ownerPitchId = null;
+      const { data: shopData, error: shopError } = await supabaseClient
+        .from("shop_profiles")
+        .select("owner_id,store_name,city,area,status")
+        .eq("owner_id", currentUser.id)
+        .maybeSingle();
+      if (shopError) {
+        console.warn("Shop account lookup:", shopError.message);
+        accountRole = currentUser.user_metadata?.account_type === "shop_owner" ? "shop_setup" : "customer";
+      } else if (shopData) {
+        currentShopProfile = shopData;
+        accountRole = shopData.status === "active" ? "shop_owner" : "shop_pending";
+      } else {
+        accountRole = currentUser.user_metadata?.account_type === "shop_owner" ? "shop_setup" : "customer";
+      }
     }
   }
   document.getElementById("accountInfo").textContent = accountRole === "admin"
     ? "أنت مسجل دخول كمدير الموقع."
-    : accountRole === "owner" ? "أنت مسجل دخول كصاحب ملعب." : "أنت مسجل دخول كزبون.";
+    : accountRole === "owner" ? "أنت مسجل دخول كصاحب ملعب."
+    : ["shop_owner", "shop_pending", "shop_setup"].includes(accountRole) ? "أنت مسجل دخول كصاحب محل رياضي."
+    : "أنت مسجل دخول كلاعب.";
   const { data: playerData, error: playerError } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio").eq("id", currentUser.id).maybeSingle();
   if (playerError) console.warn("Could not load captain name:", playerError.message);
   else currentPlayerProfile = playerData || currentPlayerProfile || null;
@@ -3304,6 +3608,7 @@ async function loadBookings() {
 
 async function loadDashboard() {
   const container = document.getElementById("dashboardBookings");
+  await loadShopApplications();
   if (!currentUser) {
     container.innerHTML = "<p>سجّل الدخول أولاً.</p>";
     return;
@@ -3363,6 +3668,67 @@ async function changeBooking(id, status) {
   showMessage("تم تحديث حالة الحجز.");
   await loadBookings();
   await loadDashboard();
+}
+
+function configureProfileSetup() {
+  const isShopAccount = currentUser?.user_metadata?.account_type === "shop_owner"
+    || ["shop_owner", "shop_pending", "shop_setup"].includes(accountRole);
+  const playerArea = document.getElementById("playerProfileArea");
+  const shopArea = document.getElementById("shopProfileArea");
+  const title = document.querySelector("#profileSetup .profile-setup-head h2");
+  const intro = document.querySelector("#profileSetup .profile-setup-intro");
+  playerArea.hidden = isShopAccount;
+  shopArea.hidden = !isShopAccount;
+  title.textContent = isShopAccount ? "إنشاء حساب محل" : "إنشاء حساب لاعب";
+  intro.textContent = isShopAccount
+    ? "أدخل معلومات محلك. بعد المراجعة يتفعل حسابك وتكدر تنشر منتجاتك."
+    : "كمّل ملفك الشخصي حتى يتعرف عليك اللاعبون.";
+  if (isShopAccount) loadShopProfile();
+  else loadPlayerProfile();
+}
+
+async function loadShopProfile() {
+  if (!currentUser) return;
+  const { data, error } = await supabaseClient.from("shop_profiles")
+    .select("owner_id,store_name,city,area,status")
+    .eq("owner_id", currentUser.id).maybeSingle();
+  if (error) {
+    console.error("loadShopProfile:", error);
+    showMessage("تعذر تحميل معلومات المحل. تأكد من تجهيز قاعدة بيانات السوق.");
+    return;
+  }
+  currentShopProfile = data || null;
+  document.getElementById("shopStoreName").value = data?.store_name || "";
+  document.getElementById("shopStoreCity").value = data?.city || "";
+  document.getElementById("shopStoreArea").value = data?.area || "";
+}
+
+async function saveShopProfile() {
+  if (!currentUser) return showSection("login");
+  const storeName = document.getElementById("shopStoreName").value.trim();
+  const city = document.getElementById("shopStoreCity").value;
+  const area = document.getElementById("shopStoreArea").value.trim();
+  if (storeName.length < 2) return showMessage("اكتب اسم المحل.");
+  if (!city) return showMessage("اختار المحافظة.");
+  showMessage("جاري حفظ معلومات المحل...");
+  const { error } = await supabaseClient.from("shop_profiles").upsert({
+    owner_id: currentUser.id,
+    store_name: storeName,
+    city,
+    area: area || null,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "owner_id" });
+  if (error) {
+    console.error("saveShopProfile:", error);
+    return showMessage("تعذر حفظ حساب المحل: " + error.message);
+  }
+  currentShopProfile = { owner_id: currentUser.id, store_name: storeName, city, area, status: currentShopProfile?.status || "pending" };
+  await setAccount();
+  updateAccountArea();
+  showSection("home");
+  showMessage(accountRole === "shop_owner"
+    ? "تم حفظ معلومات المحل. تكدر هسه تدير منتجاتك وطلباتك."
+    : "وصل طلب تفعيل حساب المحل. بعد التفعيل تكدر تنشر المنتجات.");
 }
 
 async function loadPlayerProfile() {
@@ -3516,7 +3882,7 @@ async function initializeApp() {
   if (currentUser) {
     await setAccount();
     updateAccountArea();
-    showSection("home");
+    showSection(accountRole === "shop_setup" ? "profileSetup" : "home");
     promptNotificationsOnce();
   } else {
     showSection("login");
@@ -3538,7 +3904,7 @@ async function initializeApp() {
       const authPageOpen = document.getElementById("login").classList.contains("active")
         || document.getElementById("signup").classList.contains("active");
       if (authPageOpen) {
-        showSection(_event === "SIGNED_IN" ? "home" : "profileSetup");
+        showSection(_event === "SIGNED_IN" && accountRole !== "shop_setup" ? "home" : "profileSetup");
       }
       if (document.getElementById("bookings").classList.contains("active")) await loadBookings();
       if (document.getElementById("dashboard").classList.contains("active")) await loadDashboard();
