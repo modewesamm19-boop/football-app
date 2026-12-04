@@ -2145,6 +2145,10 @@
     .profile-settings{margin-top:18px;padding-top:16px;border-top:1px solid rgba(181,151,236,.17)}
     .profile-settings h3{margin:0 0 10px;color:#bca4ed;font-size:14px}
     .profile-settings .profile-drawer-action{margin-bottom:8px}
+    .profile-language-row{display:grid;gap:7px;margin:0 0 9px;color:#cfc3e4;font-size:13px;font-weight:800}
+    .profile-language-row select{width:100%;min-height:44px;padding:9px 12px;border:1px solid rgba(181,151,236,.24);border-radius:12px;background:#211a2d;color:#f1eaff;font:inherit}
+    .profile-about-box{margin:0 0 10px;padding:13px;border:1px solid rgba(181,151,236,.19);border-radius:13px;background:rgba(107,81,153,.12);color:#c9bddb;font-size:13px;line-height:1.8}
+    .profile-delete{width:100%;min-height:48px;margin:0 0 8px;border:1px solid rgba(255,133,150,.3)!important;border-radius:14px;background:linear-gradient(135deg,rgba(128,45,66,.35),rgba(61,25,39,.62))!important;color:#ffdce3!important;font-weight:800;cursor:pointer}
     #profileQuickBtn{z-index:110}
     .profile-logout{width:100%;min-height:48px;border:1px solid rgba(255,133,150,.28)!important;border-radius:14px;background:linear-gradient(135deg,rgba(128,45,66,.42),rgba(61,25,39,.72))!important;color:#ffdce3!important;font-weight:800;cursor:pointer}
     .notification-prompt[hidden]{display:none}
@@ -3237,9 +3241,45 @@ async function openProfileDrawer() {
   const dashboardButton = ["admin", "owner"].includes(accountRole)
     ? '<button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;dashboard&quot;)">لوحة الإدارة</button>'
     : "";
-  content.innerHTML = '<div class="profile-drawer-hero"><div class="profile-drawer-avatar" aria-label="الصورة الشخصية">' + (avatarUrl ? '<img src="' + escapeHTML(avatarUrl) + '" alt="الصورة الشخصية">' : '⚽') + '</div><h3>' + escapeHTML(displayName) + '</h3><p dir="ltr">@' + escapeHTML(username) + '</p></div><div class="profile-detail-list">' + rows + '</div><div class="profile-settings"><h3>الإعدادات</h3><button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;profileSetup&quot;)">تعديل معلوماتي</button>' + dashboardButton + '<button class="profile-logout" type="button" onclick="closeProfileDrawer(); logout()">تسجيل الخروج</button></div>';
+  const deleteButton = accountRole === "admin" ? "" : '<button class="profile-delete" type="button" onclick="deleteCurrentAccount()">حذف الحساب</button>';
+  content.innerHTML = '<div class="profile-drawer-hero"><div class="profile-drawer-avatar" aria-label="الصورة الشخصية">' + (avatarUrl ? '<img src="' + escapeHTML(avatarUrl) + '" alt="الصورة الشخصية">' : '⚽') + '</div><h3>' + escapeHTML(displayName) + '</h3><p dir="ltr">@' + escapeHTML(username) + '</p></div><div class="profile-detail-list">' + rows + '</div><div class="profile-settings"><h3>الإعدادات</h3><label class="profile-language-row" for="profileLanguage">اللغة<select id="profileLanguage" onchange="saveAppLanguage(this.value)"><option value="ar" selected>العربية</option><option value="en" disabled>English (قريباً)</option></select></label><button class="profile-drawer-action" type="button" onclick="toggleAboutUs()">من نحن</button><div id="profileAboutUs" class="profile-about-box" hidden><strong>وين نلعب؟</strong><br>منصة تساعدك تكتشف ملاعب كرة القدم في كربلاء، تحجز وقتك، تنضم للمباريات، وتتعرف على اللاعبين.<br><small>الواجهة متاحة بالعربية حالياً، والإنجليزية قيد التجهيز.</small></div><button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;profileSetup&quot;)">تعديل معلوماتي</button>' + dashboardButton + deleteButton + '<button class="profile-logout" type="button" onclick="closeProfileDrawer(); logout()">تسجيل الخروج</button></div>';
 }
 function closeProfileDrawer() { document.getElementById("profileOverlay").hidden = true; document.body.style.overflow = ""; }
+
+function toggleAboutUs() {
+  const panel = document.getElementById("profileAboutUs");
+  if (panel) panel.hidden = !panel.hidden;
+}
+
+function saveAppLanguage(language) {
+  if (language !== "ar") return showMessage("الواجهة الإنجليزية قيد التجهيز. اللغة الحالية هي العربية.");
+  localStorage.setItem("wain-nel3ab-language", "ar");
+  document.documentElement.lang = "ar";
+  document.documentElement.dir = "rtl";
+  showMessage("تم اختيار اللغة العربية.");
+}
+
+async function deleteCurrentAccount() {
+  if (!currentUser) return showSection("login");
+  const confirmation = window.prompt("هذا الإجراء نهائي ويحذف حسابك وبياناته. اكتب حذف للتأكيد:");
+  if (confirmation !== "حذف") return;
+  showMessage("جاري حذف الحساب...");
+  const { data, error } = await supabaseClient.functions.invoke("delete-account", { body: { confirmation: "حذف" } });
+  if (error || data?.error) {
+    console.error("delete account:", error || data.error);
+    return showMessage("تعذر حذف الحساب. تأكد من نشر وظيفة حذف الحساب وحاول مرة ثانية.");
+  }
+  await supabaseClient.auth.signOut();
+  currentUser = null;
+  currentPlayerProfile = null;
+  currentShopProfile = null;
+  accountRole = null;
+  ownerPitchId = null;
+  closeProfileDrawer();
+  updateAccountArea();
+  showSection("login");
+  showMessage("تم حذف الحساب نهائياً.");
+}
 
 function continueAsGuest() {
   showMessage("سجّل الدخول حتى تدخل إلى أقسام تطبيق وين نلعب.");
