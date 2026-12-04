@@ -2749,12 +2749,14 @@
     <section id="teamBuilder" class="section">
       <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
       <h2>أنشئ فريقك</h2>
-      <p class="muted">اختَر اسم ورمز لفريقك، واجمع لحد 5 لاعبين وخلي تشكيلتكم جاهزة للمباراة.</p>
+      <p class="muted">اختَر اسم ورمز لفريقك، وحدد إذا تشكيلتكم خماسية أو سباعية.</p>
       <div class="form team-create-form">
         <label for="teamName">اسم الفريق</label>
         <input id="teamName" type="text" maxlength="50" placeholder="مثلاً: صقور كربلاء">
         <label for="teamBadge">شعار الفريق</label>
         <select id="teamBadge" aria-label="اختيار شعار الفريق"><option>⚽</option><option>🛡️</option><option>🦅</option><option>🐺</option><option>🔥</option><option>🏆</option><option>👑</option></select>
+        <label for="teamMaxPlayers">نوع التشكيلة</label>
+        <select id="teamMaxPlayers" onchange="updateTeamSelectionCount()"><option value="5">خماسي · 5 لاعبين</option><option value="7">سباعي · 7 لاعبين</option></select>
         <label>الكابتن</label>
         <div id="teamCaptainChoice" class="team-player-option team-captain-option"><span>جاري تحميل ملفك...</span></div>
         <label>اختَر لاعبين من المسجلين</label>
@@ -4173,10 +4175,13 @@ async function loadTeamBuilder() {
 }
 
 function updateTeamSelectionCount() {
+  const maxPlayers = Number(document.getElementById("teamMaxPlayers")?.value || 5);
   const checked = [...document.querySelectorAll(".team-teammate-check:checked")];
-  document.getElementById("teamSelectionCount").textContent = `عدد اللاعبين: ${checked.length + 1} / 5`;
+  checked.slice(Math.max(0, maxPlayers - 1)).forEach(input => { input.checked = false; });
+  const selected = [...document.querySelectorAll(".team-teammate-check:checked")];
+  document.getElementById("teamSelectionCount").textContent = `عدد اللاعبين: ${selected.length + 1} / ${maxPlayers}`;
   document.querySelectorAll(".team-teammate-check").forEach(input => {
-    input.disabled = !input.checked && checked.length >= 4;
+    input.disabled = !input.checked && selected.length >= maxPlayers - 1;
   });
 }
 
@@ -4186,11 +4191,12 @@ async function createTeam() {
   if (name.length < 2) return showMessage("اكتب اسم الفريق أولاً.");
   const { data: captain, error: captainError } = await supabaseClient
     .from("player_profiles")
-    .select("id,display_name,position")
+    .select("id,display_name,position,city")
     .eq("id", currentUser.id)
     .maybeSingle();
   if (captainError) return showMessage("تعذر تحميل ملفك. حاول مرة ثانية.");
   const captainName = captain?.display_name || currentUser.user_metadata?.username || currentUser.email?.split("@")[0] || "الكابتن";
+  const maxPlayers = Number(document.getElementById("teamMaxPlayers").value || 5);
   const captainPosition = document.getElementById("teamCaptainPosition")?.value || captain?.position || "وسط";
   const roster = [{ player_id: currentUser.id, display_name: captainName, position: captainPosition, is_captain: true }];
   document.querySelectorAll(".team-player-option[data-team-player-id]").forEach(row => {
@@ -4205,7 +4211,7 @@ async function createTeam() {
       is_captain: false
     });
   });
-  if (roster.length > 5) return showMessage("الفريق الخماسي يتكوّن من 5 لاعبين كحد أقصى.");
+  if (roster.length > maxPlayers) return showMessage(`التشكيلة المحددة تسمح بـ ${maxPlayers} لاعبين فقط.`);
   const button = document.querySelector("#teamBuilder .team-create-form button.primary");
   button.disabled = true;
   button.textContent = "جاري حفظ الفريق...";
@@ -4213,6 +4219,7 @@ async function createTeam() {
     captain_id: currentUser.id,
     name,
     badge: document.getElementById("teamBadge").value,
+    max_players: maxPlayers,
     city: captain?.city || null,
     roster
   });
@@ -4224,6 +4231,7 @@ async function createTeam() {
   }
   document.getElementById("teamName").value = "";
   document.getElementById("teamBadge").value = "⚽";
+  document.getElementById("teamMaxPlayers").value = "5";
   document.querySelectorAll(".team-teammate-check").forEach(input => { input.checked = false; });
   updateTeamSelectionCount();
   await loadMyTeams();
@@ -4234,7 +4242,7 @@ async function loadMyTeams() {
   const container = document.getElementById("myTeams");
   if (!currentUser) return;
   const { data, error } = await supabaseClient.from("teams")
-    .select("id,name,badge,city,roster,created_at")
+    .select("id,name,badge,city,roster,max_players,created_at")
     .eq("captain_id", currentUser.id)
     .order("created_at", { ascending: false });
   if (error) {
@@ -4249,7 +4257,8 @@ async function loadMyTeams() {
   container.innerHTML = data.map(team => {
     const roster = Array.isArray(team.roster) ? team.roster : [];
     const players = roster.map(player => `<span class="team-roster-player">${player.is_captain ? "⭐ " : ""}${escapeHTML(player.display_name)} · ${escapeHTML(player.position || "غير محدد")}</span>`).join("");
-    return `<article class="card"><h3>${escapeHTML(team.badge || "⚽")} ${escapeHTML(team.name)}</h3><p class="muted">${escapeHTML(team.city || "")}${team.city ? " · " : ""}${roster.length} من 5 لاعبين</p><div class="team-roster-list">${players || '<span class="muted">ماكو لاعبين بالفريق.</span>'}</div></article>`;
+    const maxPlayers = Number(team.max_players || 5);
+    return `<article class="card"><h3>${escapeHTML(team.badge || "⚽")} ${escapeHTML(team.name)}</h3><p class="muted">${escapeHTML(team.city || "")}${team.city ? " · " : ""}${roster.length} من ${maxPlayers} لاعبين · تشكيل ${maxPlayers === 7 ? "سباعي" : "خماسي"}</p><div class="team-roster-list">${players || '<span class="muted">ماكو لاعبين بالفريق.</span>'}</div></article>`;
   }).join("");
 }
 
