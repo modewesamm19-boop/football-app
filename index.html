@@ -1975,7 +1975,8 @@
       font-weight: 800
     }
 
-    #profileQuickBtn{position:fixed;z-index:60;top:18px;right:20px;width:46px;height:46px;border:1px solid #b8dec5;border-radius:50%;background:linear-gradient(145deg,#fff,#e5f5eb);color:#16844f;box-shadow:0 8px 24px #17492b22;font-size:21px;cursor:pointer}
+    #profileQuickBtn{position:fixed;z-index:60;top:18px;right:20px;width:46px;height:46px;display:grid;place-items:center;overflow:hidden;padding:0;border:1px solid #b8dec5;border-radius:50%;background:linear-gradient(145deg,#fff,#e5f5eb);color:#16844f;box-shadow:0 8px 24px #17492b22;font-size:21px;cursor:pointer}
+    #profileQuickBtn img{width:100%;height:100%;object-fit:cover}#profileQuickBtn svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
     #profileQuickBtn[hidden],.profile-overlay[hidden]{display:none}
     .profile-overlay{position:fixed;inset:0;z-index:300;display:flex;justify-content:flex-end;background:#14251c66;backdrop-filter:blur(5px)}
     .profile-drawer{width:min(420px,92vw);height:100%;overflow:auto;padding:26px;background:#fbfefc;border-left:1px solid #d8ebdf;box-shadow:-16px 0 50px #10271926;color:#20382a;animation:profileSlide .22s ease-out}
@@ -3284,6 +3285,16 @@ function updateAccountArea() {
   const area = document.getElementById("accountArea");
   const profileButton = document.getElementById("profileQuickBtn");
   if (profileButton) profileButton.hidden = !currentUser || document.getElementById("profileSetup").classList.contains("active");
+  if (profileButton) {
+    const avatarPath = currentPlayerProfile?.avatar_path;
+    if (avatarPath) {
+      const avatarUrl = supabaseClient.storage.from("player-avatars").getPublicUrl(avatarPath).data.publicUrl;
+      const cacheKey = currentPlayerProfile?.updated_at || currentPlayerProfile?.created_at || currentUser?.updated_at || "";
+      profileButton.innerHTML = `<img src="${escapeHTML(avatarUrl)}${cacheKey ? `?v=${encodeURIComponent(cacheKey)}` : ""}" alt="">`;
+    } else {
+      profileButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"></circle><path d="M5.5 20c.4-4 2.7-6 6.5-6s6.1 2 6.5 6"></path></svg>';
+    }
+  }
   if (!currentUser) {
     area.hidden = true;
     area.innerHTML = "";
@@ -3855,7 +3866,7 @@ async function setAccount() {
     : accountRole === "owner" ? "أنت مسجل دخول كصاحب ملعب."
     : ["shop_owner", "shop_pending", "shop_setup"].includes(accountRole) ? "أنت مسجل دخول كصاحب محل رياضي."
     : "أنت مسجل دخول كلاعب.";
-  const { data: playerData, error: playerError } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio").eq("id", currentUser.id).maybeSingle();
+  const { data: playerData, error: playerError } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio,avatar_path,updated_at,created_at").eq("id", currentUser.id).maybeSingle();
   if (playerError) console.warn("Could not load captain name:", playerError.message);
   else currentPlayerProfile = playerData || currentPlayerProfile || null;
 }
