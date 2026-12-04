@@ -2616,7 +2616,8 @@
       <p id="accountInfo" class="muted">سجّل الدخول أولاً.</p>
       <div id="pitchPhotosPanel" class="shop-panel" hidden>
         <h3>صور الملعب</h3>
-        <p class="pitch-photo-manager-help">ارفع صور حقيقية لساحتك حتى يشوفها اللاعبون قبل الحجز. تگدر تضيف لحد 5 صور، كل صورة بحد أقصى 5 ميغابايت.</p>
+        <p class="pitch-photo-manager-help">ارفع صور حقيقية للملعب حتى يشوفها اللاعبون قبل الحجز. تگدر تضيف لحد 5 صور، كل صورة بحد أقصى 5 ميغابايت.</p>
+        <div id="pitchPhotoTargetWrap" hidden><label for="pitchPhotoTargetSelect">اختيار الملعب</label><select id="pitchPhotoTargetSelect" onchange="loadPitchPhotosManager()"></select></div>
         <label for="pitchPhotoFiles">اختار الصور</label>
         <input id="pitchPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
         <button class="primary" id="uploadPitchPhotosButton" type="button" onclick="uploadPitchPhotos()">رفع صور الملعب</button>
@@ -2761,6 +2762,7 @@ let currentShopProfile = null;
 let accountRole = null;
 let ownerPitchId = null;
 let ownerPitchPhotos = [];
+let photoManagerPitchId = null;
 let pitches = [];
 let playerProfiles = [];
 let pendingPhoneSignup = null;
@@ -3797,14 +3799,42 @@ function pitchPhotoPublicUrl(path) {
 async function loadPitchPhotosManager() {
   const panel = document.getElementById("pitchPhotosPanel");
   const grid = document.getElementById("pitchPhotoManagerGrid");
-  panel.hidden = accountRole !== "owner" || !ownerPitchId;
+  const targetWrap = document.getElementById("pitchPhotoTargetWrap");
+  const targetSelect = document.getElementById("pitchPhotoTargetSelect");
+  panel.hidden = !["admin", "owner"].includes(accountRole) || (accountRole === "owner" && !ownerPitchId);
   if (panel.hidden) return;
   grid.innerHTML = '<p class="muted">جاري تحميل صور الملعب...</p>';
-  const { data, error } = await supabaseClient.from("pitches").select("photo_paths").eq("id", ownerPitchId).maybeSingle();
-  if (error) {
-    console.error("loadPitchPhotosManager:", error);
-    grid.innerHTML = '<p class="muted">تعذر تحميل صور الملعب. تأكد من تشغيل تحديث صور الملاعب.</p>';
-    return;
+  let data;
+  if (accountRole === "admin") {
+    targetWrap.hidden = false;
+    const { data: allPitches, error } = await supabaseClient.from("pitches").select("id,name,photo_paths").order("id");
+    if (error) {
+      console.error("loadPitchPhotosManager:", error);
+      grid.innerHTML = '<p class="muted">تعذر تحميل الملاعب. تأكد من تشغيل تحديث صور الملاعب.</p>';
+      return;
+    }
+    if (!allPitches?.length) {
+      targetSelect.replaceChildren();
+      photoManagerPitchId = null;
+      ownerPitchPhotos = [];
+      grid.innerHTML = '<p class="muted">ماكو ملاعب حتى نضيف صورها.</p>';
+      return;
+    }
+    const previousId = targetSelect.value || String(photoManagerPitchId || "");
+    targetSelect.innerHTML = allPitches.map(pitch => `<option value="${Number(pitch.id)}">${escapeHTML(pitch.name)}</option>`).join("");
+    if (allPitches.some(pitch => String(pitch.id) === previousId)) targetSelect.value = previousId;
+    photoManagerPitchId = Number(targetSelect.value);
+    data = allPitches.find(pitch => Number(pitch.id) === photoManagerPitchId);
+  } else {
+    targetWrap.hidden = true;
+    photoManagerPitchId = Number(ownerPitchId);
+    const { data: pitchData, error } = await supabaseClient.from("pitches").select("photo_paths").eq("id", photoManagerPitchId).maybeSingle();
+    if (error) {
+      console.error("loadPitchPhotosManager:", error);
+      grid.innerHTML = '<p class="muted">تعذر تحميل صور الملعب. تأكد من تشغيل تحديث صور الملاعب.</p>';
+      return;
+    }
+    data = pitchData;
   }
   ownerPitchPhotos = Array.isArray(data?.photo_paths) ? data.photo_paths : [];
   grid.replaceChildren();
@@ -3830,7 +3860,7 @@ async function loadPitchPhotosManager() {
 }
 
 async function uploadPitchPhotos() {
-  if (accountRole !== "owner" || !currentUser || !ownerPitchId) return showMessage("ميزة رفع الصور مخصصة لصاحب الملعب.");
+  if (!["admin", "owner"].includes(accountRole) || !currentUser || !photoManagerPitchId) return showMessage("ميزة رفع الصور مخصصة للإدارة وأصحاب الملاعب.");
   const input = document.getElementById("pitchPhotoFiles");
   const files = Array.from(input.files || []);
   if (!files.length) return showMessage("اختار صور الملعب أولاً.");
@@ -3846,7 +3876,7 @@ async function uploadPitchPhotos() {
   try {
     for (const file of files) {
       const fileName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-80) || "pitch-photo.jpg";
-      const path = `${ownerPitchId}/${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}-${fileName}`;
+      const path = `${photoManagerPitchId}/${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}-${fileName}`;
       const { error } = await supabaseClient.storage.from("pitch-images").upload(path, file, {
         cacheControl: "3600", upsert: false, contentType: file.type
       });
@@ -3854,7 +3884,7 @@ async function uploadPitchPhotos() {
       addedPaths.push(path);
     }
     const nextPaths = [...ownerPitchPhotos, ...addedPaths];
-    const { error: saveError } = await supabaseClient.from("pitches").update({ photo_paths: nextPaths }).eq("id", ownerPitchId);
+    const { error: saveError } = await supabaseClient.from("pitches").update({ photo_paths: nextPaths }).eq("id", photoManagerPitchId);
     if (saveError) throw saveError;
     ownerPitchPhotos = nextPaths;
     input.value = "";
@@ -3872,9 +3902,9 @@ async function uploadPitchPhotos() {
 }
 
 async function removePitchPhoto(path) {
-  if (accountRole !== "owner" || !currentUser || !ownerPitchId || !ownerPitchPhotos.includes(path)) return;
+  if (!["admin", "owner"].includes(accountRole) || !currentUser || !photoManagerPitchId || !ownerPitchPhotos.includes(path)) return;
   const nextPaths = ownerPitchPhotos.filter(item => item !== path);
-  const { error } = await supabaseClient.from("pitches").update({ photo_paths: nextPaths }).eq("id", ownerPitchId);
+  const { error } = await supabaseClient.from("pitches").update({ photo_paths: nextPaths }).eq("id", photoManagerPitchId);
   if (error) {
     console.error("removePitchPhoto:", error);
     return showMessage("تعذر حذف الصورة من الملعب.");
