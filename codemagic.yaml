@@ -47,3 +47,55 @@ workflows:
             -noprompt
     artifacts:
       - android-upload-key.jks
+
+  android-play-release:
+    name: وين نلعب؟ Google Play release
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 24
+      java: 21
+      android_signing:
+        - wainnelab-upload
+    scripts:
+      - name: Prepare app files
+        script: |
+          mkdir -p www
+          cp index.html manifest.json sw.js icon-192.png icon-512.png ad-booking-nearby.jpg ad-booking-easy.jpg ad-booking-tonight.jpg pitch-1.jpg pitch-2.jpg pitch-3.jpg www/
+      - name: Install Capacitor and generate Android app
+        script: |
+          npm install
+          npx cap add android
+          npx cap sync android
+      - name: Configure Android release signing
+        script: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle_file = Path("android/app/build.gradle")
+          content = gradle_file.read_text()
+          pattern = r"(?m)^([ \t]*)buildTypes\s*\{\s*\n([ \t]*)release\s*\{\s*\n"
+          match = re.search(pattern, content)
+          if not match:
+              raise SystemExit("Could not find the Android release build configuration")
+          outer_indent, release_indent = match.groups()
+          signing = "\n".join([
+              f"{outer_indent}signingConfigs {{",
+              f"{outer_indent}    release {{",
+              f"{outer_indent}        storeFile file(System.getenv(\"CM_KEYSTORE_PATH\"))",
+              f"{outer_indent}        storePassword System.getenv(\"CM_KEYSTORE_PASSWORD\")",
+              f"{outer_indent}        keyAlias System.getenv(\"CM_KEY_ALIAS\")",
+              f"{outer_indent}        keyPassword System.getenv(\"CM_KEY_PASSWORD\")",
+              f"{outer_indent}    }}",
+              f"{outer_indent}}}",
+          ])
+          insertion = signing + "\n" + match.group(0) + f"{release_indent}    signingConfig signingConfigs.release\n"
+          gradle_file.write_text(content[:match.start()] + insertion + content[match.end():])
+          PY
+      - name: Build signed Google Play bundle
+        script: |
+          cd android
+          ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
