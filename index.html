@@ -3526,17 +3526,24 @@ async function openTimePicker(pitch, date) {
     grid.innerHTML = '<p class="booking-slots-error">تعذر التحقق من المواعيد هسه. سكّر النافذة وجرب مرة ثانية.</p>';
     return;
   }
-  const unavailable = new Set((bookedTimes || []).map(row => String(row.booking_time || "").slice(0, 5)));
+  const bookedStarts = (bookedTimes || []).map(row => {
+    const [hour, minute] = String(row.booking_time || "").slice(0, 5).split(":").map(Number);
+    return hour * 60 + minute;
+  }).filter(Number.isFinite);
   grid.innerHTML = "";
-  for (let hour = 7; hour <= 23; hour++) {
-    const time = `${String(hour).padStart(2, "0")}:00`;
+  for (let startMinute = 7 * 60; startMinute <= 23 * 60; startMinute += 30) {
+    const hour = Math.floor(startMinute / 60);
+    const minute = startMinute % 60;
+    const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+    const booked = bookedStarts.some(bookedStart => startMinute < bookedStart + 60 && startMinute + 60 > bookedStart);
     const button = document.createElement("button");
-    const booked = unavailable.has(time);
+    const displayHour = hour % 12 || 12;
+    const displayTime = `${displayHour}:${String(minute).padStart(2, "0")} ${hour >= 12 ? "مساءً" : "صباحاً"}`;
     button.type = "button";
     button.className = `booking-time-slot ${booked ? "booked" : "available"}`;
     button.disabled = booked;
-    button.setAttribute("aria-label", `${hour % 12 || 12}:00 ${hour >= 12 ? "مساءً" : "صباحاً"}، ${booked ? "محجوز" : "متاح"}`);
-    button.innerHTML = `<span>${hour % 12 || 12}:00 ${hour >= 12 ? "مساءً" : "صباحاً"}</span><span class="booking-time-status">${booked ? "محجوز" : "متاح"}</span>`;
+    button.setAttribute("aria-label", `${displayTime}، ${booked ? "محجوز" : "متاح"}`);
+    button.innerHTML = `<span>${displayTime}</span><span class="booking-time-status">${booked ? "محجوز" : "متاح"}</span>`;
     if (!booked) button.onclick = () => { overlay.remove(); openBookingContact(pitch, date, time); };
     grid.appendChild(button);
   }
