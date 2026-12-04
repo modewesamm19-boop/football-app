@@ -2415,10 +2415,21 @@
     .team-player-option input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:#9671df}
     .team-player-option select{margin:0;padding:8px 10px;min-height:40px}
     .team-captain-option{border-color:rgba(150,113,223,.48);background:rgba(150,113,223,.12)}
+    .team-add-player-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,160px) auto;align-items:center;gap:8px;padding:9px;border:1px solid rgba(181,151,236,.18);border-radius:13px;background:rgba(255,255,255,.035)}
+    .team-add-player-row input,.team-add-player-row select{margin:0;min-height:42px;padding:8px 10px}
+    .team-add-player-row button{width:42px;height:42px;padding:0;border-radius:12px}
     .team-count{color:#d7c9f3;font-weight:800}
     .team-roster-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
     .team-roster-player{padding:6px 10px;border:1px solid rgba(181,151,236,.22);border-radius:999px;background:rgba(150,113,223,.13);color:#eadfff;font-size:12px}
-    @media(max-width:480px){.team-player-option{grid-template-columns:auto minmax(0,1fr);gap:8px}.team-player-option select{grid-column:2;width:100%}}
+    .open-match-create{max-width:780px;margin-bottom:22px}
+    .open-match-card{padding:0!important;overflow:hidden}
+    .open-match-photo{height:145px;position:relative;overflow:hidden;background:#18111f}
+    .open-match-photo img{width:100%;height:100%;object-fit:cover}
+    .open-match-content{padding:17px}
+    .open-match-meta{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+    .open-match-chip{padding:6px 9px;border:1px solid rgba(181,151,236,.22);border-radius:999px;background:rgba(150,113,223,.12);color:#e7dcf8;font-size:12px;font-weight:800}
+    .open-match-spots{color:#ffca9b!important;font-weight:900}
+    @media(max-width:480px){.team-player-option{grid-template-columns:auto minmax(0,1fr);gap:8px}.team-player-option select{grid-column:2;width:100%}.team-add-player-row{grid-template-columns:minmax(0,1fr) auto}.team-add-player-row select{grid-column:1}.team-add-player-row button{grid-column:2;grid-row:1/3}}
     @media(max-width:620px){.pitch-card-cover{height:210px}.pitch-photo-gallery img{height:125px}}
    </style>
 </head>
@@ -2639,8 +2650,20 @@
       <div id="dashboardBookings" class="grid"></div>
     </section>
     <section id="matches" class="section">
-      <h2>المباريات</h2>
-      <p class="muted">قسم المباريات قيد التجهيز.</p>
+      <h2>مباريات مفتوحة</h2>
+      <p class="muted">انضم لمباراة قريبة، أو انشر حجزك المؤكد حتى تكمل لعيبتك.</p>
+      <div id="openMatchCreatePanel" class="form open-match-create">
+        <h3>انشر مباراة من حجزك</h3>
+        <p class="muted">لازم يكون عندك حجز ملعب مؤكد. الأجرة تتوزع على عدد لاعبي التشكيلة.</p>
+        <label for="openMatchBooking">اختَر حجزك المؤكد</label>
+        <select id="openMatchBooking"><option value="">جاري تحميل الحجوزات...</option></select>
+        <label for="openMatchFormat">حجم التشكيلة</label>
+        <select id="openMatchFormat" onchange="updateOpenMatchSharePrice()"><option value="5">خماسية · 5 لاعبين</option><option value="7">سباعية · 7 لاعبين</option></select>
+        <p id="openMatchSharePrice" class="muted">حصة اللاعب: —</p>
+        <button class="primary" type="button" onclick="createOpenMatch()">نشر المباراة</button>
+      </div>
+      <h3>مباريات تگدر تنضم إلها</h3>
+      <div id="openMatchList" class="grid"><p class="muted">جاري تحميل المباريات...</p></div>
     </section>
     <section id="profileSetup" class="section profile-setup">
       <div class="profile-setup-head"><button type="button" onclick="showSection('pitches')" aria-label="رجوع">←</button><h2>إنشاء حساب</h2></div>
@@ -2759,8 +2782,9 @@
         <select id="teamMaxPlayers" onchange="updateTeamSelectionCount()"><option value="5">خماسي · 5 لاعبين</option><option value="7">سباعي · 7 لاعبين</option></select>
         <label>الكابتن</label>
         <div id="teamCaptainChoice" class="team-player-option team-captain-option"><span>جاري تحميل ملفك...</span></div>
-        <label>اختَر لاعبين من المسجلين</label>
-        <div id="teamPlayerChoices" class="team-player-choices"><p class="muted">جاري تحميل اللاعبين...</p></div>
+        <label>أضف لعيبة فريقك</label>
+        <div id="teamPlayerChoices" class="team-player-choices"></div>
+        <button type="button" onclick="addTeamPlayer()">＋ إضافة لاعب</button>
         <p id="teamSelectionCount" class="team-count">عدد اللاعبين: 1 / 5</p>
         <button class="primary" type="button" onclick="createTeam()">حفظ الفريق</button>
       </div>
@@ -3140,6 +3164,7 @@ function showSection(id) {
   }
   if (id === "sportsMarket") loadShopMarket();
   if (id === "profileSetup") configureProfileSetup();
+  if (id === "matches") loadOpenMatches();
   if (id === "players") {
     loadPlayers();
   }
@@ -3803,6 +3828,145 @@ async function loadBookings() {
   renderBookings(container, data || []);
 }
 
+function updateOpenMatchSharePrice() {
+  const format = Number(document.getElementById("openMatchFormat")?.value || 5);
+  const share = Math.ceil(PITCH_HOURLY_RATE / format);
+  const label = format === 7 ? "سباعية" : "خماسية";
+  document.getElementById("openMatchSharePrice").textContent = `تشكيلة ${label}: حصة اللاعب تقريباً ${formatPrice(share)} من أجرة الملعب.`;
+}
+
+async function loadOpenMatches() {
+  const list = document.getElementById("openMatchList");
+  const bookingSelect = document.getElementById("openMatchBooking");
+  const createButton = document.querySelector("#openMatchCreatePanel button.primary");
+  if (!currentUser) return showSection("login");
+  updateOpenMatchSharePrice();
+  bookingSelect.innerHTML = '<option value="">جاري تحميل الحجوزات...</option>';
+  const { data: bookingsData, error: bookingsError } = await supabaseClient
+    .from("bookings")
+    .select("id,pitch_id,booking_date,booking_time,pitches(name,location)")
+    .eq("user_id", currentUser.id)
+    .eq("status", "approved")
+    .gte("booking_date", baghdadDateKey())
+    .order("booking_date", { ascending: true });
+  if (bookingsError) {
+    console.error("loadOpenMatches bookings:", bookingsError);
+    bookingSelect.innerHTML = '<option value="">تعذر تحميل حجوزاتك</option>';
+    createButton.disabled = true;
+  } else if (!bookingsData?.length) {
+    bookingSelect.innerHTML = '<option value="">ما عندك حجز مؤكد قادم حالياً</option>';
+    createButton.disabled = true;
+  } else {
+    const { data: usedBookings, error: usedError } = await supabaseClient.from("open_matches").select("booking_id").eq("organizer_id", currentUser.id);
+    if (usedError) console.warn("loadOpenMatches existing posts:", usedError.message);
+    const usedIds = new Set((usedBookings || []).map(item => String(item.booking_id)));
+    const availableBookings = bookingsData.filter(item => !usedIds.has(String(item.id)));
+    bookingSelect.innerHTML = availableBookings.length
+      ? '<option value="">اختَر حجزاً مؤكداً</option>' + availableBookings.map(item => `<option value="${escapeHTML(item.id)}">${escapeHTML(item.pitches?.name || "الملعب")} · ${escapeHTML(item.booking_date)} · ${escapeHTML(String(item.booking_time).slice(0, 5))}</option>`).join("")
+      : '<option value="">كل حجوزاتك المؤكدة منشورة</option>';
+    createButton.disabled = !availableBookings.length;
+  }
+
+  list.innerHTML = '<p class="muted">جاري تحميل المباريات المفتوحة...</p>';
+  const { data: matchesData, error } = await supabaseClient.from("open_matches")
+    .select("id,organizer_id,booking_id,pitch_id,booking_date,booking_time,format,price_per_player,status,pitches(name,location,photo_paths)")
+    .in("status", ["open", "full"])
+    .gte("booking_date", baghdadDateKey())
+    .order("booking_date", { ascending: true })
+    .order("booking_time", { ascending: true });
+  if (error) {
+    console.error("loadOpenMatches:", error);
+    list.innerHTML = '<p class="muted">تعذر تحميل المباريات. تأكد من تشغيل إعداد المباريات المفتوحة.</p>';
+    return;
+  }
+  if (!matchesData?.length) {
+    list.innerHTML = '<p class="muted">ماكو مباريات مفتوحة حالياً. انشر أول مباراة من حجزك المؤكد.</p>';
+    return;
+  }
+  const matchIds = matchesData.map(item => item.id);
+  const { data: members, error: membersError } = await supabaseClient.from("open_match_players")
+    .select("match_id,user_id,display_name,position")
+    .in("match_id", matchIds);
+  if (membersError) {
+    console.error("loadOpenMatches players:", membersError);
+    list.innerHTML = '<p class="muted">تعذر تحميل لعيبة المباريات.</p>';
+    return;
+  }
+  const membersByMatch = new Map();
+  (members || []).forEach(member => {
+    const key = String(member.match_id);
+    if (!membersByMatch.has(key)) membersByMatch.set(key, []);
+    membersByMatch.get(key).push(member);
+  });
+  list.innerHTML = matchesData.map(match => {
+    const matchMembers = membersByMatch.get(String(match.id)) || [];
+    const spots = Math.max(0, Number(match.format) - matchMembers.length);
+    const joined = matchMembers.some(member => member.user_id === currentUser.id);
+    const isHost = match.organizer_id === currentUser.id;
+    const photoIndex = (Math.max(1, Number(match.pitch_id || 1)) - 1) % 3 + 1;
+    const pitchPhoto = Array.isArray(match.pitches?.photo_paths) && match.pitches.photo_paths[0]
+      ? pitchPhotoPublicUrl(match.pitches.photo_paths[0])
+      : `./pitch-${photoIndex}.jpg`;
+    const memberNames = matchMembers.map(member => `<span class="team-roster-player">${member.user_id === match.organizer_id ? "⭐ " : ""}${escapeHTML(member.display_name)} · ${escapeHTML(member.position || "غير محدد")}</span>`).join("");
+    let action = "";
+    if (isHost) action = `<button type="button" class="danger" onclick="cancelOpenMatch('${escapeHTML(match.id)}')">إلغاء المباراة</button>`;
+    else if (joined) action = `<button type="button" onclick="leaveOpenMatch('${escapeHTML(match.id)}')">انسحب من المباراة</button>`;
+    else if (spots > 0) action = `<button type="button" class="primary" onclick="joinOpenMatch('${escapeHTML(match.id)}')">انضم الآن</button>`;
+    return `<article class="card open-match-card"><div class="open-match-photo"><img src="${escapeHTML(pitchPhoto)}" alt="ملعب ${escapeHTML(match.pitches?.name || "كرة قدم")}" loading="lazy"></div><div class="open-match-content"><h3>${escapeHTML(match.pitches?.name || "مباراة كرة قدم")}</h3><p class="muted">⌖ ${escapeHTML(match.pitches?.location || "كربلاء")}</p><div class="open-match-meta"><span class="open-match-chip">${Number(match.format)} لاعبين · ${Number(match.format) === 7 ? "سباعي" : "خماسي"}</span><span class="open-match-chip">${escapeHTML(match.booking_date)}</span><span class="open-match-chip">${escapeHTML(String(match.booking_time).slice(0, 5))}</span><span class="open-match-chip">${formatPrice(match.price_per_player)} للاعب</span></div><p class="open-match-spots">${spots ? `باقي ${spots} ${spots === 1 ? "لاعب" : "لاعبين"}` : "اكتمل العدد"}</p><div class="team-roster-list">${memberNames}</div><div class="pitch-card-actions">${action}</div></div></article>`;
+  }).join("");
+}
+
+async function createOpenMatch() {
+  if (!currentUser) return showSection("login");
+  const bookingId = document.getElementById("openMatchBooking").value;
+  if (!bookingId) return showMessage("اختَر حجزاً مؤكداً حتى تنشر المباراة.");
+  const format = Number(document.getElementById("openMatchFormat").value || 5);
+  const button = document.querySelector("#openMatchCreatePanel button.primary");
+  button.disabled = true;
+  button.textContent = "جاري نشر المباراة...";
+  const { error } = await supabaseClient.rpc("create_open_match", { p_booking_id: bookingId, p_format: format });
+  button.textContent = "نشر المباراة";
+  if (error) {
+    console.error("createOpenMatch:", error);
+    button.disabled = false;
+    return showMessage(error.message?.includes("profile") ? "تأكد من ملف اللاعب ومن وجود حجز مؤكد قادم على حسابك." : "تعذر نشر المباراة. تأكد من أن الحجز مؤكد وما منشور من قبل.");
+  }
+  await loadOpenMatches();
+  showMessage("اننشرت المباراة. اللاعبون يگدرون ينضمون إلها هسه.");
+}
+
+async function joinOpenMatch(matchId) {
+  if (!currentUser) return showSection("login");
+  const { error } = await supabaseClient.rpc("join_open_match", { p_match_id: matchId });
+  if (error) {
+    console.error("joinOpenMatch:", error);
+    return showMessage(error.message?.includes("profile") ? "كمّل ملف اللاعب أولاً حتى تنضم." : "تعذر الانضمام. يمكن اكتمل العدد أو انضمّيت من قبل.");
+  }
+  await loadOpenMatches();
+  showMessage("تم انضمامك للمباراة.");
+}
+
+async function leaveOpenMatch(matchId) {
+  const { error } = await supabaseClient.rpc("leave_open_match", { p_match_id: matchId });
+  if (error) {
+    console.error("leaveOpenMatch:", error);
+    return showMessage("تعذر الانسحاب من المباراة.");
+  }
+  await loadOpenMatches();
+  showMessage("انسحبت من المباراة.");
+}
+
+async function cancelOpenMatch(matchId) {
+  if (!confirm("تريد تلغي المباراة المفتوحة؟")) return;
+  const { error } = await supabaseClient.rpc("cancel_open_match", { p_match_id: matchId });
+  if (error) {
+    console.error("cancelOpenMatch:", error);
+    return showMessage("تعذر إلغاء المباراة.");
+  }
+  await loadOpenMatches();
+  showMessage("تم إلغاء المباراة.");
+}
+
 async function loadDashboard() {
   const container = document.getElementById("dashboardBookings");
   await loadShopApplications();
@@ -4148,41 +4312,45 @@ async function loadTeamBuilder() {
   const choices = document.getElementById("teamPlayerChoices");
   const captainChoice = document.getElementById("teamCaptainChoice");
   if (!currentUser) return showSection("login");
-  choices.innerHTML = '<p class="muted">جاري تحميل اللاعبين...</p>';
-  const { data, error } = await supabaseClient
+  choices.replaceChildren();
+  const { data: captain, error } = await supabaseClient
     .from("player_profiles")
     .select("id,display_name,city,position")
-    .order("display_name");
+    .eq("id", currentUser.id)
+    .maybeSingle();
   if (error) {
-    console.error("loadTeamBuilder players:", error);
-    choices.innerHTML = '<p class="muted">تعذر تحميل اللاعبين. حاول تحديث الصفحة.</p>';
+    console.error("loadTeamBuilder captain:", error);
+    choices.innerHTML = '<p class="muted">تعذر تحميل ملف الكابتن. حاول تحديث الصفحة.</p>';
     return;
   }
-  const profiles = data || [];
-  playerProfiles = profiles;
-  const captain = profiles.find(player => player.id === currentUser.id);
   currentPlayerProfile = captain || currentPlayerProfile;
   const captainName = captain?.display_name || currentUser.user_metadata?.username || currentUser.email?.split("@")[0] || "الكابتن";
   captainChoice.innerHTML = `<strong>⭐ ${escapeHTML(captainName)} (أنت)</strong><select id="teamCaptainPosition" aria-label="مركز الكابتن">${teamPositionOptions(captain?.position || "وسط")}</select>`;
-  const teammates = profiles.filter(player => player.id !== currentUser.id);
-  if (!teammates.length) {
-    choices.innerHTML = '<p class="muted">ماكو لاعبين مسجلين غيرك حالياً. تگدر تحفظ فريقك وتضيف لاعبين بعدين.</p>';
-  } else {
-    choices.innerHTML = teammates.map(player => `<div class="team-player-option" data-team-player-id="${escapeHTML(player.id)}"><input class="team-teammate-check" type="checkbox" aria-label="اختيار ${escapeHTML(player.display_name)}" onchange="updateTeamSelectionCount()"><span><strong>${escapeHTML(player.display_name)}</strong><small class="muted"> · ${escapeHTML(player.city || "")}</small></span><select class="team-player-position" aria-label="مركز ${escapeHTML(player.display_name)}">${teamPositionOptions(player.position || "وسط")}</select></div>`).join("");
-  }
   updateTeamSelectionCount();
   await loadMyTeams();
 }
 
+function addTeamPlayer() {
+  const choices = document.getElementById("teamPlayerChoices");
+  const maxPlayers = Number(document.getElementById("teamMaxPlayers")?.value || 5);
+  if (choices.querySelectorAll(".team-add-player-row").length >= maxPlayers - 1) {
+    return showMessage(`تشكيلة ${maxPlayers === 7 ? "السباعي" : "الخماسي"} تستوعب ${maxPlayers} لاعبين ويا الكابتن.`);
+  }
+  const row = document.createElement("div");
+  row.className = "team-add-player-row";
+  row.innerHTML = `<input class="team-player-name" type="text" maxlength="40" placeholder="اسم اللاعب" aria-label="اسم اللاعب"><select class="team-player-position" aria-label="مركز اللاعب">${teamPositionOptions()}</select><button type="button" aria-label="حذف اللاعب" title="حذف اللاعب">×</button>`;
+  row.querySelector("button").onclick = () => { row.remove(); updateTeamSelectionCount(); };
+  choices.append(row);
+  updateTeamSelectionCount();
+  row.querySelector("input").focus();
+}
+
 function updateTeamSelectionCount() {
   const maxPlayers = Number(document.getElementById("teamMaxPlayers")?.value || 5);
-  const checked = [...document.querySelectorAll(".team-teammate-check:checked")];
-  checked.slice(Math.max(0, maxPlayers - 1)).forEach(input => { input.checked = false; });
-  const selected = [...document.querySelectorAll(".team-teammate-check:checked")];
-  document.getElementById("teamSelectionCount").textContent = `عدد اللاعبين: ${selected.length + 1} / ${maxPlayers}`;
-  document.querySelectorAll(".team-teammate-check").forEach(input => {
-    input.disabled = !input.checked && selected.length >= maxPlayers - 1;
-  });
+  const rows = [...document.querySelectorAll("#teamPlayerChoices .team-add-player-row")];
+  rows.slice(Math.max(0, maxPlayers - 1)).forEach(row => row.remove());
+  const currentRows = document.querySelectorAll("#teamPlayerChoices .team-add-player-row").length;
+  document.getElementById("teamSelectionCount").textContent = `عدد اللاعبين: ${currentRows + 1} / ${maxPlayers}`;
 }
 
 async function createTeam() {
@@ -4199,14 +4367,15 @@ async function createTeam() {
   const maxPlayers = Number(document.getElementById("teamMaxPlayers").value || 5);
   const captainPosition = document.getElementById("teamCaptainPosition")?.value || captain?.position || "وسط";
   const roster = [{ player_id: currentUser.id, display_name: captainName, position: captainPosition, is_captain: true }];
-  document.querySelectorAll(".team-player-option[data-team-player-id]").forEach(row => {
-    const checkbox = row.querySelector(".team-teammate-check");
-    if (!checkbox?.checked) return;
-    const profile = playerProfiles.find(player => player.id === row.dataset.teamPlayerId);
-    if (!profile) return;
+  const playerRows = [...document.querySelectorAll("#teamPlayerChoices .team-add-player-row")];
+  if (playerRows.some(row => !row.querySelector(".team-player-name")?.value.trim())) {
+    return showMessage("اكتب اسم كل لاعب أضفته أو احذفه من التشكيلة.");
+  }
+  playerRows.forEach(row => {
+    const playerName = row.querySelector(".team-player-name")?.value.trim();
     roster.push({
-      player_id: profile.id,
-      display_name: profile.display_name,
+      player_id: null,
+      display_name: playerName,
       position: row.querySelector(".team-player-position")?.value || "وسط",
       is_captain: false
     });
@@ -4232,7 +4401,7 @@ async function createTeam() {
   document.getElementById("teamName").value = "";
   document.getElementById("teamBadge").value = "⚽";
   document.getElementById("teamMaxPlayers").value = "5";
-  document.querySelectorAll(".team-teammate-check").forEach(input => { input.checked = false; });
+  document.getElementById("teamPlayerChoices").replaceChildren();
   updateTeamSelectionCount();
   await loadMyTeams();
   showMessage("تم إنشاء فريقك وحفظ تشكيلته.");
