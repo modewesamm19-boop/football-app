@@ -2430,6 +2430,12 @@
     .open-match-meta{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
     .open-match-chip{padding:6px 9px;border:1px solid rgba(181,151,236,.22);border-radius:999px;background:rgba(150,113,223,.12);color:#e7dcf8;font-size:12px;font-weight:800}
     .open-match-spots{color:#ffca9b!important;font-weight:900}
+    .open-match-organizer{margin-top:22px;border-color:rgba(181,151,236,.18)}
+    .open-match-organizer summary{cursor:pointer;color:#e9ddfb;font-weight:900;list-style:none}
+    .open-match-organizer summary::-webkit-details-marker{display:none}
+    .open-match-organizer summary:after{content:"＋";float:left;color:#c7aff4;font-size:18px}
+    .open-match-organizer[open] summary:after{content:"−"}
+    .open-match-create{max-width:780px;margin:16px 0 0;padding:16px;background:rgba(9,7,13,.45)}
     #appSplash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(circle at 50% 48%,#21142f 0,#100b18 43%,#07050b 100%);opacity:1;visibility:visible;transition:opacity .24s ease,visibility .24s ease}
     #appSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
     #appSplash img{display:block;width:clamp(112px,30vw,164px);height:clamp(112px,30vw,164px);object-fit:contain;border-radius:30px;box-shadow:0 0 70px rgba(151,111,229,.24);animation:app-splash-pop .65s cubic-bezier(.2,.8,.2,1) both}
@@ -2473,7 +2479,7 @@
     <button class="nav-tile" type="button" onclick="showSection('pitches')" aria-label="الملاعب"><span class="nav-tile-icon" aria-hidden="true">⚽</span><span class="nav-tile-label">الملاعب</span></button>
     <button class="nav-tile" type="button" onclick="showSection('bookings')" aria-label="حجوزاتي"><span class="nav-tile-icon" aria-hidden="true">▣</span><span class="nav-tile-label">حجوزاتي</span></button>
     <button class="nav-tile" type="button" onclick="showSection('sportsMarket')" aria-label="التسوق"><span class="nav-tile-icon" aria-hidden="true">◈</span><span class="nav-tile-label">التسوق</span></button>
-    <button class="nav-tile" type="button" onclick="showSection('matches')" aria-label="المباريات"><span class="nav-tile-icon" aria-hidden="true">◉</span><span class="nav-tile-label">المباريات</span></button>
+    <button class="nav-tile" type="button" onclick="showSection('matches')" aria-label="انضم إلينا"><span class="nav-tile-icon" aria-hidden="true">◉</span><span class="nav-tile-label">انضم إلينا</span></button>
     <button class="nav-tile" type="button" onclick="showSection('players')" aria-label="اللاعبون"><span class="nav-tile-icon" aria-hidden="true">♟</span><span class="nav-tile-label">اللاعبون</span></button>
     <button class="nav-tile" type="button" onclick="showSection('teamBuilder')" aria-label="أنشئ فريقك"><span class="nav-tile-icon" aria-hidden="true">🛡️</span><span class="nav-tile-label">أنشئ فريقك</span></button>
     <button class="nav-tile" type="button" onclick="showSection('sportsNews')" aria-label="الأخبار"><span class="nav-tile-icon" aria-hidden="true">▤</span><span class="nav-tile-label">الأخبار</span></button>
@@ -2657,20 +2663,23 @@
       <div id="dashboardBookings" class="grid"></div>
     </section>
     <section id="matches" class="section">
-      <h2>مباريات مفتوحة</h2>
-      <p class="muted">انضم لمباراة قريبة، أو انشر حجزك المؤكد حتى تكمل لعيبتك.</p>
-      <div id="openMatchCreatePanel" class="form open-match-create">
-        <h3>انشر مباراة من حجزك</h3>
-        <p class="muted">لازم يكون عندك حجز ملعب مؤكد. الأجرة تتوزع على عدد لاعبي التشكيلة.</p>
-        <label for="openMatchBooking">اختَر حجزك المؤكد</label>
-        <select id="openMatchBooking"><option value="">جاري تحميل الحجوزات...</option></select>
-        <label for="openMatchFormat">حجم التشكيلة</label>
-        <select id="openMatchFormat" onchange="updateOpenMatchSharePrice()"><option value="5">خماسية · 5 لاعبين</option><option value="7">سباعية · 7 لاعبين</option></select>
-        <p id="openMatchSharePrice" class="muted">حصة اللاعب: —</p>
-        <button class="primary" type="button" onclick="createOpenMatch()">نشر المباراة</button>
-      </div>
-      <h3>مباريات تگدر تنضم إلها</h3>
+      <h2>انضم إلينا</h2>
+      <p class="muted">ما عندك فريق؟ اختَر مباراة تحتاج لاعبين، شوف الأماكن المتبقية وانضم مباشرة.</p>
+      <h3>مباريات تحتاج لاعبين</h3>
       <div id="openMatchList" class="grid"><p class="muted">جاري تحميل المباريات...</p></div>
+      <details class="card open-match-organizer">
+        <summary>عندك حجز مؤكد؟ انشر مباراة للاعبين</summary>
+        <div id="openMatchCreatePanel" class="form open-match-create">
+          <h3>انشر مباراة من حجزك</h3>
+          <p class="muted">تننشر المباراة على حجزك المؤكد، والأجرة تتوزع على لاعبي التشكيلة.</p>
+          <label for="openMatchBooking">اختَر حجزك المؤكد</label>
+          <select id="openMatchBooking"><option value="">جاري تحميل الحجوزات...</option></select>
+          <label for="openMatchFormat">حجم التشكيلة</label>
+          <select id="openMatchFormat" onchange="updateOpenMatchSharePrice()"><option value="5">خماسية · 5 لاعبين</option><option value="7">سباعية · 7 لاعبين</option></select>
+          <p id="openMatchSharePrice" class="muted">حصة اللاعب: —</p>
+          <button class="primary" type="button" onclick="createOpenMatch()">نشر المباراة</button>
+        </div>
+      </details>
     </section>
     <section id="profileSetup" class="section profile-setup">
       <div class="profile-setup-head"><button type="button" onclick="showSection('pitches')" aria-label="رجوع">←</button><h2>إنشاء حساب</h2></div>
