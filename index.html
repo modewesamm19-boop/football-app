@@ -2487,6 +2487,15 @@
     .owner-pending-summary{display:flex;align-items:center;gap:8px;font-weight:800}
     .owner-pending-summary strong{display:inline-grid;place-items:center;min-width:38px;min-height:38px;padding:0 10px;border-radius:12px;background:rgba(151,113,223,.25);color:#fff;font-size:20px}
     body.owner-view #dashboardBookingsTitle{margin-top:24px}
+    body.owner-view nav#mainNav{grid-template-columns:repeat(3,minmax(0,220px))}
+    .tournament-create-panel{margin:14px 0 24px}
+    .tournament-card{position:relative;overflow:hidden}
+    .tournament-card h3{margin-bottom:8px}
+    .tournament-badges{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}
+    .tournament-badge{padding:6px 10px;border:1px solid rgba(181,151,236,.22);border-radius:999px;background:rgba(151,113,223,.13);font-size:12px;font-weight:800}
+    .tournament-registration-list{display:grid;gap:9px;margin-top:14px}
+    .tournament-registration{padding:12px;border:1px solid rgba(181,151,236,.16);border-radius:13px;background:rgba(10,8,15,.34)}
+    .tournament-registration .booking-actions{margin-top:10px}
     #appSplash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(circle at 50% 48%,#21142f 0,#100b18 43%,#07050b 100%);opacity:1;visibility:visible;transition:opacity .24s ease,visibility .24s ease}
     #appSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
     #appSplash img{display:block;width:clamp(112px,30vw,164px);height:clamp(112px,30vw,164px);object-fit:contain;border-radius:30px;box-shadow:0 0 70px rgba(151,111,229,.24);animation:app-splash-pop .65s cubic-bezier(.2,.8,.2,1) both}
@@ -2529,6 +2538,7 @@
     <button id="navHomeTile" class="nav-tile" type="button" onclick="showSection('home')" aria-label="الرئيسية"><span class="nav-tile-icon" aria-hidden="true">⌂</span><span class="nav-tile-label">الرئيسية</span></button>
     <button id="navPitchesTile" class="nav-tile" type="button" onclick="showSection('pitches')" aria-label="الملاعب"><span class="nav-tile-icon" aria-hidden="true">⚽</span><span class="nav-tile-label">الملاعب</span></button>
     <button id="navBookingsTile" class="nav-tile" type="button" onclick="showSection('bookings')" aria-label="حجوزاتي"><span class="nav-tile-icon" aria-hidden="true">▣</span><span class="nav-tile-label">حجوزاتي</span></button>
+    <button id="navTournamentsTile" class="nav-tile" type="button" onclick="showSection('tournaments')" aria-label="البطولات"><span class="nav-tile-icon" aria-hidden="true">🏆</span><span class="nav-tile-label">البطولات</span></button>
     <button id="navMarketTile" class="nav-tile" type="button" onclick="showSection('sportsMarket')" aria-label="التسوق"><span class="nav-tile-icon" aria-hidden="true">◈</span><span class="nav-tile-label">التسوق</span></button>
     <button id="navMatchesTile" class="nav-tile" type="button" onclick="showSection('matches')" aria-label="انضم إلينا"><span class="nav-tile-icon" aria-hidden="true">◉</span><span class="nav-tile-label">انضم إلينا</span></button>
     <button id="navPlayersTile" class="nav-tile" type="button" onclick="showSection('players')" aria-label="اللاعبون"><span class="nav-tile-icon" aria-hidden="true">♟</span><span class="nav-tile-label">اللاعبون</span></button>
@@ -2640,6 +2650,33 @@
       <h2 id="bookingsTitle">حجوزاتي</h2>
       <div id="bookingList" class="grid">
         <p class="muted">جاري التحميل...</p>
+      </div>
+    </section>
+    <section id="tournaments" class="section public-feature-page">
+      <button class="section-back" type="button" onclick="showSection(accountRole === 'owner' ? 'dashboard' : 'home')">← رجوع</button>
+      <div class="news-heading-row"><div><h2>البطولات</h2><p class="section-intro" id="tournamentIntro">تابع البطولات المتاحة وسجّل فريقك للمشاركة.</p></div><button class="news-refresh" type="button" onclick="loadTournamentCenter()">↻ تحديث</button></div>
+      <div id="tournamentOwnerPanel" hidden>
+        <div class="shop-panel tournament-create-panel">
+          <h3>إنشاء بطولة جديدة</h3>
+          <p class="muted">أضف تفاصيل البطولة حتى تظهر للاعبين ويسجلون فرقهم.</p>
+          <form id="tournamentCreateForm" class="shop-form-grid" onsubmit="event.preventDefault(); createTournament()">
+            <input id="tournamentTitle" type="text" maxlength="120" placeholder="اسم البطولة" required>
+            <select id="tournamentPitch" required aria-label="الملعب"></select>
+            <select id="tournamentFormat" aria-label="عدد اللاعبين"><option value="5">خماسي</option><option value="7">سباعي</option><option value="11">11 لاعب</option></select>
+            <input id="tournamentDate" type="date" required aria-label="تاريخ البطولة">
+            <input id="tournamentTime" type="time" required aria-label="وقت البداية">
+            <input id="tournamentFee" type="number" min="0" step="1000" value="0" placeholder="أجور الاشتراك للفريق بالدينار">
+            <input id="tournamentMaxTeams" type="number" min="2" max="64" value="8" placeholder="الحد الأعلى للفرق">
+            <input id="tournamentPrize" type="text" maxlength="160" placeholder="الجائزة (اختياري)">
+            <textarea id="tournamentDescription" class="wide" maxlength="700" placeholder="تفاصيل وشروط البطولة (اختياري)"></textarea>
+            <button id="tournamentCreateButton" class="primary wide" type="submit">نشر البطولة</button>
+          </form>
+        </div>
+        <h3>بطولات ملعبك والتسجيلات</h3>
+        <div id="ownerTournamentList" class="grid"><p class="muted">جاري تحميل البطولات...</p></div>
+      </div>
+      <div id="tournamentPlayerPanel">
+        <div id="publicTournamentList" class="grid"><p class="muted">جاري تحميل البطولات...</p></div>
       </div>
     </section>
     <section id="pitchDetails" class="section">
@@ -3230,6 +3267,7 @@ function showSection(id) {
   showMessage("");
   if (id === "pitches" && !pitches.length) loadPitches();
       if (id === "bookings") loadBookings();
+  if (id === "tournaments") loadTournamentCenter();
   if (id === "dashboard") loadDashboard();
   if (id === "sportsNews") {
     if (activeSportsTab === "news") loadSportsNews();
@@ -3375,16 +3413,20 @@ function updateAccountArea() {
 function configureRoleNavigation() {
   const ownerMode = accountRole === "owner";
   document.body.classList.toggle("owner-view", ownerMode);
-  const tileIds = ["navHomeTile", "navPitchesTile", "navBookingsTile", "navMarketTile", "navMatchesTile", "navPlayersTile", "navTeamsTile", "navNewsTile"];
-  tileIds.forEach(id => { const tile = document.getElementById(id); if (tile) tile.hidden = ownerMode && !["navHomeTile", "navBookingsTile"].includes(id); });
+  const tileIds = ["navHomeTile", "navPitchesTile", "navBookingsTile", "navTournamentsTile", "navMarketTile", "navMatchesTile", "navPlayersTile", "navTeamsTile", "navNewsTile"];
+  tileIds.forEach(id => { const tile = document.getElementById(id); if (tile) tile.hidden = ownerMode && !["navHomeTile", "navBookingsTile", "navTournamentsTile"].includes(id); });
   const homeTile = document.getElementById("navHomeTile");
   const homeLabel = homeTile?.querySelector(".nav-tile-label");
   const bookingsTile = document.getElementById("navBookingsTile");
   const bookingsLabel = bookingsTile?.querySelector(".nav-tile-label");
+  const tournamentsTile = document.getElementById("navTournamentsTile");
+  const tournamentsLabel = tournamentsTile?.querySelector(".nav-tile-label");
   if (homeLabel) homeLabel.textContent = ownerMode ? "لوحة الملعب" : "الرئيسية";
   if (homeTile) homeTile.setAttribute("aria-label", ownerMode ? "لوحة الملعب" : "الرئيسية");
   if (bookingsLabel) bookingsLabel.textContent = ownerMode ? "طلبات الحجز" : "حجوزاتي";
   if (bookingsTile) bookingsTile.setAttribute("aria-label", ownerMode ? "طلبات الحجز" : "حجوزاتي");
+  if (tournamentsLabel) tournamentsLabel.textContent = ownerMode ? "بطولات ملعبك" : "البطولات";
+  if (tournamentsTile) tournamentsTile.setAttribute("aria-label", ownerMode ? "بطولات ملعبك" : "البطولات");
 }
 
 let shopProductsCache = [];
@@ -3968,6 +4010,161 @@ async function loadBookings() {
     return;
   }
   renderBookings(container, data || []);
+}
+
+async function loadTournamentCenter() {
+  if (!currentUser) return showSection("login");
+  const ownerMode = accountRole === "owner";
+  document.getElementById("tournamentOwnerPanel").hidden = !ownerMode;
+  document.getElementById("tournamentPlayerPanel").hidden = ownerMode;
+  document.getElementById("tournamentIntro").textContent = ownerMode
+    ? "أنشئ بطولة لملعبك وتابع الفرق المسجلة وطلبات المشاركة."
+    : "تصفّح البطولات المفتوحة وسجّل فريقك للمشاركة. يأتي تأكيد المشاركة من صاحب الملعب.";
+
+  if (ownerMode) {
+    const pitchSelect = document.getElementById("tournamentPitch");
+    if (!ownerPitchId) {
+      pitchSelect.innerHTML = '<option value="">ما مرتبط بحسابك ملعب</option>';
+      document.getElementById("tournamentCreateButton").disabled = true;
+      document.getElementById("ownerTournamentList").innerHTML = '<p class="muted">ما مرتبط بحسابك ملعب حالياً. تواصل ويا الإدارة حتى تربط الملعب بحسابك.</p>';
+      return;
+    }
+    document.getElementById("tournamentCreateButton").disabled = false;
+    const { data: pitch } = await supabaseClient.from("pitches").select("id,name").eq("id", ownerPitchId).maybeSingle();
+    pitchSelect.innerHTML = pitch
+      ? `<option value="${escapeHTML(pitch.id)}">${escapeHTML(pitch.name)}</option>`
+      : '<option value="">تعذر تحميل ملعبك</option>';
+    document.getElementById("tournamentDate").min = baghdadDateKey();
+    const list = document.getElementById("ownerTournamentList");
+    list.innerHTML = '<p class="muted">جاري تحميل بطولات ملعبك...</p>';
+    const { data: tournaments, error } = await supabaseClient.from("tournaments")
+      .select("id,title,pitch_id,format,tournament_date,start_time,entry_fee,max_teams,prize,description,status,created_at")
+      .eq("owner_id", currentUser.id).order("tournament_date", { ascending: true });
+    if (error) {
+      console.error("loadTournamentCenter owner:", error);
+      list.innerHTML = '<p class="muted">تعذر تحميل البطولات. تأكد من تشغيل إعداد البطولات في قاعدة البيانات.</p>';
+      return;
+    }
+    if (!tournaments?.length) {
+      list.innerHTML = '<p class="muted">ما نشرت بطولة بعد. استخدم النموذج بالأعلى حتى تظهر للاعبين.</p>';
+      return;
+    }
+    const { data: registrations, error: registrationError } = await supabaseClient.from("tournament_registrations")
+      .select("id,tournament_id,user_id,team_name,captain_name,phone,players_count,status,created_at")
+      .in("tournament_id", tournaments.map(item => item.id)).order("created_at", { ascending: true });
+    if (registrationError) console.error("loadTournamentCenter registrations:", registrationError);
+    const entries = registrations || [];
+    list.innerHTML = tournaments.map(tournament => {
+      const tournamentEntries = entries.filter(entry => entry.tournament_id === tournament.id);
+      const activeCount = tournamentEntries.filter(entry => ["pending", "approved"].includes(entry.status)).length;
+      const pitchName = pitches.find(item => String(item.id) === String(tournament.pitch_id))?.name || pitchSelect.selectedOptions[0]?.textContent || "ملعبك";
+      return `<article class="card tournament-card"><h3>${escapeHTML(tournament.title)}</h3><p class="muted">${escapeHTML(pitchName)} · ${escapeHTML(tournament.tournament_date)} · ${escapeHTML(tournament.start_time)}</p><div class="tournament-badges"><span class="tournament-badge">${Number(tournament.format)} لاعب</span><span class="tournament-badge">${formatPrice(tournament.entry_fee)} للفريق</span><span class="tournament-badge">${activeCount} / ${Number(tournament.max_teams)} فريق</span><span class="tournament-badge">${tournament.status === "open" ? "مفتوحة" : tournament.status === "cancelled" ? "ملغاة" : "منتهية"}</span></div>${tournament.prize ? `<p><strong>الجائزة:</strong> ${escapeHTML(tournament.prize)}</p>` : ""}${tournament.description ? `<p>${escapeHTML(tournament.description)}</p>` : ""}<h4>طلبات الفرق</h4><div class="tournament-registration-list">${tournamentEntries.length ? tournamentEntries.map(entry => `<div class="tournament-registration"><strong>${escapeHTML(entry.team_name)}</strong><p class="booking-meta">الكابتن: ${escapeHTML(entry.captain_name)} · ${Number(entry.players_count)} لاعبين</p><p class="booking-meta">الهاتف: ${escapeHTML(entry.phone)} · الحالة: ${entry.status === "pending" ? "بانتظار موافقتك" : entry.status === "approved" ? "مقبول" : "مرفوض"}</p>${entry.status === "pending" && tournament.status === "open" ? `<div class="booking-actions"><button class="booking-action approve" type="button" onclick="reviewTournamentRegistration('${entry.id}','approved')">✓ قبول</button><button class="booking-action reject" type="button" onclick="reviewTournamentRegistration('${entry.id}','rejected')">✕ رفض</button></div>` : ""}</div>`).join("") : '<p class="muted">ماكو فرق مسجلة لحد الآن.</p>'}</div></article>`;
+    }).join("");
+    return;
+  }
+
+  const list = document.getElementById("publicTournamentList");
+  list.innerHTML = '<p class="muted">جاري تحميل البطولات...</p>';
+  const { data: tournaments, error } = await supabaseClient.from("tournaments")
+    .select("id,title,pitch_id,format,tournament_date,start_time,entry_fee,max_teams,prize,description,status")
+    .eq("status", "open").gte("tournament_date", baghdadDateKey()).order("tournament_date", { ascending: true });
+  if (error) {
+    console.error("loadTournamentCenter player:", error);
+    list.innerHTML = '<p class="muted">تعذر تحميل البطولات. تأكد من تشغيل إعداد البطولات في قاعدة البيانات.</p>';
+    return;
+  }
+  if (!tournaments?.length) {
+    list.innerHTML = '<div class="news-empty">ماكو بطولات مفتوحة حالياً. راجعنا بعدين.</div>';
+    return;
+  }
+  const [{ data: registrations, error: registrationError }, { data: myEntries, error: myEntriesError }] = await Promise.all([
+    supabaseClient.rpc("get_tournament_team_counts", { p_tournament_ids: tournaments.map(item => item.id) }),
+    supabaseClient.from("tournament_registrations").select("id,tournament_id,status").eq("user_id", currentUser.id).in("tournament_id", tournaments.map(item => item.id))
+  ]);
+  if (registrationError || myEntriesError) console.warn("Tournament registration lookup:", registrationError || myEntriesError);
+  const myEntryByTournament = Object.fromEntries((myEntries || []).map(entry => [entry.tournament_id, entry]));
+  list.innerHTML = tournaments.map(tournament => {
+    const activeCount = Number((registrations || []).find(entry => entry.tournament_id === tournament.id)?.team_count || 0);
+    const myEntry = myEntryByTournament[tournament.id];
+    const full = activeCount >= Number(tournament.max_teams);
+    const pitchName = pitches.find(item => String(item.id) === String(tournament.pitch_id))?.name || "ملعب في كربلاء";
+    const status = myEntry ? myEntry.status === "pending" ? "طلب فريقك بانتظار موافقة المنظم" : myEntry.status === "approved" ? "تم قبول فريقك" : "سبق وقدّمت طلباً لهذه البطولة" : full ? "اكتمل العدد" : "التسجيل مفتوح";
+    return `<article class="card tournament-card"><h3>🏆 ${escapeHTML(tournament.title)}</h3><p class="muted">${escapeHTML(pitchName)} · ${escapeHTML(tournament.tournament_date)} · ${escapeHTML(tournament.start_time)}</p><div class="tournament-badges"><span class="tournament-badge">${Number(tournament.format)} لاعب</span><span class="tournament-badge">${formatPrice(tournament.entry_fee)} للفريق</span><span class="tournament-badge">${activeCount} / ${Number(tournament.max_teams)} فريق</span></div>${tournament.prize ? `<p><strong>الجائزة:</strong> ${escapeHTML(tournament.prize)}</p>` : ""}${tournament.description ? `<p>${escapeHTML(tournament.description)}</p>` : ""}<p class="muted">${escapeHTML(status)}</p><button class="primary" type="button" ${myEntry || full ? "disabled" : ""} onclick="joinTournament('${tournament.id}',${Number(tournament.format)})">${myEntry ? "تم إرسال الطلب" : full ? "اكتمل العدد" : "سجّل فريقك"}</button></article>`;
+  }).join("");
+}
+
+async function createTournament() {
+  if (accountRole !== "owner" || !ownerPitchId) return showMessage("إنشاء البطولات متاح لصاحب الملعب فقط.");
+  const title = document.getElementById("tournamentTitle").value.trim();
+  const date = document.getElementById("tournamentDate").value;
+  const time = document.getElementById("tournamentTime").value;
+  const fee = Number(document.getElementById("tournamentFee").value || 0);
+  const maxTeams = Number(document.getElementById("tournamentMaxTeams").value || 8);
+  if (!title || !date || !time || fee < 0 || maxTeams < 2 || maxTeams > 64) return showMessage("راجع معلومات البطولة وأكمل الحقول المطلوبة.");
+  const button = document.getElementById("tournamentCreateButton");
+  button.disabled = true;
+  button.textContent = "جاري نشر البطولة...";
+  const { error } = await supabaseClient.rpc("create_tournament", {
+    p_title: title,
+    p_pitch_id: Number(ownerPitchId),
+    p_format: Number(document.getElementById("tournamentFormat").value),
+    p_tournament_date: date,
+    p_start_time: time,
+    p_entry_fee: fee,
+    p_max_teams: maxTeams,
+    p_prize: document.getElementById("tournamentPrize").value.trim() || null,
+    p_description: document.getElementById("tournamentDescription").value.trim() || null
+  });
+  button.disabled = false;
+  button.textContent = "نشر البطولة";
+  if (error) {
+    console.error("createTournament:", error);
+    return showMessage("تعذر نشر البطولة. تأكد من تشغيل إعداد البطولات في قاعدة البيانات.");
+  }
+  document.getElementById("tournamentCreateForm").reset();
+  document.getElementById("tournamentMaxTeams").value = "8";
+  await loadTournamentCenter();
+  showMessage("تم نشر البطولة، وراح تظهر للاعبين.");
+}
+
+async function joinTournament(tournamentId, teamLimit = 30) {
+  if (!currentUser) return showSection("login");
+  const captain = currentPlayerProfile?.display_name || currentUser.user_metadata?.display_name || currentUser.user_metadata?.username || "";
+  const captainName = window.prompt("اسم الكابتن:", captain);
+  if (captainName === null) return;
+  const teamName = window.prompt("اسم الفريق:");
+  if (teamName === null) return;
+  const phone = window.prompt("رقم هاتف للتواصل:", currentUser.user_metadata?.contact_phone || currentUser.phone || "");
+  if (phone === null) return;
+  const playersCount = Number(window.prompt(`عدد لاعبي الفريق (الحد الأعلى ${teamLimit}):`, String(Math.min(5, teamLimit)) ) || 0);
+  if (!captainName.trim() || !teamName.trim() || !phone.trim() || playersCount < 1 || playersCount > teamLimit) return showMessage(`أكمل بيانات الفريق بشكل صحيح، وعدد اللاعبين ما يتجاوز ${teamLimit}.`);
+  const { error } = await supabaseClient.rpc("join_tournament", {
+    p_tournament_id: tournamentId,
+    p_team_name: teamName.trim(),
+    p_captain_name: captainName.trim(),
+    p_phone: phone.trim(),
+    p_players_count: playersCount
+  });
+  if (error) {
+    console.error("joinTournament:", error);
+    return showMessage(error.message.includes("duplicate") ? "سبق وقدّمت طلباً لهذه البطولة." : "تعذر تسجيل فريقك. يمكن اكتمل العدد أو انتهى التسجيل.");
+  }
+  await loadTournamentCenter();
+  showMessage("وصل طلب مشاركة فريقك لصاحب الملعب.");
+}
+
+async function reviewTournamentRegistration(registrationId, status) {
+  if (accountRole !== "owner") return showMessage("هذه الخاصية لصاحب الملعب.");
+  const { error } = await supabaseClient.rpc("review_tournament_registration", {
+    p_registration_id: registrationId,
+    p_status: status
+  });
+  if (error) {
+    console.error("reviewTournamentRegistration:", error);
+    return showMessage("تعذر تحديث الطلب. حدّث الصفحة وحاول مرة ثانية.");
+  }
+  await loadTournamentCenter();
+  showMessage(status === "approved" ? "تم قبول الفريق." : "تم رفض طلب الفريق.");
 }
 
 function updateOpenMatchSharePrice() {
