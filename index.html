@@ -2132,6 +2132,7 @@
     body:not(.auth-view) #accountArea{display:flex;justify-content:center;align-items:center;gap:0;margin:10px auto 0;font-size:14px;font-weight:800}
     .profile-settings{margin-top:18px;padding-top:16px;border-top:1px solid rgba(181,151,236,.17)}
     .profile-settings h3{margin:0 0 10px;color:#bca4ed;font-size:14px}
+    .profile-settings .profile-drawer-action{margin-bottom:8px}
     #profileQuickBtn{z-index:110}
     .profile-logout{width:100%;min-height:48px;border:1px solid rgba(255,133,150,.28)!important;border-radius:14px;background:linear-gradient(135deg,rgba(128,45,66,.42),rgba(61,25,39,.72))!important;color:#ffdce3!important;font-weight:800;cursor:pointer}
     .notification-prompt[hidden]{display:none}
@@ -2505,7 +2506,6 @@
     <button class="nav-tile" type="button" onclick="showSection('players')" aria-label="اللاعبون"><span class="nav-tile-icon" aria-hidden="true">♟</span><span class="nav-tile-label">اللاعبون</span></button>
     <button class="nav-tile" type="button" onclick="showSection('teamBuilder')" aria-label="أنشئ فريقك"><span class="nav-tile-icon" aria-hidden="true">🛡️</span><span class="nav-tile-label">أنشئ فريقك</span></button>
     <button class="nav-tile" type="button" onclick="showSection('sportsNews')" aria-label="الأخبار"><span class="nav-tile-icon" aria-hidden="true">▤</span><span class="nav-tile-label">الأخبار</span></button>
-    <button class="nav-tile" type="button" onclick="showSection('dashboard')" aria-label="الإدارة"><span class="nav-tile-icon" aria-hidden="true">⌘</span><span class="nav-tile-label">الإدارة</span></button>
   </nav>
   <main>
     <div id="message" role="status"></div>
@@ -2714,7 +2714,7 @@
         </svg>
         <span class="avatar-plus" aria-hidden="true">+</span>
       </div>
-      <p class="profile-setup-intro">كمّل ملفك الشخصي حتى يتعرف عليك اللاعبون.</p>
+      <p class="profile-setup-intro">الاسم واليوزر ورقم الهاتف والمحافظة مطلوبة؛ تاريخ الميلاد اختياري.</p>
       <div class="form profile-setup-form" id="playerProfileArea">
         <label class="profile-label" for="playerFirstName">♙　اسم الكابتن</label>
         <div class="name-fields">
@@ -2725,6 +2725,12 @@
         <label class="profile-label" for="playerUsername">@　اسم المستخدم</label>
         <input id="playerUsername" type="text" dir="ltr" style="text-align:left" placeholder="اختر يوزراً مثل ali_10" minlength="3" maxlength="20" autocomplete="username" required>
         <small class="profile-username-hint">3–20 حرفاً: إنجليزي أو أرقام أو . _ -</small>
+
+        <label class="profile-label" for="playerBirthDate">▦　تاريخ الميلاد (اختياري)</label>
+        <input id="playerBirthDate" type="date" autocomplete="bday">
+
+        <label class="profile-label" for="playerPhone">☎　رقم الهاتف</label>
+        <input id="playerPhone" type="tel" inputmode="tel" placeholder="07xxxxxxxxx" autocomplete="tel" required>
 
         <label class="profile-label" for="playerCity">⚑　المحافظة</label>
         <select id="playerCity">
@@ -2750,20 +2756,6 @@
           <option value="باقي المحافظات">باقي المحافظات</option>
         </select>
 
-        <label class="profile-label" for="playerArea">⌖　المنطقة</label>
-        <input id="playerArea" type="text" placeholder="اسم المنطقة" maxlength="60">
-
-        <label class="profile-label" for="playerPosition">⚽　مركز اللعب</label>
-        <select id="playerPosition">
-          <option value="">اختر مركزك (اختياري)</option>
-          <option value="حارس مرمى">حارس مرمى</option>
-          <option value="مدافع">مدافع</option>
-          <option value="وسط">وسط</option>
-          <option value="مهاجم">مهاجم</option>
-        </select>
-
-        <label class="profile-label" for="playerBio">نبذة عنك</label>
-        <textarea id="playerBio" placeholder="اكتب نبذة بسيطة عنك..." maxlength="250"></textarea>
         <button class="primary profile-create-button" type="button" onclick="savePlayerProfile()">إنشاء</button>
       </div>
       <div class="form profile-setup-form" id="shopProfileArea" hidden>
@@ -3223,9 +3215,12 @@ async function openProfileDrawer() {
   const profile = currentPlayerProfile;
   const displayName = profile.display_name || "لا يوجد اسم محفوظ";
   const username = currentUser.user_metadata?.username || "لم تختر يوزراً بعد";
-  const details = [["اسم المستخدم", "@" + username], ["مركز اللعب", profile.position || "غير محدد"], ["المحافظة", profile.city || "غير محددة"], ["المنطقة", profile.area || "غير محددة"], ["نبذة", profile.bio || "ما أضفت نبذة بعد"]];
+  const details = [["اسم المستخدم", "@" + username], ["المواليد", currentUser.user_metadata?.birth_date || "غير مضاف"], ["رقم الهاتف", currentUser.user_metadata?.contact_phone || currentUser.phone || "غير مضاف"], ["المحافظة", profile.city || "غير محددة"]];
   const rows = details.map(function(item) { return '<div class="profile-detail-row"><span>' + escapeHTML(item[0]) + '</span><strong>' + escapeHTML(item[1]) + '</strong></div>'; }).join("");
-  content.innerHTML = '<div class="profile-drawer-hero"><div class="profile-drawer-avatar" aria-label="الصورة الشخصية">⚽</div><h3>' + escapeHTML(displayName) + '</h3><p dir="ltr">@' + escapeHTML(username) + '</p></div><div class="profile-detail-list">' + rows + '</div><button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;profileSetup&quot;)">تعديل معلوماتي</button><div class="profile-settings"><h3>الإعدادات</h3><button class="profile-logout" type="button" onclick="closeProfileDrawer(); logout()">تسجيل الخروج</button></div>';
+  const dashboardButton = ["admin", "owner"].includes(accountRole)
+    ? '<button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;dashboard&quot;)">لوحة الإدارة</button>'
+    : "";
+  content.innerHTML = '<div class="profile-drawer-hero"><div class="profile-drawer-avatar" aria-label="الصورة الشخصية">⚽</div><h3>' + escapeHTML(displayName) + '</h3><p dir="ltr">@' + escapeHTML(username) + '</p></div><div class="profile-detail-list">' + rows + '</div><div class="profile-settings"><h3>الإعدادات</h3><button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;profileSetup&quot;)">تعديل معلوماتي</button>' + dashboardButton + '<button class="profile-logout" type="button" onclick="closeProfileDrawer(); logout()">تسجيل الخروج</button></div>';
 }
 function closeProfileDrawer() { document.getElementById("profileOverlay").hidden = true; document.body.style.overflow = ""; }
 
@@ -4273,6 +4268,8 @@ async function loadPlayerProfile() {
   }
   const usernameInput = document.getElementById("playerUsername");
   if (usernameInput) usernameInput.value = currentUser.user_metadata?.username || "";
+  document.getElementById("playerBirthDate").value = currentUser.user_metadata?.birth_date || "";
+  document.getElementById("playerPhone").value = currentUser.user_metadata?.contact_phone || currentUser.phone || "";
   const { data, error } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio").eq("id", currentUser.id).maybeSingle();
   if (error) {
     console.error("loadPlayerProfile:", error);
@@ -4286,9 +4283,6 @@ async function loadPlayerProfile() {
   document.getElementById("playerFirstName").value = nameParts.shift() || "";
   document.getElementById("playerLastName").value = nameParts.join(" ");
   document.getElementById("playerCity").value = data.city || "كربلاء";
-  document.getElementById("playerArea").value = data.area || "";
-  document.getElementById("playerPosition").value = data.position || "";
-  document.getElementById("playerBio").value = data.bio || "";
 }
 
 async function savePlayerProfile() {
@@ -4305,7 +4299,14 @@ async function savePlayerProfile() {
   if (!displayName) return showMessage("اكتب اسم اللاعب أولاً.");
   const city = document.getElementById("playerCity").value;
   if (!city) return showMessage("اختار المحافظة أولاً.");
-  const { data: authUpdate, error: usernameError } = await supabaseClient.auth.updateUser({ data: { ...(currentUser.user_metadata || {}), username } });
+  const phone = document.getElementById("playerPhone").value.trim();
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (phoneDigits.length < 7 || phoneDigits.length > 15) return showMessage("اكتب رقم هاتف صحيحاً.");
+  const birthDate = document.getElementById("playerBirthDate").value || null;
+  const now = new Date();
+  const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  if (birthDate && birthDate > localToday) return showMessage("تاريخ الميلاد ما يصير بالمستقبل.");
+  const { data: authUpdate, error: usernameError } = await supabaseClient.auth.updateUser({ data: { ...(currentUser.user_metadata || {}), username, contact_phone: phone, birth_date: birthDate } });
   if (usernameError) {
     console.error("save username:", usernameError);
     return showMessage("تعذر حفظ اسم المستخدم: " + usernameError.message);
@@ -4315,9 +4316,9 @@ async function savePlayerProfile() {
     id: currentUser.id,
     display_name: displayName,
     city,
-    area: document.getElementById("playerArea").value.trim() || null,
-    position: document.getElementById("playerPosition").value || null,
-    bio: document.getElementById("playerBio").value.trim() || null,
+    area: currentPlayerProfile?.area || null,
+    position: currentPlayerProfile?.position || null,
+    bio: currentPlayerProfile?.bio || null,
     updated_at: new Date().toISOString()
   };
   const { error } = await supabaseClient.from("player_profiles").upsert(profile, { onConflict: "id" });
