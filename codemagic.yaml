@@ -22,3 +22,28 @@ workflows:
           ./gradlew assembleDebug
     artifacts:
       - android/app/build/outputs/apk/debug/*.apk
+
+  android-keygen:
+    name: Generate Play upload key (one time)
+    max_build_duration: 20
+    instance_type: mac_mini_m2
+    environment:
+      java: 21
+      groups:
+        - android_key_generation
+      vars:
+        ANDROID_KEY_ALIAS: wainnel3ab-upload
+    scripts:
+      - name: Generate the private upload key
+        script: |
+          keytool -genkeypair -v \
+            -keystore "$CM_BUILD_DIR/android-upload-key.jks" \
+            -storetype JKS \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias "$ANDROID_KEY_ALIAS" \
+            -storepass "$ANDROID_KEY_PASSWORD" \
+            -keypass "$ANDROID_KEY_PASSWORD" \
+            -dname "CN=Wain Nel3ab, O=Wain Nel3ab, C=IQ" \
+            -noprompt
+    artifacts:
+      - android-upload-key.jks
