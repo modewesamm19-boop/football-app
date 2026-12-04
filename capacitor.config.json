@@ -1,0 +1,8 @@
+{
+  "appId": "com.wainnel3ab.app",
+  "appName": "وين نلعب؟",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
