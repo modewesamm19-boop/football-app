@@ -1,4 +1,4 @@
-const CACHE_NAME = "wain-nel3ab-v29";
+const CACHE_NAME = "wain-nel3ab-v30";
 
 const FILES_TO_CACHE = [
   "/football-app/",
