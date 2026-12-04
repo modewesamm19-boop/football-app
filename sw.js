@@ -1,9 +1,11 @@
-const CACHE_NAME = "wain-nel3ab-v19";
+const CACHE_NAME = "wain-nel3ab-v20";
 
 const FILES_TO_CACHE = [
   "/football-app/",
   "/football-app/index.html",
   "/football-app/manifest.json",
+  "/football-app/icon-192.png",
+  "/football-app/icon-512.png",
   "/football-app/ad-booking-nearby.jpg",
   "/football-app/ad-booking-easy.jpg",
   "/football-app/ad-booking-tonight.jpg"

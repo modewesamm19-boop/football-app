@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#eaf6ff">
   <title>وين نلعب؟ | حجز الملاعب والمباريات</title>
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
     [hidden] {
@@ -95,6 +96,9 @@
       box-shadow: 0 8px 26px #23cd6d40;
       font-size: 24px
     }
+    img.brand-mark { display: block; object-fit: cover; padding: 0 }
+    .auth-brand span { overflow: hidden; padding: 0 }
+    .auth-brand span img { display: block; width: 100%; height: 100%; object-fit: cover }
 
     header h1 {
       margin: 0;
@@ -2415,7 +2419,7 @@
   </div>
   <header>
     <div class="brand">
-      <div class="brand-mark">⚽</div>
+      <img class="brand-mark" src="./icon-512.png" alt="شعار وين نلعب؟" width="46" height="46">
       <h1>وين نلعب؟</h1>
     </div>
     <p>احجز ملعبك بسهولة في كربلاء</p>
@@ -2545,7 +2549,7 @@
     </section>
     <section id="login" class="section auth-section active">
       <form class="form auth-form" onsubmit="event.preventDefault(); login()">
-        <div class="auth-brand"><span>⚽</span><strong>وين نلعب؟</strong></div>
+        <div class="auth-brand"><span><img src="./icon-192.png" alt=""></span><strong>وين نلعب؟</strong></div>
         <h2>أهلاً بيك!</h2>
         <p class="muted">أدخل بياناتك حتى تحجز ملعبك بسهولة.</p>
         <div class="auth-tabs" role="tablist" aria-label="طريقة تسجيل الدخول">
@@ -2567,7 +2571,7 @@
     <section id="signup" class="section">
       <div class="auth-section">
         <form class="form auth-form" onsubmit="event.preventDefault(); signUp()">
-          <div class="auth-brand"><span>⚽</span><strong>وين نلعب؟</strong></div>
+          <div class="auth-brand"><span><img src="./icon-192.png" alt=""></span><strong>وين نلعب؟</strong></div>
           <h2>أهلاً بيك!</h2>
           <p class="muted">أنشئ حسابك حتى تحجز وتتابع ملاعبك.</p>
           <div class="seller-type-picker"><label for="signupAccountType">نوع الحساب</label><select id="signupAccountType" onchange="setSignupAccountType(this.value)"><option value="player">لاعب</option><option value="shop_owner">صاحب محل رياضي</option></select></div>
