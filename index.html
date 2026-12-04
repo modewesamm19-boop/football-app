@@ -3488,23 +3488,27 @@ function bookPitch(pitchId) {
 }
 
 function openBookingDetails(pitch, date) {
+  openTimePicker(pitch, date);
+}
+
+function openBookingContact(pitch, date, time) {
   const overlay = document.createElement("div");
   overlay.className = "time-overlay";
   const box = document.createElement("div");
   box.className = "time-box";
-  box.innerHTML = `<h2>بيانات الحجز</h2><p>${escapeHTML(pitch.name)} — ${escapeHTML(date)}</p><p class="muted">مدة الحجز ساعة واحدة · ${formatPrice(PITCH_HOURLY_RATE)}</p><label>الاسم الكامل</label><input id="customerName" maxlength="100" placeholder="اكتب اسمك"><label>رقم الهاتف</label><input id="customerPhone" type="tel" maxlength="30" placeholder="07xxxxxxxxx"><button class="primary" id="continueBooking">اختيار الوقت</button><button onclick="this.closest('.time-overlay').remove()">إغلاق</button>`;
+  box.innerHTML = `<h2>بيانات الحجز</h2><p>${escapeHTML(pitch.name)}</p><p class="muted">التاريخ: ${escapeHTML(date)} · الوقت: ${escapeHTML(time)}</p><p class="muted">مدة الحجز ساعة واحدة · ${formatPrice(PITCH_HOURLY_RATE)}</p><label>الاسم الكامل</label><input id="customerName" maxlength="100" placeholder="اكتب اسمك"><label>رقم الهاتف</label><input id="customerPhone" type="tel" maxlength="30" placeholder="07xxxxxxxxx"><button class="primary" id="confirmBooking">تأكيد الحجز</button><button onclick="this.closest('.time-overlay').remove()">إغلاق</button>`;
   overlay.appendChild(box);
   document.body.appendChild(overlay);
-  box.querySelector("#continueBooking").onclick = () => {
+  box.querySelector("#confirmBooking").onclick = () => {
     const name = box.querySelector("#customerName").value.trim();
     const phone = box.querySelector("#customerPhone").value.trim();
     if (!name || !phone) return showMessage("اكتب الاسم ورقم الهاتف.");
     overlay.remove();
-    openTimePicker(pitch, name, phone, date);
+    saveBooking(pitch, name, phone, date, time);
   };
 }
 
-async function openTimePicker(pitch, name, phone, date) {
+async function openTimePicker(pitch, date) {
   const overlay = document.createElement("div");
   overlay.className = "time-overlay";
   const box = document.createElement("div");
@@ -3533,7 +3537,7 @@ async function openTimePicker(pitch, name, phone, date) {
     button.disabled = booked;
     button.setAttribute("aria-label", `${hour % 12 || 12}:00 ${hour >= 12 ? "مساءً" : "صباحاً"}، ${booked ? "محجوز" : "متاح"}`);
     button.innerHTML = `<span>${hour % 12 || 12}:00 ${hour >= 12 ? "مساءً" : "صباحاً"}</span><span class="booking-time-status">${booked ? "محجوز" : "متاح"}</span>`;
-    if (!booked) button.onclick = () => { overlay.remove(); saveBooking(pitch, name, phone, date, time); };
+    if (!booked) button.onclick = () => { overlay.remove(); openBookingContact(pitch, date, time); };
     grid.appendChild(button);
   }
 }
