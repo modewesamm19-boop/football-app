@@ -2396,6 +2396,19 @@
     .time-grid button.booking-time-slot.booked,.time-grid button.booking-time-slot.booked:disabled{border:1px solid rgba(245,108,122,.38);background:linear-gradient(145deg,rgba(117,38,53,.62),rgba(58,22,34,.88));color:#ffc1c7;opacity:.86;cursor:not-allowed}
     .booking-time-status{font-size:10px;font-weight:700;opacity:.9}
     .booking-slots-error{padding:12px;border:1px solid rgba(245,108,122,.3);border-radius:13px;background:rgba(107,34,48,.24);color:#ffc1c7;line-height:1.7}
+    .pitch-card{padding:0!important;overflow:hidden}
+    .pitch-card-cover{height:190px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 30%,rgba(153,110,226,.3),transparent 52%),linear-gradient(145deg,#281d38,#100c17);display:grid;place-items:center}
+    .pitch-card-cover img{display:block;width:100%;height:100%;object-fit:cover}
+    .pitch-card-cover-empty{color:#c8b4f1;font-size:54px}
+    .pitch-card-body{padding:18px}
+    .pitch-photo-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:16px 0}
+    .pitch-photo-gallery img{width:100%;height:145px;object-fit:cover;border-radius:14px;border:1px solid rgba(181,151,236,.22);background:#17111f}
+    .pitch-photo-manager-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px;margin-top:14px}
+    .pitch-photo-manager-item{position:relative;overflow:hidden;border:1px solid rgba(181,151,236,.22);border-radius:13px}
+    .pitch-photo-manager-item img{display:block;width:100%;height:118px;object-fit:cover}
+    .pitch-photo-manager-item button{position:absolute;top:6px;left:6px;width:31px;height:31px;padding:0;border:1px solid #ffffff55;border-radius:50%;background:#25152ee8;color:#fff;font-size:18px}
+    .pitch-photo-manager-help{color:#b8aec8;line-height:1.7}
+    @media(max-width:620px){.pitch-card-cover{height:210px}.pitch-photo-gallery img{height:125px}}
    </style>
 </head>
 
@@ -2601,6 +2614,14 @@
     <section id="dashboard" class="section">
       <h2>لوحة الإدارة</h2>
       <p id="accountInfo" class="muted">سجّل الدخول أولاً.</p>
+      <div id="pitchPhotosPanel" class="shop-panel" hidden>
+        <h3>صور الملعب</h3>
+        <p class="pitch-photo-manager-help">ارفع صور حقيقية لساحتك حتى يشوفها اللاعبون قبل الحجز. تگدر تضيف لحد 5 صور، كل صورة بحد أقصى 5 ميغابايت.</p>
+        <label for="pitchPhotoFiles">اختار الصور</label>
+        <input id="pitchPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <button class="primary" id="uploadPitchPhotosButton" type="button" onclick="uploadPitchPhotos()">رفع صور الملعب</button>
+        <div id="pitchPhotoManagerGrid" class="pitch-photo-manager-grid"></div>
+      </div>
       <div id="shopApplicationsPanel" class="shop-panel" hidden><h3>طلبات حسابات المحلات</h3><div id="shopApplicationsList"></div></div>
       <div id="dashboardBookings" class="grid"></div>
     </section>
@@ -2739,6 +2760,7 @@ let currentPlayerProfile = null;
 let currentShopProfile = null;
 let accountRole = null;
 let ownerPitchId = null;
+let ownerPitchPhotos = [];
 let pitches = [];
 let playerProfiles = [];
 let pendingPhoneSignup = null;
@@ -3416,7 +3438,7 @@ async function activateShopAccount(ownerId) {
 
 async function loadPitches() {
   const container = document.getElementById("pitchList");
-  const { data, error } = await supabaseClient.from("pitches").select("id,name,location,price").order("id");
+  const { data, error } = await supabaseClient.from("pitches").select("id,name,location,price,photo_paths").order("id");
   if (error) {
     console.error("loadPitches:", error);
     container.innerHTML = "<p>تعذر تحميل الملاعب.</p>";
@@ -3442,7 +3464,13 @@ function renderPitches() {
     container.innerHTML = `<p class="muted">${query ? "ما لقينا ملعب يطابق البحث." : "لا توجد ملاعب حالياً."}</p>`;
     return;
   }
-  container.innerHTML = filtered.map(pitch => `<div class="card"><h3>⚽ ${escapeHTML(pitch.name)}</h3><span class="pitch-type-badge">${PITCH_TYPE_LABEL}</span><p class="muted">⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p class="price">${formatPrice(PITCH_HOURLY_RATE)} <small>للساعة</small></p><div class="pitch-card-actions"><button type="button" onclick="showPitchDetails(${Number(pitch.id)})">تفاصيل الملعب</button><button class="primary" onclick="bookPitch(${Number(pitch.id)})">احجز الآن ←</button></div></div>`).join("");
+  container.innerHTML = filtered.map(pitch => {
+    const firstPhoto = Array.isArray(pitch.photo_paths) ? pitch.photo_paths[0] : "";
+    const cover = firstPhoto
+      ? `<div class="pitch-card-cover"><img src="${escapeHTML(pitchPhotoPublicUrl(firstPhoto))}" alt="صورة ${escapeHTML(pitch.name)}" loading="lazy" onerror="this.hidden=true"></div>`
+      : `<div class="pitch-card-cover pitch-card-cover-empty" aria-label="لا توجد صورة للملعب">⚽</div>`;
+    return `<article class="card pitch-card">${cover}<div class="pitch-card-body"><h3>⚽ ${escapeHTML(pitch.name)}</h3><span class="pitch-type-badge">${PITCH_TYPE_LABEL}</span><p class="muted">⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p class="price">${formatPrice(PITCH_HOURLY_RATE)} <small>للساعة</small></p><div class="pitch-card-actions"><button type="button" onclick="showPitchDetails(${Number(pitch.id)})">تفاصيل الملعب</button><button class="primary" onclick="bookPitch(${Number(pitch.id)})">احجز الآن ←</button></div></div></article>`;
+  }).join("");
 }
 
 function showPitchDetails(pitchId) {
@@ -3452,7 +3480,11 @@ function showPitchDetails(pitchId) {
   const location = pitch.location || "كربلاء";
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
   const features = PITCH_FEATURES.map(feature => `<span class="pitch-feature">✓ ${escapeHTML(feature)}</span>`).join("");
-  content.innerHTML = `<article class="card pitch-details-card"><div class="pitch-detail-mark" aria-hidden="true">⚽</div><h3>${escapeHTML(pitch.name)}</h3><p class="muted">${PITCH_TYPE_LABEL} · مرافق الملعب</p><div class="pitch-detail-facts"><div class="pitch-detail-fact"><span>الموقع</span><strong>${escapeHTML(location)}</strong><br><a href="${mapUrl}" target="_blank" rel="noopener noreferrer">عرض الموقع على الخريطة ↗</a></div><div class="pitch-detail-fact"><span>سعر الحجز</span><strong>${formatPrice(PITCH_HOURLY_RATE)} للساعة الواحدة</strong></div><div class="pitch-detail-fact"><span>مدة الحجز</span><strong>ساعة واحدة لكل موعد</strong></div><div class="pitch-detail-fact"><span>نوع الملعب</span><strong>${PITCH_TYPE_LABEL}</strong></div></div><h3>مرافق الملعب</h3><div class="pitch-features">${features}</div><p class="muted">اختَر اليوم والساعة بعد الضغط على الحجز.</p><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">اختيار موعد وحجز الملعب</button></article>`;
+  const photos = (Array.isArray(pitch.photo_paths) ? pitch.photo_paths : []).slice(0, 5);
+  const gallery = photos.length
+    ? `<div class="pitch-photo-gallery">${photos.map((path, index) => `<img src="${escapeHTML(pitchPhotoPublicUrl(path))}" alt="${escapeHTML(pitch.name)} - صورة ${index + 1}" loading="lazy" onerror="this.hidden=true">`).join("")}</div>`
+    : `<p class="muted">صاحب الملعب راح يضيف الصور قريباً.</p>`;
+  content.innerHTML = `<article class="card pitch-details-card"><div class="pitch-detail-mark" aria-hidden="true">⚽</div><h3>${escapeHTML(pitch.name)}</h3>${gallery}<p class="muted">${PITCH_TYPE_LABEL} · مرافق الملعب</p><div class="pitch-detail-facts"><div class="pitch-detail-fact"><span>الموقع</span><strong>${escapeHTML(location)}</strong><br><a href="${mapUrl}" target="_blank" rel="noopener noreferrer">عرض الموقع على الخريطة ↗</a></div><div class="pitch-detail-fact"><span>سعر الحجز</span><strong>${formatPrice(PITCH_HOURLY_RATE)} للساعة الواحدة</strong></div><div class="pitch-detail-fact"><span>مدة الحجز</span><strong>ساعة واحدة لكل موعد</strong></div><div class="pitch-detail-fact"><span>نوع الملعب</span><strong>${PITCH_TYPE_LABEL}</strong></div></div><h3>مرافق الملعب</h3><div class="pitch-features">${features}</div><p class="muted">اختَر اليوم والساعة بعد الضغط على الحجز.</p><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">اختيار موعد وحجز الملعب</button></article>`;
   showSection("pitchDetails");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -3738,6 +3770,7 @@ async function loadBookings() {
 async function loadDashboard() {
   const container = document.getElementById("dashboardBookings");
   await loadShopApplications();
+  await loadPitchPhotosManager();
   if (!currentUser) {
     container.innerHTML = "<p>سجّل الدخول أولاً.</p>";
     return;
@@ -3755,6 +3788,103 @@ async function loadDashboard() {
     return;
   }
   renderBookings(container, data || []);
+}
+
+function pitchPhotoPublicUrl(path) {
+  return supabaseClient.storage.from("pitch-images").getPublicUrl(String(path || "")).data.publicUrl;
+}
+
+async function loadPitchPhotosManager() {
+  const panel = document.getElementById("pitchPhotosPanel");
+  const grid = document.getElementById("pitchPhotoManagerGrid");
+  panel.hidden = accountRole !== "owner" || !ownerPitchId;
+  if (panel.hidden) return;
+  grid.innerHTML = '<p class="muted">جاري تحميل صور الملعب...</p>';
+  const { data, error } = await supabaseClient.from("pitches").select("photo_paths").eq("id", ownerPitchId).maybeSingle();
+  if (error) {
+    console.error("loadPitchPhotosManager:", error);
+    grid.innerHTML = '<p class="muted">تعذر تحميل صور الملعب. تأكد من تشغيل تحديث صور الملاعب.</p>';
+    return;
+  }
+  ownerPitchPhotos = Array.isArray(data?.photo_paths) ? data.photo_paths : [];
+  grid.replaceChildren();
+  if (!ownerPitchPhotos.length) {
+    grid.innerHTML = '<p class="muted">ما مرفوع صور للملعب لحد الآن.</p>';
+    return;
+  }
+  ownerPitchPhotos.forEach((path, index) => {
+    const item = document.createElement("div");
+    item.className = "pitch-photo-manager-item";
+    const img = document.createElement("img");
+    img.src = pitchPhotoPublicUrl(path);
+    img.alt = `صورة الملعب ${index + 1}`;
+    img.loading = "lazy";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "حذف الصورة");
+    remove.onclick = () => removePitchPhoto(path);
+    item.append(img, remove);
+    grid.append(item);
+  });
+}
+
+async function uploadPitchPhotos() {
+  if (accountRole !== "owner" || !currentUser || !ownerPitchId) return showMessage("ميزة رفع الصور مخصصة لصاحب الملعب.");
+  const input = document.getElementById("pitchPhotoFiles");
+  const files = Array.from(input.files || []);
+  if (!files.length) return showMessage("اختار صور الملعب أولاً.");
+  if (ownerPitchPhotos.length + files.length > 5) return showMessage("تگدر تضيف لحد 5 صور للملعب.");
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (files.some(file => !allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024)) {
+    return showMessage("اختار صور JPG أو PNG أو WebP، وكل صورة أقل من 5 ميغابايت.");
+  }
+  const button = document.getElementById("uploadPitchPhotosButton");
+  button.disabled = true;
+  button.textContent = "جاري رفع الصور...";
+  const addedPaths = [];
+  try {
+    for (const file of files) {
+      const fileName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-80) || "pitch-photo.jpg";
+      const path = `${ownerPitchId}/${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}-${fileName}`;
+      const { error } = await supabaseClient.storage.from("pitch-images").upload(path, file, {
+        cacheControl: "3600", upsert: false, contentType: file.type
+      });
+      if (error) throw error;
+      addedPaths.push(path);
+    }
+    const nextPaths = [...ownerPitchPhotos, ...addedPaths];
+    const { error: saveError } = await supabaseClient.from("pitches").update({ photo_paths: nextPaths }).eq("id", ownerPitchId);
+    if (saveError) throw saveError;
+    ownerPitchPhotos = nextPaths;
+    input.value = "";
+    await loadPitchPhotosManager();
+    await loadPitches();
+    showMessage("تم رفع صور الملعب.");
+  } catch (error) {
+    console.error("uploadPitchPhotos:", error);
+    if (addedPaths.length) await supabaseClient.storage.from("pitch-images").remove(addedPaths);
+    showMessage("تعذر رفع الصور. تأكد من تشغيل إعداد صور الملاعب وحاول مرة ثانية.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "رفع صور الملعب";
+  }
+}
+
+async function removePitchPhoto(path) {
+  if (accountRole !== "owner" || !currentUser || !ownerPitchId || !ownerPitchPhotos.includes(path)) return;
+  const nextPaths = ownerPitchPhotos.filter(item => item !== path);
+  const { error } = await supabaseClient.from("pitches").update({ photo_paths: nextPaths }).eq("id", ownerPitchId);
+  if (error) {
+    console.error("removePitchPhoto:", error);
+    return showMessage("تعذر حذف الصورة من الملعب.");
+  }
+  ownerPitchPhotos = nextPaths;
+  const { error: storageError } = await supabaseClient.storage.from("pitch-images").remove([path]);
+  if (storageError) console.warn("Could not remove pitch image file:", storageError);
+  await loadPitchPhotosManager();
+  await loadPitches();
+  showMessage("تم حذف صورة الملعب.");
 }
 
 function renderBookings(container, bookings) {
