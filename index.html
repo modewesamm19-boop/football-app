@@ -2399,6 +2399,7 @@
     .pitch-card{padding:0!important;overflow:hidden}
     .pitch-card-cover{height:190px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 30%,rgba(153,110,226,.3),transparent 52%),linear-gradient(145deg,#281d38,#100c17);display:grid;place-items:center}
     .pitch-card-cover img{display:block;width:100%;height:100%;object-fit:cover}
+    .pitch-demo-badge{position:absolute;right:10px;bottom:10px;padding:5px 9px;border:1px solid #ffffff55;border-radius:999px;background:#100c17c9;color:#f5efff;font-size:10px;font-weight:800;backdrop-filter:blur(8px)}
     .pitch-card-cover-empty{color:#c8b4f1;font-size:54px}
     .pitch-card-body{padding:18px}
     .pitch-photo-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:16px 0}
@@ -3468,9 +3469,9 @@ function renderPitches() {
   }
   container.innerHTML = filtered.map(pitch => {
     const firstPhoto = Array.isArray(pitch.photo_paths) ? pitch.photo_paths[0] : "";
-    const cover = firstPhoto
-      ? `<div class="pitch-card-cover"><img src="${escapeHTML(pitchPhotoPublicUrl(firstPhoto))}" alt="صورة ${escapeHTML(pitch.name)}" loading="lazy" onerror="this.hidden=true"></div>`
-      : `<div class="pitch-card-cover pitch-card-cover-empty" aria-label="لا توجد صورة للملعب">⚽</div>`;
+    const isIllustrative = !firstPhoto;
+    const coverPhoto = firstPhoto ? pitchPhotoPublicUrl(firstPhoto) : pitchDefaultPhoto(pitch);
+    const cover = `<div class="pitch-card-cover"><img src="${escapeHTML(coverPhoto)}" alt="صورة ${escapeHTML(pitch.name)}" loading="lazy">${isIllustrative ? '<span class="pitch-demo-badge">صورة توضيحية</span>' : ""}</div>`;
     return `<article class="card pitch-card">${cover}<div class="pitch-card-body"><h3>⚽ ${escapeHTML(pitch.name)}</h3><span class="pitch-type-badge">${PITCH_TYPE_LABEL}</span><p class="muted">⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p class="price">${formatPrice(PITCH_HOURLY_RATE)} <small>للساعة</small></p><div class="pitch-card-actions"><button type="button" onclick="showPitchDetails(${Number(pitch.id)})">تفاصيل الملعب</button><button class="primary" onclick="bookPitch(${Number(pitch.id)})">احجز الآن ←</button></div></div></article>`;
   }).join("");
 }
@@ -3483,9 +3484,8 @@ function showPitchDetails(pitchId) {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
   const features = PITCH_FEATURES.map(feature => `<span class="pitch-feature">✓ ${escapeHTML(feature)}</span>`).join("");
   const photos = (Array.isArray(pitch.photo_paths) ? pitch.photo_paths : []).slice(0, 5);
-  const gallery = photos.length
-    ? `<div class="pitch-photo-gallery">${photos.map((path, index) => `<img src="${escapeHTML(pitchPhotoPublicUrl(path))}" alt="${escapeHTML(pitch.name)} - صورة ${index + 1}" loading="lazy" onerror="this.hidden=true">`).join("")}</div>`
-    : `<p class="muted">صاحب الملعب راح يضيف الصور قريباً.</p>`;
+  const galleryPhotos = photos.length ? photos : [pitchDefaultPhoto(pitch)];
+  const gallery = `<div class="pitch-photo-gallery">${galleryPhotos.map((path, index) => `<img src="${escapeHTML(photos.length ? pitchPhotoPublicUrl(path) : path)}" alt="${escapeHTML(pitch.name)} - صورة ${index + 1}" loading="lazy">`).join("")}</div>${photos.length ? "" : '<p class="muted">صورة توضيحية مؤقتة؛ صاحب الملعب يگدر يبدّلها بصوره الحقيقية.</p>'}`;
   content.innerHTML = `<article class="card pitch-details-card"><div class="pitch-detail-mark" aria-hidden="true">⚽</div><h3>${escapeHTML(pitch.name)}</h3>${gallery}<p class="muted">${PITCH_TYPE_LABEL} · مرافق الملعب</p><div class="pitch-detail-facts"><div class="pitch-detail-fact"><span>الموقع</span><strong>${escapeHTML(location)}</strong><br><a href="${mapUrl}" target="_blank" rel="noopener noreferrer">عرض الموقع على الخريطة ↗</a></div><div class="pitch-detail-fact"><span>سعر الحجز</span><strong>${formatPrice(PITCH_HOURLY_RATE)} للساعة الواحدة</strong></div><div class="pitch-detail-fact"><span>مدة الحجز</span><strong>ساعة واحدة لكل موعد</strong></div><div class="pitch-detail-fact"><span>نوع الملعب</span><strong>${PITCH_TYPE_LABEL}</strong></div></div><h3>مرافق الملعب</h3><div class="pitch-features">${features}</div><p class="muted">اختَر اليوم والساعة بعد الضغط على الحجز.</p><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">اختيار موعد وحجز الملعب</button></article>`;
   showSection("pitchDetails");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3794,6 +3794,12 @@ async function loadDashboard() {
 
 function pitchPhotoPublicUrl(path) {
   return supabaseClient.storage.from("pitch-images").getPublicUrl(String(path || "")).data.publicUrl;
+}
+
+function pitchDefaultPhoto(pitch) {
+  const index = pitches.findIndex(item => String(item.id) === String(pitch.id));
+  const fallbackIndex = Math.max(0, Number(pitch.id || 1) - 1);
+  return `./pitch-${((index >= 0 ? index : fallbackIndex) % 3) + 1}.jpg`;
 }
 
 async function loadPitchPhotosManager() {
