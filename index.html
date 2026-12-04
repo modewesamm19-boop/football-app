@@ -1243,11 +1243,21 @@
     .profile-setup-head h2:before { display: none }
 
     .profile-avatar {
+      display: block;
       position: relative;
       width: 152px;
       height: 176px;
-      margin: 30px auto 12px
+      margin: 30px auto 12px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer
     }
+
+    .profile-avatar-image{position:absolute;inset:8px 9px 9px;width:calc(100% - 18px);height:calc(100% - 18px);object-fit:cover;border:3px solid #29945e;border-radius:42% 42% 35% 35%;z-index:1}
+    .profile-avatar-image[hidden]{display:none}
+    .profile-avatar.has-photo svg{visibility:hidden}
+    .profile-avatar .avatar-plus{z-index:2;cursor:pointer}
 
     .profile-avatar svg { display: block; width: 100%; height: 100% }
 
@@ -1972,7 +1982,8 @@
     @keyframes profileSlide{from{transform:translateX(25px);opacity:.6}to{transform:translateX(0);opacity:1}}
     .profile-drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.profile-drawer-head h2{margin:0;color:#176b3d;font-size:22px}
     .profile-drawer-close{width:38px;height:38px;border:1px solid #d6e8dc;border-radius:12px;background:#eff8f2;color:#276442;font-size:22px;cursor:pointer}
-    .profile-drawer-hero{text-align:center;padding:14px 12px 24px;border-bottom:1px solid #e1eee5}.profile-drawer-avatar{width:108px;height:108px;margin:0 auto 14px;display:grid;place-items:center;border:3px solid #27945d;border-radius:34px 34px 40px 40px;background:linear-gradient(145deg,#fff,#e4f3e9);color:#18834e;font-size:48px}
+    .profile-drawer-hero{text-align:center;padding:14px 12px 24px;border-bottom:1px solid #e1eee5}.profile-drawer-avatar{width:108px;height:108px;margin:0 auto 14px;display:grid;place-items:center;overflow:hidden;border:3px solid #27945d;border-radius:34px 34px 40px 40px;background:linear-gradient(145deg,#fff,#e4f3e9);color:#18834e;font-size:48px}.profile-drawer-avatar img{width:100%;height:100%;object-fit:cover}
+    .player-card-avatar{width:74px;height:74px;float:right;margin:0 0 10px 12px;border:2px solid rgba(181,151,236,.5);border-radius:23px;object-fit:cover;background:#21182e}
     .profile-drawer-hero h3{margin:0 0 6px;font-size:23px;color:#183f29}.profile-drawer-hero p{margin:0;color:#718277;direction:ltr;font-size:14px;overflow-wrap:anywhere}
     .profile-detail-list{display:grid;gap:12px;padding:22px 0}.profile-detail-row{padding:13px 15px;border:1px solid #e0eee4;border-radius:14px;background:#f5faf6}.profile-detail-row span{display:block;margin-bottom:5px;color:#718277;font-size:12px}.profile-detail-row strong{color:#234a31;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
     .profile-drawer-action{width:100%;min-height:48px;border:0;border-radius:13px;background:#218f57;color:#fff;font-weight:800;cursor:pointer}
@@ -2705,7 +2716,8 @@
     </section>
     <section id="profileSetup" class="section profile-setup">
       <div class="profile-setup-head"><button type="button" onclick="showSection('pitches')" aria-label="رجوع">←</button><h2>إنشاء حساب</h2></div>
-      <div class="profile-avatar" aria-label="صورة افتراضية للاعب">
+      <label class="profile-avatar" for="playerAvatarFile" title="اضغط لإضافة صورتك" aria-label="اختيار صورة شخصية">
+        <img id="playerAvatarPreview" class="profile-avatar-image" alt="الصورة الشخصية" hidden>
         <svg viewBox="0 0 180 210" role="img" aria-hidden="true">
           <path d="M35 25 90 10l55 15 17 18v115l-72 40-72-40V43z" fill="#e8f5ed" stroke="#29945e" stroke-width="4"/>
           <path d="M70 53c0-16 9-27 21-27s21 11 21 27l-5 22H75z" fill="#b7c0bd"/>
@@ -2713,7 +2725,8 @@
           <path d="M74 51c0-13 8-21 17-21 11 0 18 8 18 21-5-4-10-6-18-6-8 0-12 2-17 6z" fill="#7e8985"/>
         </svg>
         <span class="avatar-plus" aria-hidden="true">+</span>
-      </div>
+      </label>
+      <input id="playerAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="previewPlayerAvatar(event)">
       <p class="profile-setup-intro">الاسم واليوزر ورقم الهاتف والمحافظة مطلوبة؛ تاريخ الميلاد اختياري.</p>
       <div class="form profile-setup-form" id="playerProfileArea">
         <label class="profile-label" for="playerFirstName">♙　اسم الكابتن</label>
@@ -2846,6 +2859,8 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let currentPlayerProfile = null;
+let pendingPlayerAvatarFile = null;
+let playerAvatarPreviewUrl = null;
 let currentShopProfile = null;
 let accountRole = null;
 let ownerPitchId = null;
@@ -3209,18 +3224,19 @@ async function openProfileDrawer() {
   overlay.hidden = false;
   document.body.style.overflow = "hidden";
   content.innerHTML = '<p class="muted">جاري تحميل معلوماتك...</p>';
-  const { data, error } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio").eq("id", currentUser.id).maybeSingle();
+  const { data, error } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio,avatar_path").eq("id", currentUser.id).maybeSingle();
   if (error) { console.error("openProfileDrawer:", error); content.innerHTML = '<p class="muted">تعذر تحميل الملف الشخصي. حاول مرة ثانية.</p>'; return; }
   currentPlayerProfile = data || currentPlayerProfile || {};
   const profile = currentPlayerProfile;
   const displayName = profile.display_name || "لا يوجد اسم محفوظ";
   const username = currentUser.user_metadata?.username || "لم تختر يوزراً بعد";
+  const avatarUrl = profile.avatar_path ? supabaseClient.storage.from("player-avatars").getPublicUrl(profile.avatar_path).data.publicUrl : "";
   const details = [["اسم المستخدم", "@" + username], ["المواليد", currentUser.user_metadata?.birth_date || "غير مضاف"], ["رقم الهاتف", currentUser.user_metadata?.contact_phone || currentUser.phone || "غير مضاف"], ["المحافظة", profile.city || "غير محددة"]];
   const rows = details.map(function(item) { return '<div class="profile-detail-row"><span>' + escapeHTML(item[0]) + '</span><strong>' + escapeHTML(item[1]) + '</strong></div>'; }).join("");
   const dashboardButton = ["admin", "owner"].includes(accountRole)
     ? '<button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;dashboard&quot;)">لوحة الإدارة</button>'
     : "";
-  content.innerHTML = '<div class="profile-drawer-hero"><div class="profile-drawer-avatar" aria-label="الصورة الشخصية">⚽</div><h3>' + escapeHTML(displayName) + '</h3><p dir="ltr">@' + escapeHTML(username) + '</p></div><div class="profile-detail-list">' + rows + '</div><div class="profile-settings"><h3>الإعدادات</h3><button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;profileSetup&quot;)">تعديل معلوماتي</button>' + dashboardButton + '<button class="profile-logout" type="button" onclick="closeProfileDrawer(); logout()">تسجيل الخروج</button></div>';
+  content.innerHTML = '<div class="profile-drawer-hero"><div class="profile-drawer-avatar" aria-label="الصورة الشخصية">' + (avatarUrl ? '<img src="' + escapeHTML(avatarUrl) + '" alt="الصورة الشخصية">' : '⚽') + '</div><h3>' + escapeHTML(displayName) + '</h3><p dir="ltr">@' + escapeHTML(username) + '</p></div><div class="profile-detail-list">' + rows + '</div><div class="profile-settings"><h3>الإعدادات</h3><button class="profile-drawer-action" type="button" onclick="closeProfileDrawer(); showSection(&quot;profileSetup&quot;)">تعديل معلوماتي</button>' + dashboardButton + '<button class="profile-logout" type="button" onclick="closeProfileDrawer(); logout()">تسجيل الخروج</button></div>';
 }
 function closeProfileDrawer() { document.getElementById("profileOverlay").hidden = true; document.body.style.overflow = ""; }
 
@@ -4270,19 +4286,62 @@ async function loadPlayerProfile() {
   if (usernameInput) usernameInput.value = currentUser.user_metadata?.username || "";
   document.getElementById("playerBirthDate").value = currentUser.user_metadata?.birth_date || "";
   document.getElementById("playerPhone").value = currentUser.user_metadata?.contact_phone || currentUser.phone || "";
-  const { data, error } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio").eq("id", currentUser.id).maybeSingle();
+  pendingPlayerAvatarFile = null;
+  const avatarInput = document.getElementById("playerAvatarFile");
+  if (avatarInput) avatarInput.value = "";
+  setPlayerAvatarPreview("");
+  const { data, error } = await supabaseClient.from("player_profiles").select("display_name,city,area,position,bio,avatar_path").eq("id", currentUser.id).maybeSingle();
   if (error) {
     console.error("loadPlayerProfile:", error);
     showMessage("تعذر تحميل ملف اللاعب: " + error.message);
     return;
   }
   currentPlayerProfile = data || null;
+  if (data?.avatar_path) {
+    const avatarUrl = supabaseClient.storage.from("player-avatars").getPublicUrl(data.avatar_path).data.publicUrl;
+    setPlayerAvatarPreview(avatarUrl);
+  }
   if (!data) return;
   document.getElementById("playerUsername").value = currentUser.user_metadata?.username || "";
   const nameParts = String(data.display_name || "").trim().split(/\s+/).filter(Boolean);
   document.getElementById("playerFirstName").value = nameParts.shift() || "";
   document.getElementById("playerLastName").value = nameParts.join(" ");
   document.getElementById("playerCity").value = data.city || "كربلاء";
+}
+
+function setPlayerAvatarPreview(url) {
+  if (playerAvatarPreviewUrl) URL.revokeObjectURL(playerAvatarPreviewUrl);
+  playerAvatarPreviewUrl = null;
+  const image = document.getElementById("playerAvatarPreview");
+  const avatar = document.querySelector(".profile-avatar");
+  if (!image || !avatar) return;
+  if (url) {
+    image.src = url;
+    image.hidden = false;
+    avatar.classList.add("has-photo");
+  } else {
+    image.removeAttribute("src");
+    image.hidden = true;
+    avatar.classList.remove("has-photo");
+  }
+}
+
+function previewPlayerAvatar(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
+    event.target.value = "";
+    pendingPlayerAvatarFile = null;
+    return showMessage("اختار صورة JPG أو PNG أو WebP وحجمها أقل من 5 ميغابايت.");
+  }
+  pendingPlayerAvatarFile = file;
+  if (playerAvatarPreviewUrl) URL.revokeObjectURL(playerAvatarPreviewUrl);
+  playerAvatarPreviewUrl = URL.createObjectURL(file);
+  const image = document.getElementById("playerAvatarPreview");
+  image.src = playerAvatarPreviewUrl;
+  image.hidden = false;
+  document.querySelector(".profile-avatar")?.classList.add("has-photo");
+  showMessage("تم اختيار الصورة. اضغط إنشاء حتى تنحفظ بملفك.");
 }
 
 async function savePlayerProfile() {
@@ -4306,6 +4365,21 @@ async function savePlayerProfile() {
   const now = new Date();
   const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   if (birthDate && birthDate > localToday) return showMessage("تاريخ الميلاد ما يصير بالمستقبل.");
+  let avatarPath = currentPlayerProfile?.avatar_path || null;
+  const previousAvatarPath = avatarPath;
+  if (pendingPlayerAvatarFile) {
+    const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" })[pendingPlayerAvatarFile.type];
+    avatarPath = `${currentUser.id}/avatar.${extension}`;
+    const { error: avatarError } = await supabaseClient.storage.from("player-avatars").upload(avatarPath, pendingPlayerAvatarFile, {
+      cacheControl: "3600",
+      contentType: pendingPlayerAvatarFile.type,
+      upsert: true
+    });
+    if (avatarError) {
+      console.error("upload player avatar:", avatarError);
+      return showMessage("تعذر رفع الصورة. تأكد من تشغيل إعداد صور اللاعبين.");
+    }
+  }
   const { data: authUpdate, error: usernameError } = await supabaseClient.auth.updateUser({ data: { ...(currentUser.user_metadata || {}), username, contact_phone: phone, birth_date: birthDate } });
   if (usernameError) {
     console.error("save username:", usernameError);
@@ -4319,6 +4393,7 @@ async function savePlayerProfile() {
     area: currentPlayerProfile?.area || null,
     position: currentPlayerProfile?.position || null,
     bio: currentPlayerProfile?.bio || null,
+    avatar_path: avatarPath,
     updated_at: new Date().toISOString()
   };
   const { error } = await supabaseClient.from("player_profiles").upsert(profile, { onConflict: "id" });
@@ -4326,7 +4401,12 @@ async function savePlayerProfile() {
     console.error("savePlayerProfile:", error);
     return showMessage("تعذر حفظ ملف اللاعب: " + error.message);
   }
+  if (previousAvatarPath && previousAvatarPath !== avatarPath) {
+    await supabaseClient.storage.from("player-avatars").remove([previousAvatarPath]);
+  }
   currentPlayerProfile = profile;
+  pendingPlayerAvatarFile = null;
+  setPlayerAvatarPreview(avatarPath ? supabaseClient.storage.from("player-avatars").getPublicUrl(avatarPath).data.publicUrl : "");
   updateAccountArea();
   showMessage("تم حفظ ملفك الشخصي واسم المستخدم.");
   showSection("home");
@@ -4334,7 +4414,7 @@ async function savePlayerProfile() {
 
 async function loadPlayers() {
   const container = document.getElementById("playerList");
-  const { data, error } = await supabaseClient.from("player_profiles").select("id,display_name,city,area,position,bio,created_at").order("created_at", { ascending: false });
+  const { data, error } = await supabaseClient.from("player_profiles").select("id,display_name,city,area,position,bio,avatar_path,created_at").order("created_at", { ascending: false });
   if (error) {
     console.error("loadPlayers:", error);
     container.innerHTML = `<p>تعذر تحميل اللاعبين: ${escapeHTML(error.message)}</p>`;
@@ -4486,7 +4566,10 @@ function filterPlayers() {
     container.innerHTML = `<p class="muted">${hasFilter ? "ما لقينا لاعبين يطابقون هذي الفلاتر." : "ماكو ملفات لاعبين حالياً."}</p>`;
     return;
   }
-  container.innerHTML = filtered.map(player => `<article class="card"><h3>⚽ ${escapeHTML(player.display_name)}</h3><p>📍 ${escapeHTML(player.city || "كربلاء")}${player.area ? ` · ${escapeHTML(player.area)}` : ""}</p><p>المركز: ${escapeHTML(player.position || "غير محدد")}</p>${player.bio ? `<p class="muted">${escapeHTML(player.bio)}</p>` : ""}</article>`).join("");
+  container.innerHTML = filtered.map(player => {
+    const avatarUrl = player.avatar_path ? supabaseClient.storage.from("player-avatars").getPublicUrl(player.avatar_path).data.publicUrl : "";
+    return `<article class="card">${avatarUrl ? `<img class="player-card-avatar" src="${escapeHTML(avatarUrl)}" alt="صورة ${escapeHTML(player.display_name)}" loading="lazy">` : ""}<h3>⚽ ${escapeHTML(player.display_name)}</h3><p>📍 ${escapeHTML(player.city || "كربلاء")}${player.area ? ` · ${escapeHTML(player.area)}` : ""}</p><p>المركز: ${escapeHTML(player.position || "غير محدد")}</p>${player.bio ? `<p class="muted">${escapeHTML(player.bio)}</p>` : ""}</article>`;
+  }).join("");
 }
 
 function urlBase64ToUint8Array(value) {
