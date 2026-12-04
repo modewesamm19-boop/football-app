@@ -526,6 +526,28 @@
       font-size: 13px
     }
 
+    #message:empty { display: none }
+    body:not(.auth-view) #message:not(:empty) {
+      position: fixed;
+      z-index: 2000;
+      right: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(50%);
+      width: max-content;
+      max-width: min(92vw, 560px);
+      margin: 0;
+      padding: 13px 18px;
+      border: 1px solid rgba(197, 163, 255, .55);
+      border-radius: 14px;
+      background: rgba(25, 18, 37, .97);
+      color: #eadfff !important;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .42);
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      backdrop-filter: blur(12px)
+    }
+
     footer {
       text-align: center;
       padding: 25px;
@@ -2876,7 +2898,8 @@ function setAuthMode(form, mode) {
 }
 
 function showMessage(message) {
-  document.getElementById("message").textContent = message || "";
+  const messageBox = document.getElementById("message");
+  messageBox.textContent = message || "";
 }
 
 const SPORTS_NEWS_FEED_URL = "https://feeds.footballco.com/kooora/feed/6p5bsxot7te8yick";
@@ -3945,7 +3968,7 @@ async function createOpenMatch() {
   if (error) {
     console.error("createOpenMatch:", error);
     button.disabled = false;
-    return showMessage(error.message?.includes("profile") ? "تأكد من ملف اللاعب ومن وجود حجز مؤكد قادم على حسابك." : "تعذر نشر المباراة. تأكد من أن الحجز مؤكد وما منشور من قبل.");
+    return showMessage(`تعذر نشر المباراة: ${error.message || "صار خطأ غير معروف"}`);
   }
   await loadOpenMatches();
   showMessage("اننشرت المباراة. اللاعبون يگدرون ينضمون إلها هسه.");
