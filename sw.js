@@ -1,4 +1,4 @@
-const CACHE_NAME = "mal3ab-v18";
+const CACHE_NAME = "wain-nel3ab-v19";
 
 const FILES_TO_CACHE = [
   "/football-app/",
@@ -49,7 +49,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(data.title || "MAL3AB", {
+    self.registration.showNotification(data.title || "وين نلعب؟", {
       body: data.body || "عندك إشعار جديد",
       icon: "/football-app/icon-192.png",
       badge: "/football-app/icon-192.png",

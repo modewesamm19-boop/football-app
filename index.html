@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#eaf6ff">
-  <title>ملعبنا | MAL3AB</title>
+  <title>وين نلعب؟ | حجز الملاعب والمباريات</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
@@ -40,7 +40,7 @@
     }
 
     body:before {
-      content: "MAL3AB  •  FOOTBALL  •  MAL3AB";
+      content: "وين نلعب؟  •  كرة القدم  •  وين نلعب؟";
       position: fixed;
       z-index: -1;
       top: 30%;
@@ -2416,7 +2416,7 @@
   <header>
     <div class="brand">
       <div class="brand-mark">⚽</div>
-      <h1>ملعبنا <span>MAL3AB</span></h1>
+      <h1>وين نلعب؟</h1>
     </div>
     <p>احجز ملعبك بسهولة في كربلاء</p>
     <div id="accountArea" style="margin-top:12px" hidden>
@@ -2459,7 +2459,7 @@
         <div><strong>احجز ملعبك الآن</strong><p>اختَر ملعبك ووقتك، واستعد للمباراة.</p></div>
         <button type="button" onclick="showSection('pitches')">احجز الآن</button>
       </div>
-      <div class="landing-welcome"><div><h2>أهلاً بك في ملعبنا</h2><p>كل ما تحتاجه لعالم كرة القدم.</p></div><button type="button" onclick="showSection('login')">تسجيل الدخول</button></div>
+      <div class="landing-welcome"><div><h2>أهلاً بك في وين نلعب؟</h2><p>كل ما تحتاجه لعالم كرة القدم.</p></div><button type="button" onclick="showSection('login')">تسجيل الدخول</button></div>
       <div class="landing-service-grid">
         <button class="landing-service booking-service" type="button" onclick="showSection('pitches')"><span class="landing-service-icon" aria-hidden="true">⚽</span><strong>الحجوزات الرياضية</strong><small>الملاعب، المواعيد، وتفاصيل الحجز</small><span class="landing-service-arrow" aria-hidden="true">←</span></button>
         <button class="landing-service news-service" type="button" onclick="showSection('sportsNews')"><span class="landing-service-icon" aria-hidden="true">▤</span><strong>الأخبار الرياضية</strong><small>تابع آخر أخبار الرياضة</small><span class="landing-service-arrow" aria-hidden="true">←</span></button>
@@ -2545,7 +2545,7 @@
     </section>
     <section id="login" class="section auth-section active">
       <form class="form auth-form" onsubmit="event.preventDefault(); login()">
-        <div class="auth-brand"><span>⚽</span><strong>MAL3AB</strong></div>
+        <div class="auth-brand"><span>⚽</span><strong>وين نلعب؟</strong></div>
         <h2>أهلاً بيك!</h2>
         <p class="muted">أدخل بياناتك حتى تحجز ملعبك بسهولة.</p>
         <div class="auth-tabs" role="tablist" aria-label="طريقة تسجيل الدخول">
@@ -2559,7 +2559,7 @@
         </div>
         <label class="password-label" for="loginPassword">كلمة المرور</label>
         <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
-        <p class="auth-terms">بمواصلة تسجيل الدخول، أنت توافق على شروط استخدام ملعبنا.</p>
+        <p class="auth-terms">بمواصلة تسجيل الدخول، أنت توافق على شروط استخدام تطبيق وين نلعب.</p>
         <button class="primary auth-submit" type="submit">تسجيل الدخول</button>
         <button class="auth-switch" type="button" onclick="showSection('signup')">إنشاء حساب جديد</button>
       </form>
@@ -2567,7 +2567,7 @@
     <section id="signup" class="section">
       <div class="auth-section">
         <form class="form auth-form" onsubmit="event.preventDefault(); signUp()">
-          <div class="auth-brand"><span>⚽</span><strong>MAL3AB</strong></div>
+          <div class="auth-brand"><span>⚽</span><strong>وين نلعب؟</strong></div>
           <h2>أهلاً بيك!</h2>
           <p class="muted">أنشئ حسابك حتى تحجز وتتابع ملاعبك.</p>
           <div class="seller-type-picker"><label for="signupAccountType">نوع الحساب</label><select id="signupAccountType" onchange="setSignupAccountType(this.value)"><option value="player">لاعب</option><option value="shop_owner">صاحب محل رياضي</option></select></div>
@@ -2583,7 +2583,7 @@
           </div>
           <label class="password-label" for="signupPassword">كلمة المرور</label>
           <input id="signupPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل" minlength="6" required>
-          <p class="auth-terms">بمواصلة التسجيل، أنت توافق على شروط استخدام ملعبنا.</p>
+          <p class="auth-terms">بمواصلة التسجيل، أنت توافق على شروط استخدام تطبيق وين نلعب.</p>
           <button class="primary auth-submit" type="submit">إنشاء الحساب</button>
           <button class="auth-switch" type="button" onclick="showSection('login')">عندك حساب؟ تسجيل الدخول</button>
           <div id="signupOtpArea" hidden>
@@ -2713,7 +2713,7 @@
       <p class="muted">قسم النتائج قيد التجهيز.</p>
     </section>
   </main>
-  <footer>ملعبنا MAL3AB © 2026</footer>
+  <footer>وين نلعب؟ © 2026</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
 "use strict";
@@ -3103,7 +3103,7 @@ async function openProfileDrawer() {
 function closeProfileDrawer() { document.getElementById("profileOverlay").hidden = true; document.body.style.overflow = ""; }
 
 function continueAsGuest() {
-  showMessage("سجّل الدخول حتى تدخل إلى أقسام ملعبنا.");
+  showMessage("سجّل الدخول حتى تدخل إلى أقسام تطبيق وين نلعب.");
 }
 
 function escapeHTML(value) {

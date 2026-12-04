@@ -1,16 +1,15 @@
 {
-"id": "/football-app/",
-  "name": "MAL3AB - ملعب",
-  "short_name": "MAL3AB",
-  "description": "منصة حجز الملاعب وتنظيم المباريات",
-  "lang": "ar",
-  "dir": "rtl",
+  "name": "وين نلعب؟ - حجز الملاعب والمباريات",
+  "short_name": "وين نلعب؟",
+  "description": "احجز ملعبك، تابع المباريات والأخبار، وتسوق المستلزمات الرياضية.",
   "start_url": "/football-app/",
   "scope": "/football-app/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#071b14",
-  "theme_color": "#071b14",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#0b0810",
+  "theme_color": "#100b18",
   "icons": [
     {
       "src": "/football-app/icon-192.png",
