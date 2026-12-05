@@ -2765,6 +2765,7 @@
       <div id="ownerDashboardIntro" class="shop-panel" hidden>
         <h3>إدارة ملعبك</h3>
         <p>من هنا تتابع طلبات الحجز وتدير صور ملعبك.</p>
+        <div id="ownerDashboardPitchRow" class="pitch-card-actions" hidden><strong id="ownerDashboardPitchName"></strong><button type="button" onclick="sharePitchQr(Number(ownerPitchId))">رمز QR لمشاركة الملعب</button></div>
         <p class="owner-pending-summary"><strong id="ownerPendingCount">0</strong> حجوزات تنتظر موافقتك</p>
         <div class="pitch-card-actions"><button class="primary" type="button" onclick="showSection('bookings')">عرض الحجوزات</button><button type="button" onclick="document.getElementById('pitchPhotosPanel').scrollIntoView({behavior:'smooth',block:'start'})">إدارة صور الملعب</button></div>
       </div>
@@ -4439,6 +4440,21 @@ async function loadDashboard() {
   document.getElementById("dashboardTitle").textContent = ownerMode ? "لوحة صاحب الملعب" : "لوحة الإدارة";
   document.getElementById("dashboardBookingsTitle").textContent = ownerMode ? "طلبات الحجوزات" : "الحجوزات";
   document.getElementById("ownerDashboardIntro").hidden = !ownerMode;
+  const ownerPitchRow = document.getElementById("ownerDashboardPitchRow");
+  ownerPitchRow.hidden = !ownerMode || !ownerPitchId;
+  if (ownerMode && ownerPitchId) {
+    const { data: pitch, error: pitchError } = await supabaseClient.from("pitches")
+      .select("id,name").eq("id", ownerPitchId).maybeSingle();
+    if (pitchError) {
+      console.error("loadDashboard pitch:", pitchError);
+      ownerPitchRow.hidden = true;
+    } else if (pitch) {
+      document.getElementById("ownerDashboardPitchName").textContent = pitch.name;
+      ownerPitchRow.hidden = false;
+    } else {
+      ownerPitchRow.hidden = true;
+    }
+  }
   document.getElementById("shopApplicationsPanel").hidden = accountRole !== "admin";
   if (!ownerMode) await loadShopApplications();
   await loadPitchPhotosManager();
