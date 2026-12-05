@@ -2467,6 +2467,27 @@
     .team-add-player-row input,.team-add-player-row select{margin:0;min-height:42px;padding:8px 10px}
     .team-add-player-row button{width:42px;height:42px;padding:0;border-radius:12px}
     .team-count{color:#d7c9f3;font-weight:800}
+    .team-formation-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:9px 0 16px}
+    .team-formation-option{display:grid;gap:8px;width:100%;padding:11px;text-align:right;border:1px solid rgba(181,151,236,.18);border-radius:15px;background:rgba(255,255,255,.035);color:#e9ddfb}
+    .team-formation-option[aria-pressed="true"]{border-color:#ad8cf0;background:rgba(150,113,223,.2);box-shadow:0 0 0 2px rgba(150,113,223,.17)}
+    .team-formation-option strong{font-size:16px}
+    .team-formation-option small{color:#bdb2cf}
+    .team-formation-pitch{display:grid;align-content:space-between;gap:4px;position:relative;min-height:145px;padding:8px;border:1px solid rgba(203,255,215,.48);border-radius:9px;background:linear-gradient(180deg,#236d45,#174b34);overflow:hidden}
+    .team-formation-pitch:before{content:"";position:absolute;inset:50% 0 auto;border-top:1px solid rgba(228,255,232,.4)}
+    .team-formation-pitch:after{content:"";position:absolute;top:50%;left:50%;width:30px;height:30px;transform:translate(-50%,-50%);border:1px solid rgba(228,255,232,.4);border-radius:50%}
+    .team-formation-row{position:relative;z-index:1;display:flex;justify-content:center;gap:5px}
+    .team-formation-player{display:grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:#c9a9ff;color:#241a34;font-size:9px;font-weight:900;box-shadow:0 2px 6px #0005}
+    .team-formation-player.keeper{background:#ffe08a;color:#443200}
+    .team-formation-preview{margin:0 0 18px;padding:12px;border:1px solid rgba(181,151,236,.18);border-radius:16px;background:rgba(255,255,255,.035)}
+    .team-formation-preview h4{margin:0 0 10px;color:#e9ddfb}
+    .team-formation-preview-pitch{display:grid;align-content:space-around;gap:7px;position:relative;min-height:240px;padding:14px 8px;border:1px solid rgba(203,255,215,.48);border-radius:12px;background:linear-gradient(180deg,#236d45,#174b34);overflow:hidden}
+    .team-formation-preview-pitch:before{content:"";position:absolute;inset:50% 0 auto;border-top:1px solid rgba(228,255,232,.4)}
+    .team-formation-preview-pitch:after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%);border:1px solid rgba(228,255,232,.4);border-radius:50%}
+    .team-preview-row{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;min-height:30px}
+    .team-preview-role{flex:0 0 100%;color:#e2f4e6;text-align:center;font-size:10px;font-weight:800;text-shadow:0 1px 3px #000}
+    .team-preview-player{max-width:min(45%,230px);padding:5px 9px;border:1px solid #ffffffa6;border-radius:999px;background:#c9a9ff;color:#241a34;font-size:12px;font-weight:900;text-align:center;overflow-wrap:anywhere;box-shadow:0 2px 6px #0005}
+    .team-preview-player.keeper{background:#ffe08a;color:#443200}
+    .team-preview-empty{display:grid;place-items:center;min-width:27px;height:27px;padding:0 5px;border:1px dashed #ffffff80;border-radius:50%;color:#e2f4e6;font-size:9px}
     .team-roster-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
     .team-roster-player{padding:6px 10px;border:1px solid rgba(181,151,236,.22);border-radius:999px;background:rgba(150,113,223,.13);color:#eadfff;font-size:12px}
     .open-match-create{max-width:780px;margin-bottom:22px}
@@ -2917,14 +2938,18 @@
     <section id="teamBuilder" class="section">
       <button class="section-back" type="button" onclick="showSection('home')">← الرئيسية</button>
       <h2>أنشئ فريقك</h2>
-      <p class="muted">اختَر اسم ورمز لفريقك، وحدد إذا تشكيلتكم خماسية أو سباعية.</p>
+      <p class="muted">اختَر اسم ورمز لفريقك، وحدد حجم الفريق وتشكيلته داخل الملعب.</p>
       <div class="form team-create-form">
         <label for="teamName">اسم الفريق</label>
         <input id="teamName" type="text" maxlength="50" placeholder="مثلاً: صقور كربلاء">
         <label for="teamBadge">شعار الفريق</label>
         <select id="teamBadge" aria-label="اختيار شعار الفريق"><option>⚽</option><option>🛡️</option><option>🦅</option><option>🐺</option><option>🔥</option><option>🏆</option><option>👑</option></select>
-        <label for="teamMaxPlayers">نوع التشكيلة</label>
-        <select id="teamMaxPlayers" onchange="updateTeamSelectionCount()"><option value="5">خماسي · 5 لاعبين</option><option value="7">سباعي · 7 لاعبين</option></select>
+        <label for="teamMaxPlayers">حجم الفريق</label>
+        <select id="teamMaxPlayers" onchange="updateTeamSelectionCount()"><option value="5">خماسي · 5 لاعبين</option><option value="7">سباعي · 7 لاعبين</option><option value="11">ملعب كامل · 11 لاعباً</option></select>
+        <label>اختَر التشكيلة</label>
+        <input id="teamFormationValue" type="hidden" value="1-2-1">
+        <div id="teamFormationOptions" class="team-formation-options" role="group" aria-label="تشكيلات الفريق"></div>
+        <div class="team-formation-preview"><h4>مخطط الفريق · <span id="teamFormationPreviewName">1-2-1</span></h4><div id="teamFormationPreview" class="team-formation-preview-pitch" aria-live="polite"></div></div>
         <label>الكابتن</label>
         <div id="teamCaptainChoice" class="team-player-option team-captain-option"><span>جاري تحميل ملفك...</span></div>
         <label>أضف لعيبة فريقك</label>
@@ -2957,6 +2982,19 @@ const PITCH_FEATURES = [
   "حمامات", "غرف تبديل", "كرات وسترات", "أماكن جلوس", "مناطق مظللة", "كافتيريا"
 ];
 const TEAM_POSITIONS = ["حارس مرمى", "مدافع", "وسط", "مهاجم"];
+const TEAM_FORMATIONS = {
+  5: [
+    { name: "1-2-1", rows: [["هـ"], ["و", "و"], ["د"], ["ح"]] },
+    { name: "2-2", rows: [["هـ", "هـ"], ["د", "د"], ["ح"]] }
+  ],
+  7: [
+    { name: "2-3-1", rows: [["هـ"], ["و", "و", "و"], ["د", "د"], ["ح"]] },
+    { name: "3-2-1", rows: [["هـ"], ["و", "و"], ["د", "د", "د"], ["ح"]] }
+  ],
+  11: [
+    { name: "4-3-3", rows: [["هـ", "هـ", "هـ"], ["و", "و", "و"], ["د", "د", "د", "د"], ["ح"]] }
+  ]
+};
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
@@ -2971,6 +3009,7 @@ let photoManagerPitchId = null;
 let pitches = [];
 let sharedShopId = new URLSearchParams(window.location.search).get("shop")?.trim() || "";
 let playerProfiles = [];
+let teamBuilderCaptain = null;
 let pendingPhoneSignup = null;
 let guestMode = false;
 const authModes = { login: "phone", signup: "phone" };
@@ -4917,7 +4956,8 @@ async function loadTeamBuilder() {
   }
   currentPlayerProfile = captain || currentPlayerProfile;
   const captainName = captain?.display_name || currentUser.user_metadata?.username || currentUser.email?.split("@")[0] || "الكابتن";
-  captainChoice.innerHTML = `<strong>⭐ ${escapeHTML(captainName)} (أنت)</strong><select id="teamCaptainPosition" aria-label="مركز الكابتن">${teamPositionOptions(captain?.position || "وسط")}</select>`;
+  teamBuilderCaptain = { player_id: currentUser.id, display_name: captainName };
+  captainChoice.innerHTML = `<strong>⭐ ${escapeHTML(captainName)} (أنت)</strong><select id="teamCaptainPosition" aria-label="مركز الكابتن" onchange="renderTeamFormations()">${teamPositionOptions(captain?.position || "وسط")}</select>`;
   updateTeamSelectionCount();
   await loadMyTeams();
 }
@@ -4926,12 +4966,15 @@ function addTeamPlayer() {
   const choices = document.getElementById("teamPlayerChoices");
   const maxPlayers = Number(document.getElementById("teamMaxPlayers")?.value || 5);
   if (choices.querySelectorAll(".team-add-player-row").length >= maxPlayers - 1) {
-    return showMessage(`تشكيلة ${maxPlayers === 7 ? "السباعي" : "الخماسي"} تستوعب ${maxPlayers} لاعبين ويا الكابتن.`);
+    const format = maxPlayers === 11 ? "الكامل" : maxPlayers === 7 ? "السباعي" : "الخماسي";
+    return showMessage(`تشكيلة ${format} تستوعب ${maxPlayers} لاعبين ويا الكابتن.`);
   }
   const row = document.createElement("div");
   row.className = "team-add-player-row";
   row.innerHTML = `<input class="team-player-name" type="text" maxlength="40" placeholder="اسم اللاعب" aria-label="اسم اللاعب"><select class="team-player-position" aria-label="مركز اللاعب">${teamPositionOptions()}</select><button type="button" aria-label="حذف اللاعب" title="حذف اللاعب">×</button>`;
   row.querySelector("button").onclick = () => { row.remove(); updateTeamSelectionCount(); };
+  row.querySelector("input").addEventListener("input", renderTeamFormations);
+  row.querySelector("select").addEventListener("change", renderTeamFormations);
   choices.append(row);
   updateTeamSelectionCount();
   row.querySelector("input").focus();
@@ -4943,6 +4986,69 @@ function updateTeamSelectionCount() {
   rows.slice(Math.max(0, maxPlayers - 1)).forEach(row => row.remove());
   const currentRows = document.querySelectorAll("#teamPlayerChoices .team-add-player-row").length;
   document.getElementById("teamSelectionCount").textContent = `عدد اللاعبين: ${currentRows + 1} / ${maxPlayers}`;
+  renderTeamFormations();
+}
+
+function renderTeamFormations() {
+  const maxPlayers = Number(document.getElementById("teamMaxPlayers")?.value || 5);
+  const options = TEAM_FORMATIONS[maxPlayers] || TEAM_FORMATIONS[5];
+  const selected = document.getElementById("teamFormationValue");
+  if (!options.some(formation => formation.name === selected.value)) selected.value = options[0].name;
+  document.getElementById("teamFormationOptions").innerHTML = options.map(formation => {
+    const rows = formation.rows.map(row => `<div class="team-formation-row">${row.map(role => `<span class="team-formation-player${role === "ح" ? " keeper" : ""}" title="${role === "ح" ? "حارس مرمى" : role === "د" ? "مدافع" : role === "و" ? "وسط" : "مهاجم"}">${role}</span>`).join("")}</div>`).join("");
+    const description = formation.rows.flat().map(role => role === "ح" ? "حارس مرمى" : role === "د" ? "مدافع" : role === "و" ? "وسط" : "مهاجم").join("، ");
+    return `<button class="team-formation-option" type="button" aria-pressed="${formation.name === selected.value}" aria-label="تشكيلة ${formation.name}: ${description}" onclick="selectTeamFormation('${formation.name}')"><strong>${formation.name}</strong><small>${maxPlayers === 11 ? "ملعب كامل · 11 لاعباً" : maxPlayers === 7 ? "سباعي · 7 لاعبين" : "خماسي · 5 لاعبين"}</small><div class="team-formation-pitch" aria-hidden="true">${rows}</div><small>ح = حارس · د = دفاع · و = وسط · هـ = هجوم</small></button>`;
+  }).join("");
+  renderTeamFormationPreview();
+}
+
+function getTeamDraftRoster() {
+  const captainPosition = document.getElementById("teamCaptainPosition")?.value || "وسط";
+  const roster = [{
+    player_id: teamBuilderCaptain?.player_id || currentUser?.id || null,
+    display_name: teamBuilderCaptain?.display_name || "الكابتن",
+    position: captainPosition,
+    is_captain: true
+  }];
+  [...document.querySelectorAll("#teamPlayerChoices .team-add-player-row")].forEach((row, index) => {
+    roster.push({
+      player_id: null,
+      display_name: row.querySelector(".team-player-name")?.value.trim() || `لاعب ${index + 2}`,
+      position: row.querySelector(".team-player-position")?.value || "وسط",
+      is_captain: false
+    });
+  });
+  return roster;
+}
+
+function renderTeamFormationPreview() {
+  const maxPlayers = Number(document.getElementById("teamMaxPlayers")?.value || 5);
+  const formation = (TEAM_FORMATIONS[maxPlayers] || TEAM_FORMATIONS[5])
+    .find(option => option.name === document.getElementById("teamFormationValue")?.value)
+    || (TEAM_FORMATIONS[maxPlayers] || TEAM_FORMATIONS[5])[0];
+  const roleLabels = { "ح": "حارس مرمى", "د": "مدافع", "و": "وسط", "هـ": "مهاجم", "م": "مهاجم" };
+  const plannedCounts = {};
+  formation.rows.flat().forEach(role => {
+    const label = roleLabels[role];
+    plannedCounts[label] = (plannedCounts[label] || 0) + 1;
+  });
+  const roster = getTeamDraftRoster();
+  const positions = ["مهاجم", "وسط", "مدافع", "حارس مرمى"];
+  const rows = positions.map(position => {
+    const players = roster.filter(player => player.position === position);
+    const expected = plannedCounts[position] || 0;
+    if (!players.length && !expected) return "";
+    const playerMarkers = players.map(player => `<span class="team-preview-player${position === "حارس مرمى" ? " keeper" : ""}" title="${escapeHTML(position)}">${escapeHTML(player.display_name)}</span>`).join("");
+    const emptyMarkers = Array.from({ length: Math.max(0, expected - players.length) }, () => `<span class="team-preview-empty" aria-label="${escapeHTML(position)}">＋</span>`).join("");
+    return `<div class="team-preview-row"><span class="team-preview-role">${escapeHTML(position)}</span>${playerMarkers}${emptyMarkers}</div>`;
+  }).join("");
+  document.getElementById("teamFormationPreviewName").textContent = formation.name;
+  document.getElementById("teamFormationPreview").innerHTML = rows;
+}
+
+function selectTeamFormation(formation) {
+  document.getElementById("teamFormationValue").value = formation;
+  renderTeamFormations();
 }
 
 async function createTeam() {
@@ -4957,21 +5063,18 @@ async function createTeam() {
   if (captainError) return showMessage("تعذر تحميل ملفك. حاول مرة ثانية.");
   const captainName = captain?.display_name || currentUser.user_metadata?.username || currentUser.email?.split("@")[0] || "الكابتن";
   const maxPlayers = Number(document.getElementById("teamMaxPlayers").value || 5);
-  const captainPosition = document.getElementById("teamCaptainPosition")?.value || captain?.position || "وسط";
-  const roster = [{ player_id: currentUser.id, display_name: captainName, position: captainPosition, is_captain: true }];
+  const formation = document.getElementById("teamFormationValue").value;
+  if (!(TEAM_FORMATIONS[maxPlayers] || []).some(option => option.name === formation)) {
+    return showMessage("اختَر تشكيلة مناسبة لحجم الفريق.");
+  }
+  const roster = getTeamDraftRoster();
+  roster[0].display_name = captainName;
+  roster[0].player_id = currentUser.id;
   const playerRows = [...document.querySelectorAll("#teamPlayerChoices .team-add-player-row")];
   if (playerRows.some(row => !row.querySelector(".team-player-name")?.value.trim())) {
     return showMessage("اكتب اسم كل لاعب أضفته أو احذفه من التشكيلة.");
   }
-  playerRows.forEach(row => {
-    const playerName = row.querySelector(".team-player-name")?.value.trim();
-    roster.push({
-      player_id: null,
-      display_name: playerName,
-      position: row.querySelector(".team-player-position")?.value || "وسط",
-      is_captain: false
-    });
-  });
+  roster.slice(1).forEach((player, index) => { player.display_name = playerRows[index].querySelector(".team-player-name").value.trim(); });
   if (roster.length > maxPlayers) return showMessage(`التشكيلة المحددة تسمح بـ ${maxPlayers} لاعبين فقط.`);
   const button = document.querySelector("#teamBuilder .team-create-form button.primary");
   button.disabled = true;
@@ -4982,7 +5085,7 @@ async function createTeam() {
     badge: document.getElementById("teamBadge").value,
     max_players: maxPlayers,
     city: captain?.city || null,
-    roster
+    roster: roster.map(player => ({ ...player, formation }))
   });
   button.disabled = false;
   button.textContent = "حفظ الفريق";
@@ -4993,6 +5096,8 @@ async function createTeam() {
   document.getElementById("teamName").value = "";
   document.getElementById("teamBadge").value = "⚽";
   document.getElementById("teamMaxPlayers").value = "5";
+  document.getElementById("teamFormationValue").value = "1-2-1";
+  teamBuilderCaptain = { player_id: currentUser.id, display_name: captainName };
   document.getElementById("teamPlayerChoices").replaceChildren();
   updateTeamSelectionCount();
   await loadMyTeams();
@@ -5019,7 +5124,9 @@ async function loadMyTeams() {
     const roster = Array.isArray(team.roster) ? team.roster : [];
     const players = roster.map(player => `<span class="team-roster-player">${player.is_captain ? "⭐ " : ""}${escapeHTML(player.display_name)} · ${escapeHTML(player.position || "غير محدد")}</span>`).join("");
     const maxPlayers = Number(team.max_players || 5);
-    return `<article class="card"><h3>${escapeHTML(team.badge || "⚽")} ${escapeHTML(team.name)}</h3><p class="muted">${escapeHTML(team.city || "")}${team.city ? " · " : ""}${roster.length} من ${maxPlayers} لاعبين · تشكيل ${maxPlayers === 7 ? "سباعي" : "خماسي"}</p><div class="team-roster-list">${players || '<span class="muted">ماكو لاعبين بالفريق.</span>'}</div></article>`;
+    const formation = roster.find(player => player.formation)?.formation;
+    const sizeLabel = maxPlayers === 11 ? "ملعب كامل" : maxPlayers === 7 ? "سباعي" : "خماسي";
+    return `<article class="card"><h3>${escapeHTML(team.badge || "⚽")} ${escapeHTML(team.name)}</h3><p class="muted">${escapeHTML(team.city || "")}${team.city ? " · " : ""}${roster.length} من ${maxPlayers} لاعبين · ${sizeLabel}${formation ? ` · خطة ${escapeHTML(formation)}` : ""}</p><div class="team-roster-list">${players || '<span class="muted">ماكو لاعبين بالفريق.</span>'}</div></article>`;
   }).join("");
 }
 
