@@ -2507,6 +2507,18 @@
     .qr-share-link{box-sizing:border-box;width:100%;margin:8px 0 12px;direction:ltr;text-align:left}
     .qr-share-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
     .qr-share-status{min-height:1.5em;margin:8px 0;color:#c9bddb}
+    body.qr-pitch-view:before{display:none}
+    body.qr-pitch-view>header,body.qr-pitch-view>#mainNav,body.qr-pitch-view>#profileQuickBtn,body.qr-pitch-view>footer,body.qr-pitch-view main>#message{display:none}
+    body.qr-pitch-view main{max-width:760px;min-height:100vh;margin:0 auto;padding:24px 16px;display:grid;align-content:center}
+    body.qr-pitch-view #sharedPitchView{animation:none}
+    .shared-pitch-card{overflow:hidden;padding:0;border:1px solid rgba(181,151,236,.2);border-radius:24px;background:linear-gradient(145deg,#211a2d,#100d16);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+    .shared-pitch-photo{display:block;width:100%;height:clamp(240px,48vh,440px);object-fit:cover;background:#17121f}
+    .shared-pitch-info{padding:clamp(20px,5vw,32px)}
+    .shared-pitch-info h1{margin:0 0 8px;color:#e1d3ff;font-size:clamp(25px,6vw,36px)}
+    .shared-pitch-info p{margin:9px 0;color:#c3b7d5;font-size:16px}
+    .shared-pitch-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+    .shared-pitch-actions button{min-height:50px}
+    @media(max-width:480px){body.qr-pitch-view main{padding:12px}.shared-pitch-photo{height:42vh;min-height:220px}.shared-pitch-actions{grid-template-columns:1fr}}
     #appSplash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(circle at 50% 48%,#21142f 0,#100b18 43%,#07050b 100%);opacity:1;visibility:visible;transition:opacity .24s ease,visibility .24s ease}
     #appSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
     #appSplash img{display:block;width:clamp(112px,30vw,164px);height:clamp(112px,30vw,164px);object-fit:contain;border-radius:30px;box-shadow:0 0 70px rgba(151,111,229,.24);animation:app-splash-pop .65s cubic-bezier(.2,.8,.2,1) both}
@@ -2570,6 +2582,9 @@
   </nav>
   <main>
     <div id="message" role="status"></div>
+    <section id="sharedPitchView" class="section" aria-label="معلومات الملعب">
+      <div id="sharedPitchContent"></div>
+    </section>
     <section id="home" class="section home-section">
       <section class="landing-hero ad-carousel" id="landingAds" aria-label="إعلانات الملاعب" aria-roledescription="عارض إعلانات">
         <article class="ad-slide active" aria-hidden="false">
@@ -3278,7 +3293,7 @@ function refreshSportsCurrentTab() {
 
 function showSection(id) {
   const authSections = ["login", "signup"];
-  const publicSections = ["pitches", "pitchDetails", "sportsMarket"];
+  const publicSections = ["pitches", "pitchDetails", "sportsMarket", "sharedPitchView"];
   if (!currentUser && !authSections.includes(id) && !publicSections.includes(id)) id = "login";
   if (currentUser && authSections.includes(id)) id = "home";
   document.querySelectorAll(".section").forEach(section => section.classList.remove("active"));
@@ -3535,7 +3550,7 @@ async function openSharedLink() {
   const pitchId = params.get("pitch");
   if (pitchId && /^\d+$/.test(pitchId)) {
     if (!pitches.length) await loadPitches();
-    showPitchDetails(pitchId);
+    showSharedPitch(pitchId);
     return;
   }
   const shopId = params.get("shop")?.trim();
@@ -3849,6 +3864,7 @@ function renderPitches() {
 function showPitchDetails(pitchId) {
   const pitch = pitches.find(item => Number(item.id) === Number(pitchId));
   if (!pitch) return showMessage("لم يتم العثور على الملعب.");
+  document.body.classList.remove("qr-pitch-view");
   const content = document.getElementById("pitchDetailContent");
   const location = pitch.location || "كربلاء";
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
@@ -3858,6 +3874,21 @@ function showPitchDetails(pitchId) {
   const gallery = `<div class="pitch-photo-gallery">${galleryPhotos.map((path, index) => `<img src="${escapeHTML(photos.length ? pitchPhotoPublicUrl(path) : path)}" alt="${escapeHTML(pitch.name)} - صورة ${index + 1}" loading="lazy">`).join("")}</div>${photos.length ? "" : '<p class="muted">صورة توضيحية مؤقتة؛ صاحب الملعب يگدر يبدّلها بصوره الحقيقية.</p>'}`;
   content.innerHTML = `<article class="card pitch-details-card"><div class="pitch-detail-mark" aria-hidden="true">⚽</div><h3>${escapeHTML(pitch.name)}</h3>${gallery}<p class="muted">${PITCH_TYPE_LABEL} · مرافق الملعب</p><div class="pitch-detail-facts"><div class="pitch-detail-fact"><span>الموقع</span><strong>${escapeHTML(location)}</strong><br><a href="${mapUrl}" target="_blank" rel="noopener noreferrer">عرض الموقع على الخريطة ↗</a></div><div class="pitch-detail-fact"><span>سعر الحجز</span><strong>${formatPrice(PITCH_HOURLY_RATE)} للساعة الواحدة</strong></div><div class="pitch-detail-fact"><span>مدة الحجز</span><strong>ساعة واحدة لكل موعد</strong></div><div class="pitch-detail-fact"><span>نوع الملعب</span><strong>${PITCH_TYPE_LABEL}</strong></div></div><h3>مرافق الملعب</h3><div class="pitch-features">${features}</div><p class="muted">اختَر اليوم والساعة بعد الضغط على الحجز.</p><div class="pitch-card-actions"><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">اختيار موعد وحجز الملعب</button><button type="button" onclick="sharePitchQr(${Number(pitch.id)})">مشاركة QR</button></div></article>`;
   showSection("pitchDetails");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showSharedPitch(pitchId) {
+  const pitch = pitches.find(item => Number(item.id) === Number(pitchId));
+  if (!pitch) {
+    showSection("pitches");
+    return showMessage("لم يتم العثور على الملعب.");
+  }
+  const hasPhoto = Array.isArray(pitch.photo_paths) && pitch.photo_paths.length > 0;
+  const photo = hasPhoto ? pitchPhotoPublicUrl(pitch.photo_paths[0]) : pitchDefaultPhoto(pitch);
+  const content = document.getElementById("sharedPitchContent");
+  content.innerHTML = `<article class="shared-pitch-card"><img class="shared-pitch-photo" src="${escapeHTML(photo)}" alt="صورة ملعب ${escapeHTML(pitch.name)}">${hasPhoto ? "" : '<p class="muted" style="padding:0 22px">صورة توضيحية مؤقتة</p>'}<div class="shared-pitch-info"><h1>${escapeHTML(pitch.name)}</h1><p>${PITCH_TYPE_LABEL}</p><p>⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p>${formatPrice(PITCH_HOURLY_RATE)} <small>للساعة</small></p><div class="shared-pitch-actions"><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">احجز الآن</button><button type="button" onclick="showPitchDetails(${Number(pitch.id)})">تفاصيل الملعب</button></div></div></article>`;
+  showSection("sharedPitchView");
+  document.body.classList.add("qr-pitch-view");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -3871,6 +3902,7 @@ function bookPitch(pitchId) {
   const pitch = pitches.find(item => Number(item.id) === Number(pitchId));
   if (!pitch) return showMessage("لم يتم العثور على الملعب.");
   if (!currentUser) {
+    document.body.classList.remove("qr-pitch-view");
     showSection("login");
     showMessage("سجّل الدخول أولاً حتى نربط الحجز بحسابك.");
     return;
