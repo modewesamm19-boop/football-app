@@ -3535,7 +3535,7 @@ async function openSharedLink() {
   const pitchId = params.get("pitch");
   if (pitchId && /^\d+$/.test(pitchId)) {
     if (!pitches.length) await loadPitches();
-    showPitchDetails(pitchId);
+    bookPitch(pitchId);
     return;
   }
   const shopId = params.get("shop")?.trim();
