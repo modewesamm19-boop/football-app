@@ -2500,6 +2500,13 @@
     .tournament-registration-list{display:grid;gap:9px;margin-top:14px}
     .tournament-registration{padding:12px;border:1px solid rgba(181,151,236,.16);border-radius:13px;background:rgba(10,8,15,.34)}
     .tournament-registration .booking-actions{margin-top:10px}
+    .qr-share-overlay[hidden]{display:none}
+    .qr-share-box{text-align:center}
+    .qr-share-image{display:block;width:min(240px,100%);height:auto;margin:16px auto;padding:10px;border-radius:14px;background:#fff}
+    .qr-share-image[hidden]{display:none}
+    .qr-share-link{box-sizing:border-box;width:100%;margin:8px 0 12px;direction:ltr;text-align:left}
+    .qr-share-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+    .qr-share-status{min-height:1.5em;margin:8px 0;color:#c9bddb}
     #appSplash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(circle at 50% 48%,#21142f 0,#100b18 43%,#07050b 100%);opacity:1;visibility:visible;transition:opacity .24s ease,visibility .24s ease}
     #appSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
     #appSplash img{display:block;width:clamp(112px,30vw,164px);height:clamp(112px,30vw,164px);object-fit:contain;border-radius:30px;box-shadow:0 0 70px rgba(151,111,229,.24);animation:app-splash-pop .65s cubic-bezier(.2,.8,.2,1) both}
@@ -2526,6 +2533,18 @@
       <div class="notification-prompt-actions">
         <button class="allow" type="button" onclick="chooseNotificationPrompt(true)">إي، فعّلها</button>
         <button class="later" type="button" onclick="chooseNotificationPrompt(false)">لا، لاحقاً</button>
+      </div>
+    </div>
+  </div>
+  <div id="qrShareOverlay" class="time-overlay qr-share-overlay" role="dialog" aria-modal="true" aria-labelledby="qrShareTitle" onclick="if(event.target===this) closeQrShare()" hidden>
+    <div class="time-box qr-share-box">
+      <h2 id="qrShareTitle">مشاركة بالـ QR</h2>
+      <img id="qrShareImage" class="qr-share-image" alt="رمز QR للرابط" hidden>
+      <p id="qrShareStatus" class="qr-share-status" role="status" aria-live="polite"></p>
+      <input id="qrShareLink" class="qr-share-link" type="text" readonly aria-label="رابط المشاركة">
+      <div class="qr-share-actions">
+        <button class="primary" type="button" onclick="copyQrShareLink()">نسخ الرابط</button>
+        <button type="button" onclick="closeQrShare()">إغلاق</button>
       </div>
     </div>
   </div>
@@ -2612,6 +2631,7 @@
       <div class="news-heading-row"><div><h2>السوق الرياضي</h2><p class="section-intro">منتجات المحلات الرياضية في مكان واحد.</p></div><button class="news-refresh" type="button" onclick="loadShopMarket()">↻ تحديث</button></div>
       <div id="shopSellerPanel" hidden>
         <div id="shopSellerNotice" class="shop-notice" hidden></div>
+        <button id="shopShareQrButton" type="button" onclick="shareShopQr()" hidden>مشاركة رابط المحل بالـ QR</button>
         <div class="shop-panel"><h3>إضافة منتج للمحل</h3>
           <form id="shopProductForm" class="shop-form-grid" onsubmit="event.preventDefault(); addShopProduct()">
             <input id="shopProductName" type="text" placeholder="اسم المنتج" maxlength="120" required>
@@ -2626,6 +2646,7 @@
         <div class="shop-panel"><h3>منتجات المحل</h3><div id="shopOwnerProducts" class="shop-product-grid"></div></div>
       </div>
       <div id="shopBrowsePanel">
+        <div id="sharedShopNotice" class="shop-notice" hidden><span id="sharedShopNoticeText"></span> <button type="button" onclick="clearSharedShopFilter()">عرض كل المتاجر</button></div>
         <div class="market-toolbar"><input id="shopProductSearch" type="search" placeholder="ابحث عن منتج أو محل..." oninput="renderShopProducts()"></div>
         <div id="shopProductList" class="shop-product-grid"><p class="muted">جاري تحميل المنتجات...</p></div>
         <div class="shop-panel"><h3>طلباتي من السوق</h3><div id="shopBuyerOrders"><p class="muted">جاري تحميل الطلبات...</p></div></div>
@@ -2932,6 +2953,7 @@ let ownerPitchId = null;
 let ownerPitchPhotos = [];
 let photoManagerPitchId = null;
 let pitches = [];
+let sharedShopId = new URLSearchParams(window.location.search).get("shop")?.trim() || "";
 let playerProfiles = [];
 let pendingPhoneSignup = null;
 let guestMode = false;
@@ -3255,7 +3277,8 @@ function refreshSportsCurrentTab() {
 
 function showSection(id) {
   const authSections = ["login", "signup"];
-  if (!currentUser && !authSections.includes(id)) id = "login";
+  const publicSections = ["pitches", "pitchDetails", "sportsMarket"];
+  if (!currentUser && !authSections.includes(id) && !publicSections.includes(id)) id = "login";
   if (currentUser && authSections.includes(id)) id = "home";
   document.querySelectorAll(".section").forEach(section => section.classList.remove("active"));
   const section = document.getElementById(id);
@@ -3265,7 +3288,7 @@ function showSection(id) {
   const activeSection = document.getElementById(id);
   document.getElementById("mainNav").hidden = !currentUser || id === "profileSetup";
   document.getElementById("profileQuickBtn").hidden = !currentUser || id === "profileSetup";
-  document.getElementById("guestNotice").hidden = true;
+  document.getElementById("guestNotice").hidden = Boolean(currentUser) || id !== "pitches";
   document.body.classList.toggle("auth-view", authSections.includes(id) || id === "profileSetup");
   activeSection.classList.add("active");
   showMessage("");
@@ -3434,9 +3457,91 @@ function configureRoleNavigation() {
 }
 
 let shopProductsCache = [];
+let shopProfilesCache = [];
 
 function formatIqd(value) {
   return `${Number(value || 0).toLocaleString("ar-IQ")} د.ع`;
+}
+
+function shareQrLink(type, id, label) {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set(type, String(id));
+  const link = url.href;
+  const overlay = document.getElementById("qrShareOverlay");
+  const image = document.getElementById("qrShareImage");
+  const status = document.getElementById("qrShareStatus");
+  document.getElementById("qrShareTitle").textContent = `مشاركة ${label} بالـ QR`;
+  document.getElementById("qrShareLink").value = link;
+  status.textContent = "جاري إنشاء رمز QR...";
+  image.hidden = true;
+  image.onload = () => {
+    image.hidden = false;
+    status.textContent = "";
+  };
+  image.onerror = () => {
+    image.hidden = true;
+    status.textContent = "تعذر تحميل رمز QR. تگدر تنسخ الرابط وتشاركه.";
+  };
+  image.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(link)}`;
+  overlay.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function sharePitchQr(pitchId) {
+  shareQrLink("pitch", pitchId, "الملعب");
+}
+
+function shareShopQr() {
+  if (accountRole !== "shop_owner" || !currentUser) return showMessage("مشاركة رابط المحل متاحة لصاحب المحل بعد تفعيل الحساب.");
+  shareQrLink("shop", currentUser.id, "المحل");
+}
+
+async function copyQrShareLink() {
+  const link = document.getElementById("qrShareLink").value;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(link);
+    } else {
+      const input = document.getElementById("qrShareLink");
+      input.focus();
+      input.select();
+      if (!document.execCommand("copy")) throw new Error("Copy command failed");
+    }
+    document.getElementById("qrShareStatus").textContent = "تم نسخ الرابط.";
+  } catch (error) {
+    console.error("copyQrShareLink:", error);
+    document.getElementById("qrShareStatus").textContent = "تعذر نسخ الرابط. حدده وانسخه يدوياً.";
+  }
+}
+
+function closeQrShare() {
+  document.getElementById("qrShareOverlay").hidden = true;
+  document.body.style.overflow = "";
+}
+
+function clearSharedShopFilter() {
+  sharedShopId = "";
+  const url = new URL(window.location.href);
+  url.searchParams.delete("shop");
+  window.history.replaceState({}, "", url);
+  renderShopProducts();
+}
+
+async function openSharedLink() {
+  const params = new URLSearchParams(window.location.search);
+  const pitchId = params.get("pitch");
+  if (pitchId && /^\d+$/.test(pitchId)) {
+    if (!pitches.length) await loadPitches();
+    showPitchDetails(pitchId);
+    return;
+  }
+  const shopId = params.get("shop")?.trim();
+  if (shopId) {
+    sharedShopId = shopId;
+    showSection("sportsMarket");
+  }
 }
 
 function safeShopImageUrl(value) {
@@ -3451,6 +3556,7 @@ async function loadShopMarket() {
   const notice = document.getElementById("shopSellerNotice");
   const isSeller = ["shop_owner", "shop_pending"].includes(accountRole);
   sellerPanel.hidden = !isSeller;
+  document.getElementById("shopShareQrButton").hidden = accountRole !== "shop_owner";
   notice.hidden = true;
   if (isSeller) {
     const active = accountRole === "shop_owner";
@@ -3462,14 +3568,20 @@ async function loadShopMarket() {
 
   const productsContainer = document.getElementById("shopProductList");
   productsContainer.innerHTML = '<p class="muted">جاري تحميل المنتجات...</p>';
+  let productsQuery = supabaseClient.from("shop_products")
+    .select("id,store_owner_id,name,category,description,price,image_url,is_available,created_at")
+    .eq("is_available", true).order("created_at", { ascending: false }).limit(80);
+  if (sharedShopId) productsQuery = productsQuery.eq("store_owner_id", sharedShopId);
   const [{ data: shops, error: shopsError }, { data: products, error: productsError }] = await Promise.all([
     supabaseClient.from("shop_profiles").select("owner_id,store_name,city,area,status"),
-    supabaseClient.from("shop_products").select("id,store_owner_id,name,category,description,price,image_url,is_available,created_at").eq("is_available", true).order("created_at", { ascending: false }).limit(80)
+    productsQuery
   ]);
   if (shopsError || productsError) {
     console.error("loadShopMarket:", shopsError || productsError);
+    shopProfilesCache = [];
     productsContainer.innerHTML = '<div class="news-empty">تعذر تحميل السوق. تأكد من تجهيز جداول السوق في قاعدة البيانات.</div>';
   } else {
+    shopProfilesCache = shops || [];
     const shopById = Object.fromEntries((shops || []).map(shop => [shop.owner_id, shop]));
     shopProductsCache = (products || []).map(product => ({ ...product, shop: shopById[product.store_owner_id] || null }));
     renderShopProducts();
@@ -3493,7 +3605,18 @@ async function loadShopMarket() {
 function renderShopProducts() {
   const container = document.getElementById("shopProductList");
   const term = (document.getElementById("shopProductSearch")?.value || "").trim().toLowerCase();
+  const sharedShopNotice = document.getElementById("sharedShopNotice");
+  if (sharedShopId) {
+    const shop = shopProfilesCache.find(item => String(item.owner_id) === sharedShopId);
+    document.getElementById("sharedShopNoticeText").textContent = shop
+      ? `منتجات محل ${shop.store_name}${shop.city ? ` · ${shop.city}` : ""}.`
+      : "منتجات المحل المحدد.";
+    sharedShopNotice.hidden = false;
+  } else {
+    sharedShopNotice.hidden = true;
+  }
   const filtered = shopProductsCache.filter(product => {
+    if (sharedShopId && String(product.store_owner_id) !== sharedShopId) return false;
     const haystack = [product.name, product.category, product.description, product.shop?.store_name, product.shop?.city]
       .filter(Boolean).join(" ").toLowerCase();
     return !term || haystack.includes(term);
@@ -3732,7 +3855,7 @@ function showPitchDetails(pitchId) {
   const photos = (Array.isArray(pitch.photo_paths) ? pitch.photo_paths : []).slice(0, 5);
   const galleryPhotos = photos.length ? photos : [pitchDefaultPhoto(pitch)];
   const gallery = `<div class="pitch-photo-gallery">${galleryPhotos.map((path, index) => `<img src="${escapeHTML(photos.length ? pitchPhotoPublicUrl(path) : path)}" alt="${escapeHTML(pitch.name)} - صورة ${index + 1}" loading="lazy">`).join("")}</div>${photos.length ? "" : '<p class="muted">صورة توضيحية مؤقتة؛ صاحب الملعب يگدر يبدّلها بصوره الحقيقية.</p>'}`;
-  content.innerHTML = `<article class="card pitch-details-card"><div class="pitch-detail-mark" aria-hidden="true">⚽</div><h3>${escapeHTML(pitch.name)}</h3>${gallery}<p class="muted">${PITCH_TYPE_LABEL} · مرافق الملعب</p><div class="pitch-detail-facts"><div class="pitch-detail-fact"><span>الموقع</span><strong>${escapeHTML(location)}</strong><br><a href="${mapUrl}" target="_blank" rel="noopener noreferrer">عرض الموقع على الخريطة ↗</a></div><div class="pitch-detail-fact"><span>سعر الحجز</span><strong>${formatPrice(PITCH_HOURLY_RATE)} للساعة الواحدة</strong></div><div class="pitch-detail-fact"><span>مدة الحجز</span><strong>ساعة واحدة لكل موعد</strong></div><div class="pitch-detail-fact"><span>نوع الملعب</span><strong>${PITCH_TYPE_LABEL}</strong></div></div><h3>مرافق الملعب</h3><div class="pitch-features">${features}</div><p class="muted">اختَر اليوم والساعة بعد الضغط على الحجز.</p><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">اختيار موعد وحجز الملعب</button></article>`;
+  content.innerHTML = `<article class="card pitch-details-card"><div class="pitch-detail-mark" aria-hidden="true">⚽</div><h3>${escapeHTML(pitch.name)}</h3>${gallery}<p class="muted">${PITCH_TYPE_LABEL} · مرافق الملعب</p><div class="pitch-detail-facts"><div class="pitch-detail-fact"><span>الموقع</span><strong>${escapeHTML(location)}</strong><br><a href="${mapUrl}" target="_blank" rel="noopener noreferrer">عرض الموقع على الخريطة ↗</a></div><div class="pitch-detail-fact"><span>سعر الحجز</span><strong>${formatPrice(PITCH_HOURLY_RATE)} للساعة الواحدة</strong></div><div class="pitch-detail-fact"><span>مدة الحجز</span><strong>ساعة واحدة لكل موعد</strong></div><div class="pitch-detail-fact"><span>نوع الملعب</span><strong>${PITCH_TYPE_LABEL}</strong></div></div><h3>مرافق الملعب</h3><div class="pitch-features">${features}</div><p class="muted">اختَر اليوم والساعة بعد الضغط على الحجز.</p><div class="pitch-card-actions"><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">اختيار موعد وحجز الملعب</button><button type="button" onclick="sharePitchQr(${Number(pitch.id)})">مشاركة QR</button></div></article>`;
   showSection("pitchDetails");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -4959,9 +5082,11 @@ async function initializeApp() {
     await setAccount();
     updateAccountArea();
     showSection(accountRole === "shop_setup" ? "profileSetup" : "home");
+    await openSharedLink();
     promptNotificationsOnce();
   } else {
     showSection("login");
+    await openSharedLink();
   }
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
