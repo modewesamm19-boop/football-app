@@ -2467,8 +2467,8 @@
     .team-add-player-row input,.team-add-player-row select{margin:0;min-height:42px;padding:8px 10px}
     .team-add-player-row button{width:42px;height:42px;padding:0;border-radius:12px}
     .team-count{color:#d7c9f3;font-weight:800}
-    .team-formation-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:9px 0 16px}
-    .team-formation-option{display:grid;gap:8px;width:100%;padding:11px;text-align:right;border:1px solid rgba(181,151,236,.18);border-radius:15px;background:rgba(255,255,255,.035);color:#e9ddfb}
+    .team-formation-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px;margin:9px 0 16px}
+    .team-formation-option{display:grid;align-content:start;gap:8px;width:100%;min-width:0;padding:11px;text-align:right;border:1px solid rgba(181,151,236,.18);border-radius:15px;background:rgba(255,255,255,.035);color:#e9ddfb}
     .team-formation-option[aria-pressed="true"]{border-color:#ad8cf0;background:rgba(150,113,223,.2);box-shadow:0 0 0 2px rgba(150,113,223,.17)}
     .team-formation-option strong{font-size:16px}
     .team-formation-option small{color:#bdb2cf}
@@ -2478,16 +2478,22 @@
     .team-formation-row{position:relative;z-index:1;display:flex;justify-content:center;gap:5px}
     .team-formation-player{display:grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:#c9a9ff;color:#241a34;font-size:9px;font-weight:900;box-shadow:0 2px 6px #0005}
     .team-formation-player.keeper{background:#ffe08a;color:#443200}
-    .team-formation-preview{margin:0 0 18px;padding:12px;border:1px solid rgba(181,151,236,.18);border-radius:16px;background:rgba(255,255,255,.035)}
-    .team-formation-preview h4{margin:0 0 10px;color:#e9ddfb}
-    .team-formation-preview-pitch{display:grid;align-content:space-around;gap:7px;position:relative;min-height:240px;padding:14px 8px;border:1px solid rgba(203,255,215,.48);border-radius:12px;background:linear-gradient(180deg,#236d45,#174b34);overflow:hidden}
+    .team-formation-preview{min-width:0;margin:0 0 18px;padding:clamp(10px,2.5vw,18px);border:1px solid rgba(181,151,236,.22);border-radius:18px;background:linear-gradient(145deg,rgba(35,28,48,.94),rgba(18,14,25,.96));box-shadow:0 14px 32px rgba(0,0,0,.2)}
+    .team-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .team-preview-head h4{margin:0;color:#f0e9ff;font-size:clamp(16px,4vw,21px);overflow-wrap:anywhere}
+    .team-preview-head p{margin:4px 0 0;color:#c3b7d5;font-size:13px}
+    .team-preview-head button{min-height:42px}
+    .team-formation-preview-pitch{display:grid;align-content:space-around;gap:7px;position:relative;min-height:270px;padding:clamp(12px,3vw,24px) 8px;border:1px solid rgba(203,255,215,.58);border-radius:14px;background:linear-gradient(180deg,#236d45,#174b34);overflow:hidden}
     .team-formation-preview-pitch:before{content:"";position:absolute;inset:50% 0 auto;border-top:1px solid rgba(228,255,232,.4)}
     .team-formation-preview-pitch:after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%);border:1px solid rgba(228,255,232,.4);border-radius:50%}
-    .team-preview-row{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;min-height:30px}
-    .team-preview-role{flex:0 0 100%;color:#e2f4e6;text-align:center;font-size:10px;font-weight:800;text-shadow:0 1px 3px #000}
-    .team-preview-player{max-width:min(45%,230px);padding:5px 9px;border:1px solid #ffffffa6;border-radius:999px;background:#c9a9ff;color:#241a34;font-size:12px;font-weight:900;text-align:center;overflow-wrap:anywhere;box-shadow:0 2px 6px #0005}
+    .team-preview-row{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;min-height:34px}
+    .team-preview-role{flex:0 0 100%;color:#e2f4e6;text-align:center;font-size:11px;font-weight:900;text-shadow:0 1px 3px #000}
+    .team-preview-player{display:grid;gap:1px;max-width:min(47%,240px);min-width:72px;padding:6px 10px;border:1px solid #ffffffb8;border-radius:12px;background:#c9a9ff;color:#241a34;text-align:center;overflow-wrap:anywhere;box-shadow:0 2px 6px #0005}
+    .team-preview-player strong{font-size:clamp(10px,2.8vw,13px);line-height:1.35}
+    .team-preview-player small{font-size:10px;font-weight:800;opacity:.82}
     .team-preview-player.keeper{background:#ffe08a;color:#443200}
     .team-preview-empty{display:grid;place-items:center;min-width:27px;height:27px;padding:0 5px;border:1px dashed #ffffff80;border-radius:50%;color:#e2f4e6;font-size:9px}
+    @media(max-width:480px){.team-add-player-row{grid-template-columns:minmax(0,1fr) 42px}.team-add-player-row input{grid-column:1}.team-add-player-row select{grid-column:1}.team-add-player-row button{grid-column:2;grid-row:1/3}.team-preview-head{align-items:stretch}.team-preview-head button{width:100%}.team-formation-preview-pitch{min-height:300px;padding-inline:5px}.team-preview-player{max-width:48%;min-width:64px;padding:5px 7px}}
     .team-roster-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
     .team-roster-player{padding:6px 10px;border:1px solid rgba(181,151,236,.22);border-radius:999px;background:rgba(150,113,223,.13);color:#eadfff;font-size:12px}
     .open-match-create{max-width:780px;margin-bottom:22px}
@@ -2941,15 +2947,18 @@
       <p class="muted">اختَر اسم ورمز لفريقك، وحدد حجم الفريق وتشكيلته داخل الملعب.</p>
       <div class="form team-create-form">
         <label for="teamName">اسم الفريق</label>
-        <input id="teamName" type="text" maxlength="50" placeholder="مثلاً: صقور كربلاء">
+        <input id="teamName" type="text" maxlength="50" placeholder="مثلاً: صقور كربلاء" oninput="renderTeamFormationPreview()">
         <label for="teamBadge">شعار الفريق</label>
-        <select id="teamBadge" aria-label="اختيار شعار الفريق"><option>⚽</option><option>🛡️</option><option>🦅</option><option>🐺</option><option>🔥</option><option>🏆</option><option>👑</option></select>
+        <select id="teamBadge" aria-label="اختيار شعار الفريق" onchange="renderTeamFormationPreview()"><option>⚽</option><option>🛡️</option><option>🦅</option><option>🐺</option><option>🔥</option><option>🏆</option><option>👑</option></select>
         <label for="teamMaxPlayers">حجم الفريق</label>
         <select id="teamMaxPlayers" onchange="updateTeamSelectionCount()"><option value="5">خماسي · 5 لاعبين</option><option value="7">سباعي · 7 لاعبين</option><option value="11">ملعب كامل · 11 لاعباً</option></select>
         <label>اختَر التشكيلة</label>
         <input id="teamFormationValue" type="hidden" value="1-2-1">
         <div id="teamFormationOptions" class="team-formation-options" role="group" aria-label="تشكيلات الفريق"></div>
-        <div class="team-formation-preview"><h4>مخطط الفريق · <span id="teamFormationPreviewName">1-2-1</span></h4><div id="teamFormationPreview" class="team-formation-preview-pitch" aria-live="polite"></div></div>
+        <div class="team-formation-preview">
+          <div class="team-preview-head"><div><h4><span id="teamFormationPreviewBadge">⚽</span> <span id="teamFormationPreviewTeamName">فريقي</span></h4><p>الخطة: <strong id="teamFormationPreviewName">1-2-1</strong></p></div><button type="button" onclick="saveTeamFormationAsImage()">حفظ التشكيلة كصورة</button></div>
+          <div id="teamFormationPreview" class="team-formation-preview-pitch" aria-live="polite"></div>
+        </div>
         <label>الكابتن</label>
         <div id="teamCaptainChoice" class="team-player-option team-captain-option"><span>جاري تحميل ملفك...</span></div>
         <label>أضف لعيبة فريقك</label>
@@ -5021,7 +5030,7 @@ function getTeamDraftRoster() {
   return roster;
 }
 
-function renderTeamFormationPreview() {
+function getTeamFormationSnapshot() {
   const maxPlayers = Number(document.getElementById("teamMaxPlayers")?.value || 5);
   const formation = (TEAM_FORMATIONS[maxPlayers] || TEAM_FORMATIONS[5])
     .find(option => option.name === document.getElementById("teamFormationValue")?.value)
@@ -5034,16 +5043,152 @@ function renderTeamFormationPreview() {
   });
   const roster = getTeamDraftRoster();
   const positions = ["مهاجم", "وسط", "مدافع", "حارس مرمى"];
-  const rows = positions.map(position => {
+  const groups = positions.map(position => {
     const players = roster.filter(player => player.position === position);
     const expected = plannedCounts[position] || 0;
-    if (!players.length && !expected) return "";
-    const playerMarkers = players.map(player => `<span class="team-preview-player${position === "حارس مرمى" ? " keeper" : ""}" title="${escapeHTML(position)}">${escapeHTML(player.display_name)}</span>`).join("");
+    return { position, players, expected };
+  }).filter(group => group.players.length || group.expected);
+  return {
+    maxPlayers,
+    formation,
+    roster,
+    groups,
+    teamName: document.getElementById("teamName").value.trim() || "فريقي",
+    badge: document.getElementById("teamBadge").value
+  };
+}
+
+function renderTeamFormationPreview() {
+  const snapshot = getTeamFormationSnapshot();
+  const rows = snapshot.groups.map(({ position, players, expected }) => {
+    const playerMarkers = players.map(player => `<span class="team-preview-player${position === "حارس مرمى" ? " keeper" : ""}" title="${escapeHTML(position)}"><strong>${escapeHTML(player.display_name)}</strong><small>${escapeHTML(position)}</small></span>`).join("");
     const emptyMarkers = Array.from({ length: Math.max(0, expected - players.length) }, () => `<span class="team-preview-empty" aria-label="${escapeHTML(position)}">＋</span>`).join("");
     return `<div class="team-preview-row"><span class="team-preview-role">${escapeHTML(position)}</span>${playerMarkers}${emptyMarkers}</div>`;
   }).join("");
-  document.getElementById("teamFormationPreviewName").textContent = formation.name;
+  document.getElementById("teamFormationPreviewTeamName").textContent = snapshot.teamName;
+  document.getElementById("teamFormationPreviewBadge").textContent = snapshot.badge;
+  document.getElementById("teamFormationPreviewName").textContent = snapshot.formation.name;
   document.getElementById("teamFormationPreview").innerHTML = rows;
+}
+
+function escapeSvgText(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;"
+  })[character]);
+}
+
+function createTeamFormationSvg(snapshot) {
+  const width = 1080;
+  const pitchX = 56;
+  const pitchWidth = width - pitchX * 2;
+  const columns = 4;
+  const cellWidth = 222;
+  const cellGap = 12;
+  const top = 260;
+  let y = top + 36;
+  const pitchRows = snapshot.groups.map(group => {
+    const markerCount = Math.max(group.players.length, group.expected);
+    const lineCount = Math.max(1, Math.ceil(markerCount / columns));
+    const label = `<text x="${width / 2}" y="${y}" fill="#f3fffc" font-size="24" font-weight="700" text-anchor="middle" direction="rtl">${escapeSvgText(group.position)}</text>`;
+    y += 22;
+    const markers = [];
+    for (let index = 0; index < markerCount; index++) {
+      const lineIndex = Math.floor(index / columns);
+      const lineStart = lineIndex * columns;
+      const lineSize = Math.min(columns, markerCount - lineStart);
+      const columnIndex = index - lineStart;
+      const centerX = width / 2 + (columnIndex - (lineSize - 1) / 2) * (cellWidth + cellGap);
+      const centerY = y + lineIndex * 86 + 28;
+      const player = group.players[index];
+      const fill = group.position === "حارس مرمى" ? "#ffe08a" : "#c9a9ff";
+      const name = player?.display_name || "";
+      const nameSize = Math.max(12, Math.min(20, 300 / Math.max(15, name.length)));
+      markers.push(`<rect x="${centerX - cellWidth / 2}" y="${centerY - 28}" width="${cellWidth}" height="58" rx="16" fill="${fill}" stroke="#ffffff" stroke-width="2"/>`);
+      if (name) {
+        markers.push(`<text x="${centerX}" y="${centerY - 2}" fill="#241a34" font-size="${nameSize}" font-weight="700" text-anchor="middle" direction="rtl">${escapeSvgText(name)}</text>`);
+        markers.push(`<text x="${centerX}" y="${centerY + 19}" fill="#443858" font-size="14" font-weight="600" text-anchor="middle" direction="rtl">${escapeSvgText(group.position)}</text>`);
+      } else {
+        markers.push(`<text x="${centerX}" y="${centerY + 7}" fill="#443858" font-size="20" text-anchor="middle">＋</text>`);
+      }
+    }
+    y += lineCount * 86 + 12;
+    return label + markers.join("");
+  }).join("");
+  const pitchHeight = Math.max(620, y - top + 28);
+  const height = top + pitchHeight + 60;
+  const typeLabel = snapshot.maxPlayers === 11 ? "ملعب كامل · 11 لاعباً" : snapshot.maxPlayers === 7 ? "سباعي · 7 لاعبين" : "خماسي · 5 لاعبين";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="font-family:Cairo,Tahoma,Arial,sans-serif">
+    <defs><linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#211a2d"/><stop offset="1" stop-color="#100d16"/></linearGradient><linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#236d45"/><stop offset="1" stop-color="#174b34"/></linearGradient></defs>
+    <rect width="100%" height="100%" fill="url(#background)"/>
+    <text x="${width / 2}" y="84" fill="#f3edff" font-size="42" font-weight="800" text-anchor="middle" direction="rtl">${escapeSvgText(snapshot.badge)} ${escapeSvgText(snapshot.teamName)}</text>
+    <text x="${width / 2}" y="140" fill="#d7c9f3" font-size="27" text-anchor="middle" direction="rtl">${escapeSvgText(typeLabel)} · خطة ${escapeSvgText(snapshot.formation.name)}</text>
+    <rect x="${pitchX}" y="${top}" width="${pitchWidth}" height="${pitchHeight}" rx="24" fill="url(#field)" stroke="#d6f5dc" stroke-opacity=".8" stroke-width="3"/>
+    <line x1="${pitchX}" y1="${top + pitchHeight / 2}" x2="${pitchX + pitchWidth}" y2="${top + pitchHeight / 2}" stroke="#d6f5dc" stroke-opacity=".55" stroke-width="2"/>
+    <circle cx="${width / 2}" cy="${top + pitchHeight / 2}" r="62" fill="none" stroke="#d6f5dc" stroke-opacity=".55" stroke-width="2"/>
+    <rect x="${width / 2 - 160}" y="${top + 3}" width="320" height="90" fill="none" stroke="#d6f5dc" stroke-opacity=".55" stroke-width="2"/>
+    <rect x="${width / 2 - 160}" y="${top + pitchHeight - 93}" width="320" height="90" fill="none" stroke="#d6f5dc" stroke-opacity=".55" stroke-width="2"/>
+    ${pitchRows}
+  </svg>`;
+}
+
+async function saveTeamFormationAsImage() {
+  const button = document.querySelector(".team-preview-head button");
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = "جاري تجهيز الصورة...";
+  let svgUrl = "";
+  let pngUrl = "";
+  try {
+    const snapshot = getTeamFormationSnapshot();
+    const svgBlob = new Blob([createTeamFormationSvg(snapshot)], { type: "image/svg+xml;charset=utf-8" });
+    svgUrl = URL.createObjectURL(svgBlob);
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error("تعذر تحويل مخطط SVG إلى صورة."));
+      image.src = svgUrl;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("تعذر تجهيز لوحة الصورة.");
+    context.drawImage(image, 0, 0);
+    const pngBlob = await new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("تعذر إنشاء ملف PNG.")), "image/png");
+    });
+    const fileName = `${snapshot.teamName}-${snapshot.formation.name}.png`.replace(/[\\/:*?"<>|]/g, "-");
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const imageFile = typeof File === "function" ? new File([pngBlob], fileName, { type: "image/png" }) : null;
+    if (isMobile && imageFile && navigator.share && navigator.canShare?.({ files: [imageFile] })) {
+      await navigator.share({ files: [imageFile], title: `تشكيلة ${snapshot.teamName}` });
+      showMessage("تمت مشاركة صورة التشكيلة.");
+    } else {
+      pngUrl = URL.createObjectURL(pngBlob);
+      const link = document.createElement("a");
+      link.href = pngUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+      pngUrl = "";
+      showMessage("تم تنزيل صورة التشكيلة.");
+    }
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      showMessage("تم إلغاء مشاركة صورة التشكيلة.");
+    } else {
+      console.error("saveTeamFormationAsImage:", error);
+      showMessage("تعذر إنشاء صورة التشكيلة أو مشاركتها. حاول مرة ثانية.");
+    }
+  } finally {
+    if (svgUrl) URL.revokeObjectURL(svgUrl);
+    if (pngUrl) URL.revokeObjectURL(pngUrl);
+    button.disabled = false;
+    button.textContent = originalText;
+  }
 }
 
 function selectTeamFormation(formation) {
