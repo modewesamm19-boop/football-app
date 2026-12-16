@@ -2760,7 +2760,7 @@
         <label class="password-label" for="loginPassword">كلمة المرور</label>
         <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
         <p class="auth-terms">بمواصلة تسجيل الدخول، أنت توافق على شروط استخدام تطبيق وين نلعب.</p>
-        <button class="primary auth-submit" type="submit">تسجيل الدخول</button><button class="auth-switch" type="button" onclick="signInWithFacebook()">تسجيل الدخول باستخدام Facebook</button>
+        <button class="primary auth-submit" type="submit">تسجيل الدخول</button><button class="auth-switch" type="button" onclick="signInWithGoogle()">🌐 المتابعة باستخدام Google</button><button class="auth-switch" type="button" onclick="signInWithFacebook()">تسجيل الدخول باستخدام Facebook</button>
         <button class="auth-switch" type="button" onclick="showSection('signup')">إنشاء حساب جديد</button>
     </section>
     <section id="signup" class="section">
@@ -2777,6 +2777,7 @@
           <input id="signupPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل" minlength="6" required>
           <p class="auth-terms">بمواصلة التسجيل، أنت توافق على شروط استخدام تطبيق وين نلعب.</p>
           <button class="primary auth-submit" type="submit">إنشاء الحساب</button>
+          <button class="auth-switch" type="button" onclick="signInWithGoogle()">🌐 المتابعة باستخدام Google</button>
           <button class="auth-switch" type="button" onclick="showSection('login')">عندك حساب؟ تسجيل الدخول</button>
         </form>
       </div>
@@ -4024,7 +4025,26 @@ async function signInWithFacebook() {
     console.error('Facebook Login Error:', error);
     showMessage('تعذر تسجيل الدخول بفيسبوك: ' + error.message);
   }
-}async function login() {
+}
+async function signInWithGoogle() {
+  showMessage("جاري تحويلك إلى Google...");
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: "https://modewesamm19-boop.github.io/football-app/"
+      }
+    });
+    if (error) {
+      console.error("Google Login Error:", error);
+      showMessage("تعذر تسجيل الدخول باستخدام Google: " + error.message);
+    }
+  } catch (error) {
+    console.error("Google Login Error:", error);
+    showMessage("حدث خطأ أثناء الاتصال بـ Google. حاول مرة ثانية.");
+  }
+}
+async function login() {
   const email = String(document.getElementById("loginIdentifier").value || "").trim().toLowerCase();
   const password = document.getElementById("loginPassword").value;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMessage("تأكد من كتابة البريد الإلكتروني بشكل صحيح.");
