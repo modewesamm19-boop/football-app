@@ -2755,15 +2755,8 @@
         <div class="auth-brand"><span><img src="./icon-192.png" alt=""></span><strong>وين نلعب؟</strong></div>
         <h2>أهلاً بيك!</h2>
         <p class="muted">أدخل بياناتك حتى تحجز ملعبك بسهولة.</p>
-        <div class="auth-tabs" role="tablist" aria-label="طريقة تسجيل الدخول">
-          <button class="active" id="loginPhoneTab" type="button" role="tab" aria-selected="true" onclick="setAuthMode('login','phone')">رقم الهاتف</button>
-          <button id="loginEmailTab" type="button" role="tab" aria-selected="false" onclick="setAuthMode('login','email')">البريد الإلكتروني</button>
-        </div>
-        <label id="loginIdentifierLabel" for="loginIdentifier">رقم الهاتف</label>
-        <div class="auth-phone-field phone-mode" id="loginPhoneField">
-          <span class="phone-prefix" id="loginPhonePrefix" aria-hidden="true">🇮🇶 <b>+964</b></span>
-          <input class="auth-identifier" id="loginIdentifier" type="tel" inputmode="tel" autocomplete="username" placeholder="7xxxxxxxxx" required>
-        </div>
+        <label for="loginIdentifier">البريد الإلكتروني</label>
+        <input id="loginIdentifier" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" required>
         <label class="password-label" for="loginPassword">كلمة المرور</label>
         <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
         <p class="auth-terms">بمواصلة تسجيل الدخول، أنت توافق على شروط استخدام تطبيق وين نلعب.</p>
@@ -2778,25 +2771,13 @@
           <p class="muted">أنشئ حسابك حتى تحجز وتتابع ملاعبك.</p>
           <div class="seller-type-picker"><label for="signupAccountType">نوع الحساب</label><select id="signupAccountType" onchange="setSignupAccountType(this.value)"><option value="player">لاعب</option><option value="shop_owner">صاحب محل رياضي</option></select></div>
           <p id="signupAccountHint" class="seller-type-hint">حساب لاعب لتصفح الملاعب والحجز.</p>
-          <div class="auth-tabs" role="tablist" aria-label="طريقة إنشاء الحساب">
-            <button class="active" id="signupPhoneTab" type="button" role="tab" aria-selected="true" onclick="setAuthMode('signup','phone')">رقم الهاتف</button>
-            <button id="signupEmailTab" type="button" role="tab" aria-selected="false" onclick="setAuthMode('signup','email')">البريد الإلكتروني</button>
-          </div>
-          <label id="signupIdentifierLabel" for="signupIdentifier">رقم الهاتف</label>
-          <div class="auth-phone-field phone-mode" id="signupPhoneField">
-            <span class="phone-prefix" id="signupPhonePrefix" aria-hidden="true">🇮🇶 <b>+964</b></span>
-            <input class="auth-identifier" id="signupIdentifier" type="tel" inputmode="tel" autocomplete="username" placeholder="7xxxxxxxxx" required>
-          </div>
+          <label for="signupIdentifier">البريد الإلكتروني</label>
+          <input id="signupIdentifier" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" required>
           <label class="password-label" for="signupPassword">كلمة المرور</label>
           <input id="signupPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل" minlength="6" required>
           <p class="auth-terms">بمواصلة التسجيل، أنت توافق على شروط استخدام تطبيق وين نلعب.</p>
           <button class="primary auth-submit" type="submit">إنشاء الحساب</button>
           <button class="auth-switch" type="button" onclick="showSection('login')">عندك حساب؟ تسجيل الدخول</button>
-          <div id="signupOtpArea" hidden>
-            <label for="signupOtp">رمز التحقق المرسل برسالة SMS</label>
-            <input class="auth-code" id="signupOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام">
-            <button class="primary" type="button" onclick="verifyPhoneSignup()">تأكيد رقم الهاتف</button>
-          </div>
         </form>
       </div>
     </section>
@@ -3018,9 +2999,7 @@ let pitches = [];
 let sharedShopId = new URLSearchParams(window.location.search).get("shop")?.trim() || "";
 let playerProfiles = [];
 let teamBuilderCaptain = null;
-let pendingPhoneSignup = null;
 let guestMode = false;
-const authModes = { login: "phone", signup: "phone" };
 let signupAccountType = "player";
 
 function setSignupAccountType(type) {
@@ -3029,29 +3008,6 @@ function setSignupAccountType(type) {
   if (hint) hint.textContent = signupAccountType === "shop_owner"
     ? "حساب خاص بصاحب محل رياضي لإضافة المنتجات ومتابعة الطلبات."
     : "حساب لاعب لتصفح الملاعب والحجز.";
-}
-
-function setAuthMode(form, mode) {
-  if (!authModes[form] || !["email", "phone"].includes(mode)) return;
-  authModes[form] = mode;
-  const prefix = form === "login" ? "login" : "signup";
-  const input = document.getElementById(`${prefix}Identifier`);
-  const label = document.getElementById(`${prefix}IdentifierLabel`);
-  const emailTab = document.getElementById(`${prefix}EmailTab`);
-  const phoneTab = document.getElementById(`${prefix}PhoneTab`);
-  const phoneField = document.getElementById(`${prefix}PhoneField`);
-  const phonePrefix = document.getElementById(`${prefix}PhonePrefix`);
-  const isPhone = mode === "phone";
-  input.type = isPhone ? "tel" : "email";
-  input.inputMode = isPhone ? "tel" : "email";
-  input.placeholder = isPhone ? "07xxxxxxxxx" : "name@example.com";
-  label.textContent = isPhone ? "رقم الهاتف" : "البريد الإلكتروني";
-  phoneField.classList.toggle("phone-mode", isPhone);
-  phonePrefix.hidden = !isPhone;
-  emailTab.classList.toggle("active", !isPhone);
-  phoneTab.classList.toggle("active", isPhone);
-  emailTab.setAttribute("aria-selected", String(!isPhone));
-  phoneTab.setAttribute("aria-selected", String(isPhone));
 }
 
 function showMessage(message) {
@@ -4069,12 +4025,12 @@ async function signInWithFacebook() {
     showMessage('تعذر تسجيل الدخول بفيسبوك: ' + error.message);
   }
 }async function login() {
-  const parsed = parseAuthIdentifier(document.getElementById("loginIdentifier").value, authModes.login);
+  const email = String(document.getElementById("loginIdentifier").value || "").trim().toLowerCase();
   const password = document.getElementById("loginPassword").value;
-  if (parsed.error) return showMessage(parsed.error);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMessage("تأكد من كتابة البريد الإلكتروني بشكل صحيح.");
   if (!password) return showMessage("اكتب كلمة المرور.");
   showMessage("جاري تسجيل الدخول...");
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ ...parsed.credentials, password });
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
   if (error) return showMessage("فشل تسجيل الدخول: " + error.message);
   currentUser = data.user;
   guestMode = false;
@@ -4090,16 +4046,17 @@ async function signInWithFacebook() {
 }
 
 async function signUp() {
-  const parsed = parseAuthIdentifier(document.getElementById("signupIdentifier").value, authModes.signup);
+  const email = String(document.getElementById("signupIdentifier").value || "").trim().toLowerCase();
   const password = document.getElementById("signupPassword").value;
-  if (parsed.error) return showMessage(parsed.error);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMessage("تأكد من كتابة البريد الإلكتروني بشكل صحيح.");
   if (!password) return showMessage("اكتب كلمة المرور.");
   if (password.length < 6) return showMessage("كلمة المرور لازم تكون 6 أحرف على الأقل.");
   showMessage("جاري إنشاء الحساب...");
-  const credentials = { ...parsed.credentials, password };
-  credentials.options = { data: { account_type: signupAccountType } };
-  if (parsed.credentials.phone) credentials.options.channel = "sms";
-  const { data, error } = await supabaseClient.auth.signUp(credentials);
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: { data: { account_type: signupAccountType } }
+  });
   if (error) return showMessage("فشل إنشاء الحساب: " + error.message);
   if (data.session && data.user) {
     currentUser = data.user;
@@ -4108,42 +4065,10 @@ async function signUp() {
     updateAccountArea();
     showSection("profileSetup");
     showMessage("كمّل معلومات ملفك الشخصي.");
-  } else if (parsed.credentials.phone) {
-    pendingPhoneSignup = parsed.credentials.phone;
-    document.getElementById("signupOtpArea").hidden = false;
-    showMessage("أرسلنا رمز تحقق برسالة SMS. أدخله هنا لإكمال التسجيل.");
   } else {
     showSection("login");
     showMessage("تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.");
   }
-}
-
-async function verifyPhoneSignup() {
-  if (!pendingPhoneSignup) return showMessage("ابدأ التسجيل برقم الهاتف أولاً.");
-  const tokenValue = document.getElementById("signupOtp").value.trim();
-  const easternDigits = "٠١٢٣٤٥٦٧٨٩";
-  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
-  const token = tokenValue
-    .replace(/[٠-٩]/g, digit => String(easternDigits.indexOf(digit)))
-    .replace(/[۰-۹]/g, digit => String(persianDigits.indexOf(digit)))
-    .replace(/\D/g, "");
-  if (!/^\d{6}$/.test(token)) return showMessage("اكتب رمز التحقق المكوّن من 6 أرقام.");
-  showMessage("جاري تأكيد رقم الهاتف...");
-  const { data, error } = await supabaseClient.auth.verifyOtp({
-    phone: pendingPhoneSignup,
-    token,
-    type: "sms"
-  });
-  if (error) return showMessage("تعذر تأكيد الرقم: " + error.message);
-  pendingPhoneSignup = null;
-  document.getElementById("signupOtpArea").hidden = true;
-  document.getElementById("signupOtp").value = "";
-  currentUser = data.user;
-  guestMode = false;
-  await setAccount();
-  updateAccountArea();
-  showSection("profileSetup");
-  showMessage("تم تأكيد رقمك. كمّل ملفك الشخصي.");
 }
 
 async function logout() {
