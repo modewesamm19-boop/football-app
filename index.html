@@ -2061,10 +2061,6 @@
     body.auth-view .auth-brand:after{border:1px solid rgba(198,177,239,.28);background:linear-gradient(145deg,rgba(133,104,190,.48),rgba(80,59,120,.4));box-shadow:inset 0 1px rgba(255,255,255,.16),0 8px 22px rgba(67,45,108,.2);color:#f2eaff;backdrop-filter:blur(14px)}
     body.auth-view .auth-tabs{background:rgba(16,12,24,.56);backdrop-filter:blur(14px)}
     body.auth-view .auth-form .auth-switch,body.auth-view .auth-form .auth-skip{color:#d7c7f5!important;background:transparent!important}
-    /* Compact login: one identifier field, existing colors and signup page preserved. */
-    #login .auth-tabs, #login #loginPhonePrefix { display: none !important; }
-    #login .auth-phone-field { padding-inline: 10px; }
-    #login .auth-form .auth-terms { display: none; }
 
     /* More polished glass layout for login method, fields and actions. */
     body.auth-view .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:6px;margin:25px 0 22px;border:1px solid rgba(194,170,240,.2);border-radius:17px;background:linear-gradient(135deg,rgba(144,115,192,.13),rgba(49,37,68,.22));box-shadow:inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(18px)}
@@ -2759,14 +2755,20 @@
         <div class="auth-brand"><span><img src="./icon-192.png" alt=""></span><strong>وين نلعب؟</strong></div>
         <h2>أهلاً بيك!</h2>
         <p class="muted">أدخل بياناتك حتى تحجز ملعبك بسهولة.</p>
-        <label id="loginIdentifierLabel" for="loginIdentifier">البريد الإلكتروني أو رقم الهاتف</label>
-        <div class="auth-phone-field" id="loginPhoneField">
-          <input class="auth-identifier" id="loginIdentifier" type="text" inputmode="text" autocomplete="username" placeholder="البريد الإلكتروني أو رقم الهاتف" required>
+        <div class="auth-tabs" role="tablist" aria-label="طريقة تسجيل الدخول">
+          <button class="active" id="loginPhoneTab" type="button" role="tab" aria-selected="true" onclick="setAuthMode('login','phone')">رقم الهاتف</button>
+          <button id="loginEmailTab" type="button" role="tab" aria-selected="false" onclick="setAuthMode('login','email')">البريد الإلكتروني</button>
+        </div>
+        <label id="loginIdentifierLabel" for="loginIdentifier">رقم الهاتف</label>
+        <div class="auth-phone-field phone-mode" id="loginPhoneField">
+          <span class="phone-prefix" id="loginPhonePrefix" aria-hidden="true">🇮🇶 <b>+964</b></span>
+          <input class="auth-identifier" id="loginIdentifier" type="tel" inputmode="tel" autocomplete="username" placeholder="7xxxxxxxxx" required>
         </div>
         <label class="password-label" for="loginPassword">كلمة المرور</label>
         <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
-        <button class="primary auth-submit" type="submit">تسجيل الدخول</button>
-        <button class="auth-switch" type="button" onclick="signInWithFacebook()">تسجيل الدخول باستخدام Facebook</button>
+        <p class="auth-terms">بمواصلة تسجيل الدخول، أنت توافق على شروط استخدام تطبيق وين نلعب.</p>
+        <button class="primary auth-submit" type="submit">تسجيل الدخول</button><button class="auth-switch" type="button" onclick="signInWithFacebook()">تسجيل الدخول باستخدام Facebook</button>
+        <button class="auth-switch" type="button" onclick="showSection('signup')">إنشاء حساب جديد</button>
     </section>
     <section id="signup" class="section">
       <div class="auth-section">
@@ -4066,12 +4068,8 @@ async function signInWithFacebook() {
     console.error('Facebook Login Error:', error);
     showMessage('تعذر تسجيل الدخول بفيسبوك: ' + error.message);
   }
-}
-
-async function login() {
-  const loginValue = document.getElementById("loginIdentifier").value.trim();
-  const loginMode = loginValue.includes("@") ? "email" : "phone";
-  const parsed = parseAuthIdentifier(loginValue, loginMode);
+}async function login() {
+  const parsed = parseAuthIdentifier(document.getElementById("loginIdentifier").value, authModes.login);
   const password = document.getElementById("loginPassword").value;
   if (parsed.error) return showMessage(parsed.error);
   if (!password) return showMessage("اكتب كلمة المرور.");
