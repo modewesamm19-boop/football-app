@@ -2554,6 +2554,113 @@
     @media(max-width:480px){.team-player-option{grid-template-columns:auto minmax(0,1fr);gap:8px}.team-player-option select{grid-column:2;width:100%}.team-add-player-row{grid-template-columns:minmax(0,1fr) auto}.team-add-player-row select{grid-column:1}.team-add-player-row button{grid-column:2;grid-row:1/3}}
     @media(max-width:620px){.pitch-card-cover{height:210px}.pitch-photo-gallery img{height:125px}}
    </style>
+<style>
+/* Blue glass identity for MAL3AB */
+:root {
+  --blue-glass-bg: #041a32;
+  --blue-glass-panel: rgba(13, 70, 119, .70);
+  --blue-glass-border: rgba(151, 221, 255, .25);
+  --blue-glass-accent: #299cff;
+}
+body:not(.auth-view) {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(22,143,255,.30), transparent 36rem),
+    radial-gradient(ellipse at 90% 58%, rgba(0,105,220,.22), transparent 34rem),
+    linear-gradient(145deg,#062b50 0%,#041a32 56%,#07325b 100%) !important;
+  color: #f4faff;
+  position: relative;
+}
+body:not(.auth-view)::before {
+  content: "WHERE DO WE PLAY?     WHERE DO WE PLAY?     WHERE DO WE PLAY?";
+  white-space: pre-wrap;
+  position: fixed;
+  z-index: -1;
+  inset: -12%;
+  display: grid;
+  place-content: center;
+  pointer-events: none;
+  text-align: center;
+  transform: rotate(-17deg);
+  font: 900 clamp(42px,8vw,112px)/2.2 Arial,sans-serif;
+  letter-spacing: .09em;
+  color: rgba(112,190,255,.055);
+  -webkit-text-stroke: 1px rgba(143,207,255,.055);
+}
+body:not(.auth-view)::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: -8%;
+  pointer-events: none;
+  opacity: .17;
+  background:
+    linear-gradient(90deg,transparent calc(50% - 1px),rgba(133,202,255,.38) 50%,transparent calc(50% + 1px)),
+    linear-gradient(0deg,transparent calc(50% - 1px),rgba(133,202,255,.23) 50%,transparent calc(50% + 1px)),
+    radial-gradient(ellipse at center,transparent 0 18%,rgba(133,202,255,.34) 18.1% 18.25%,transparent 18.4%);
+  background-size: 920px 560px;
+  mask-image: radial-gradient(ellipse at center,black,transparent 78%);
+  animation: mal3abFieldDrift 48s linear infinite;
+}
+body:not(.auth-view) header,
+body:not(.auth-view) nav,
+body:not(.auth-view) .topbar,
+body:not(.auth-view) .bottom-nav,
+body:not(.auth-view) .card,
+body:not(.auth-view) .form,
+body:not(.auth-view) .match-card,
+body:not(.auth-view) .match-form,
+body:not(.auth-view) .pitch-detail-fact,
+body:not(.auth-view) .time-box,
+body:not(.auth-view) .guest-notice,
+body:not(.auth-view) .profile-drawer,
+body:not(.auth-view) .profile-drawer-action {
+  background-color: rgba(13, 70, 119, .62) !important;
+  border-color: var(--blue-glass-border) !important;
+  box-shadow: 0 14px 42px rgba(0,12,32,.25), inset 0 1px rgba(224,244,255,.09);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+body:not(.auth-view) header,
+body:not(.auth-view) nav,
+body:not(.auth-view) .topbar,
+body:not(.auth-view) .bottom-nav {
+  background-color: rgba(4, 27, 50, .82) !important;
+}
+body:not(.auth-view) button:not(.primary):not(.danger),
+body:not(.auth-view) .profileQuickBtn {
+  background-color: rgba(73,151,209,.15);
+  border-color: rgba(143,205,255,.28);
+  color: #e7f5ff;
+}
+body:not(.auth-view) button.primary,
+body:not(.auth-view) .primary,
+body:not(.auth-view) .profileQuickBtn.active {
+  background: linear-gradient(135deg,#8cddff,#258bed) !important;
+  border-color: rgba(177,226,255,.58) !important;
+  color: #04182b !important;
+  box-shadow: 0 8px 24px rgba(44,149,241,.28);
+}
+body:not(.auth-view) input,
+body:not(.auth-view) select,
+body:not(.auth-view) textarea {
+  background-color: rgba(5,28,50,.72) !important;
+  border-color: rgba(143,205,255,.30) !important;
+  color: #eff8ff !important;
+}
+body:not(.auth-view) input::placeholder,
+body:not(.auth-view) textarea::placeholder { color: #a9c7df; }
+body:not(.auth-view) a,
+body:not(.auth-view) .price,
+body:not(.auth-view) .accent { color: #9be4ff; }
+body:not(.auth-view) .profile-overlay { background: rgba(2,8,16,.72); }
+body:not(.auth-view) .ad-slide:after { background: linear-gradient(180deg,transparent,rgba(4,17,31,.82)); }
+@keyframes mal3abFieldDrift {
+  from { background-position: center,center,center; }
+  to { background-position: 920px 560px,920px 560px,center; }
+}
+@media (prefers-reduced-motion: reduce) { body:not(.auth-view)::after { animation:none; } }
+</style>
 </head>
 
 <body class="auth-view">
