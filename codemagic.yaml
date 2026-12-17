@@ -10,7 +10,7 @@ workflows:
       - name: Prepare app files
         script: |
           mkdir -p www
-          cp index.html manifest.json sw.js icon-192.png icon-512.png ad-booking-nearby.jpg ad-booking-easy.jpg ad-booking-tonight.jpg www/
+          cp index.html manifest.json sw.js icon-192.png icon-512.png mal3ab-icon-192.png mal3ab-icon-512.png ad-booking-nearby.jpg ad-booking-easy.jpg ad-booking-tonight.jpg www/
       - name: Install Capacitor and generate Android app
         script: |
           npm install
@@ -61,7 +61,7 @@ workflows:
       - name: Prepare app files
         script: |
           mkdir -p www
-          cp index.html manifest.json sw.js icon-192.png icon-512.png ad-booking-nearby.jpg ad-booking-easy.jpg ad-booking-tonight.jpg pitch-1.jpg pitch-2.jpg pitch-3.jpg www/
+          cp index.html manifest.json sw.js icon-192.png icon-512.png mal3ab-icon-192.png mal3ab-icon-512.png ad-booking-nearby.jpg ad-booking-easy.jpg ad-booking-tonight.jpg pitch-1.jpg pitch-2.jpg pitch-3.jpg www/
       - name: Install Capacitor and generate Android app
         script: |
           npm install
