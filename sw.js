@@ -1,4 +1,4 @@
-const CACHE_NAME = "wain-nel3ab-v30";
+const CACHE_NAME = "wain-nel3ab-v31";
 
 const FILES_TO_CACHE = [
   "/football-app/",
@@ -6,9 +6,9 @@ const FILES_TO_CACHE = [
   "/football-app/manifest.json",
   "/football-app/icon-192.png",
   "/football-app/icon-512.png",
-  "/football-app/ad-booking-nearby.jpg",
-  "/football-app/ad-booking-easy.jpg",
-  "/football-app/ad-booking-tonight.jpg",
+  "/football-app/ad-booking-nearby-blue.jpg",
+  "/football-app/ad-booking-easy-blue.jpg",
+  "/football-app/ad-booking-tonight-blue.jpg",
   "/football-app/pitch-1.jpg",
   "/football-app/pitch-2.jpg",
   "/football-app/pitch-3.jpg"
