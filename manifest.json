@@ -8,8 +8,8 @@
   "orientation": "portrait",
   "lang": "ar",
   "dir": "rtl",
-  "background_color": "#100b18",
-  "theme_color": "#100b18",
+  "background_color": "#06152d",
+  "theme_color": "#06152d",
   "icons": [
     {
       "src": "/football-app/icon-192.png",
