@@ -5572,6 +5572,8 @@ select option:checked,body.auth-view select option:checked,body:not(.auth-view) 
 /* Keep the blue visual identity in the layout while letting the promo photos read clearly. */
 #landingAds .ad-slide::before{background:transparent!important}
 #landingAds .ad-slide > img{filter:saturate(1.02) contrast(1.05)!important}
+#landingAds.ad-carousel{min-height:clamp(420px,48vw,520px)!important}
+#landingAds .ad-slide > img{object-position:center 25%!important}
 #landingAds .ad-slide::after{background:linear-gradient(270deg,rgba(5,18,33,.78) 0%,rgba(7,26,46,.48) 34%,rgba(8,35,58,.08) 75%,transparent 100%),linear-gradient(0deg,rgba(4,18,32,.14),transparent 45%)!important}
-@media(max-width:620px){#landingAds .ad-slide::after{background:linear-gradient(270deg,rgba(5,18,33,.76),rgba(7,26,46,.4) 49%,rgba(8,35,58,.06)),linear-gradient(0deg,rgba(4,18,32,.1),transparent 48%)!important}}
+@media(max-width:620px){#landingAds.ad-carousel{min-height:300px!important}#landingAds .ad-slide > img{object-position:center 32%!important}#landingAds .ad-slide::after{background:linear-gradient(270deg,rgba(5,18,33,.76),rgba(7,26,46,.4) 49%,rgba(8,35,58,.06)),linear-gradient(0deg,rgba(4,18,32,.1),transparent 48%)!important}}
 </style>
