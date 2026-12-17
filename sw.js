@@ -1,11 +1,11 @@
-const CACHE_NAME = "wain-nel3ab-v37";
+const CACHE_NAME = "wain-nel3ab-v36";
 
 const FILES_TO_CACHE = [
   "/football-app/",
   "/football-app/index.html",
   "/football-app/manifest.json",
-  "/football-app/mal3ab-icon-192.png",
-  "/football-app/mal3ab-icon-512.png",
+  "/football-app/icon-192.png",
+  "/football-app/icon-512.png",
   "/football-app/ad-booking-nearby-blue.jpg",
   "/football-app/ad-booking-easy-blue.jpg",
   "/football-app/ad-booking-tonight-blue.jpg",
@@ -56,8 +56,8 @@ self.addEventListener("fetch", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || "وين نلعب؟", {
       body: data.body || "عندك إشعار جديد",
-      icon: "/football-app/mal3ab-icon-192.png",
-      badge: "/football-app/mal3ab-icon-192.png",
+      icon: "/football-app/icon-192.png",
+      badge: "/football-app/icon-192.png",
       data: { url: data.url || "/football-app/" }
     })
   );

@@ -8,17 +8,17 @@
   "orientation": "portrait",
   "lang": "ar",
   "dir": "rtl",
-  "background_color": "#071b31",
-  "theme_color": "#07518d",
+  "background_color": "#100b18",
+  "theme_color": "#100b18",
   "icons": [
     {
-      "src": "/football-app/mal3ab-icon-192.png",
+      "src": "/football-app/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/football-app/mal3ab-icon-512.png",
+      "src": "/football-app/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
