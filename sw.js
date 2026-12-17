@@ -1,4 +1,4 @@
-const CACHE_NAME = "wain-nel3ab-v37";
+const CACHE_NAME = "wain-nel3ab-v38";
 
 const FILES_TO_CACHE = [
   "/football-app/",
@@ -70,4 +70,5 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(clients.openWindow(event.notification.data?.url || "/football-app/"));
 });
+
 
