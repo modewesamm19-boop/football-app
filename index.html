@@ -2662,35 +2662,39 @@ body:not(.auth-view) .ad-slide:after { background: linear-gradient(180deg,transp
 @media (prefers-reduced-motion: reduce) { body:not(.auth-view)::after { animation:none; } }
 </style>
 
-  <style id="wayn-login-animation-style">
-    /* Integrated branded football animation for the sign-in screen */
-    #login.auth-section {
-      display: flex; flex-direction: column; align-items: center;
-      width: min(100% - 28px, 520px); max-width: 520px;
-      margin: clamp(10px, 2.5vh, 24px) auto 34px;
-      gap: 0;
+  <style id="wayn-login-greeting-animation-style">
+    /* Small animated mascot beside the login greeting only */
+    #login .auth-greeting {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      width: 100%;
+      margin: 8px 0 4px;
+      direction: rtl;
     }
-    #login .auth-motion {
-      position: relative; isolation: isolate; width: min(100%, 310px);
-      margin: 0 auto -9px; display: grid; place-items: center;
-      pointer-events: none; overflow: hidden;
-      border-radius: 28px;
-      background: radial-gradient(ellipse at 50% 78%, rgba(42,157,224,.16), transparent 58%);
+    #login .auth-greeting h2 {
+      margin: 0 !important;
+      flex: 0 1 auto;
     }
-    #login .auth-motion img {
-      display: block; width: 100%; height: auto; max-height: 300px;
-      object-fit: contain; border: 0; border-radius: 24px;
-      filter: drop-shadow(0 12px 28px rgba(0,0,0,.18));
+    #login .auth-greeting img {
+      display: block;
+      width: 68px;
+      height: 68px;
+      flex: 0 0 68px;
+      object-fit: cover;
+      object-position: center;
+      border: 1px solid rgba(93, 190, 232, .28);
+      border-radius: 14px;
+      background: #061830;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, .2);
     }
-    #login .auth-form { position: relative; z-index: 1; }
     @media (max-width: 600px) {
-      #login.auth-section { margin-top: 8px; gap: 0; }
-      #login .auth-motion { width: min(78vw, 270px); margin-bottom: -7px; }
-      #login .auth-motion img { max-height: 260px; }
-      #login .auth-form { padding-top: 22px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #login .auth-motion img { animation: none; }
+      #login .auth-greeting img {
+        width: 60px;
+        height: 60px;
+        flex-basis: 60px;
+      }
     }
   </style>
 
@@ -2899,12 +2903,12 @@ body:not(.auth-view) .ad-slide:after { background: linear-gradient(180deg,transp
       <div id="pitchDetailContent"></div>
     </section>
     <section id="login" class="section auth-section active">
-      <div class="auth-motion" aria-hidden="true">
-        <img src="./login-footballer.gif" alt="" width="414" height="413" fetchpriority="high" decoding="async">
-      </div>
       <form class="form auth-form" onsubmit="event.preventDefault(); login()">
         <div class="auth-brand"><span><img src="./icon-192.png" alt=""></span><strong>وين نلعب؟</strong></div>
-        <h2>أهلاً بيك!</h2>
+        <div class="auth-greeting">
+          <h2>أهلاً بيك!</h2>
+          <img src="./login-footballer.gif" alt="لاعب كرة قدم متحرك" width="68" height="68" fetchpriority="high" decoding="async">
+        </div>
         <p class="muted">أدخل بياناتك حتى تحجز ملعبك بسهولة.</p>
         <label for="loginIdentifier">البريد الإلكتروني</label>
         <input id="loginIdentifier" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" required>
