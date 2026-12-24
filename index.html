@@ -3970,13 +3970,22 @@ async function activateShopAccount(ownerId) {
 
 async function loadPitches() {
   const container = document.getElementById("pitchList");
-  const { data, error } = await supabaseClient.from("pitches").select("id,name,location,price,photo_paths").order("id");
+  const { data, error } = await supabaseClient.from("pitches").select("id,name,location,price,photo_paths,pitch_type,features,owner").order("id");
   if (error) {
     console.error("loadPitches:", error);
     container.innerHTML = "<p>تعذر تحميل الملاعب.</p>";
     return;
   }
-  pitches = (data || []).map(pitch => ({ ...pitch, price: PITCH_HOURLY_RATE }));
+  // Keep the three original demo pitches visually unchanged; use Supabase values for the added/real pitches.
+  const legacyPitchNames = new Set(["ملعب الجوهرة", "ملعب أرينا", "ملعب الكابتينو"]);
+  pitches = (data || []).map(pitch => ({
+    ...pitch,
+    price: legacyPitchNames.has(pitch.name) ? PITCH_HOURLY_RATE : (Number(pitch.price) > 0 ? Number(pitch.price) : PITCH_HOURLY_RATE),
+    displayType: String(pitch.pitch_type || "").trim() || PITCH_TYPE_LABEL,
+    displayFeatures: Array.isArray(pitch.features) && pitch.features.length
+      ? pitch.features
+      : PITCH_FEATURES
+  }));
   renderPitches();
 }
 
@@ -4001,7 +4010,7 @@ function renderPitches() {
     const isIllustrative = !firstPhoto;
     const coverPhoto = firstPhoto ? pitchPhotoPublicUrl(firstPhoto) : pitchDefaultPhoto(pitch);
     const cover = `<div class="pitch-card-cover"><img src="${escapeHTML(coverPhoto)}" alt="صورة ${escapeHTML(pitch.name)}" loading="lazy">${isIllustrative ? '<span class="pitch-demo-badge">صورة توضيحية</span>' : ""}</div>`;
-    return `<article class="card pitch-card">${cover}<div class="pitch-card-body"><h3>⚽ ${escapeHTML(pitch.name)}</h3><span class="pitch-type-badge">${PITCH_TYPE_LABEL}</span><p class="muted">⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p class="price">${formatPrice(PITCH_HOURLY_RATE)} <small>للساعة</small></p><div class="pitch-card-actions"><button type="button" onclick="showPitchDetails(${Number(pitch.id)})">تفاصيل الملعب</button><button class="primary" onclick="bookPitch(${Number(pitch.id)})">احجز الآن ←</button></div></div></article>`;
+    return `<article class="card pitch-card">${cover}<div class="pitch-card-body"><h3>⚽ ${escapeHTML(pitch.name)}</h3><span class="pitch-type-badge">${escapeHTML(pitch.displayType)}</span><p class="muted">⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p class="price">${formatPrice(pitch.price)} <small>للساعة</small></p><div class="pitch-card-actions"><button type="button" onclick="showPitchDetails(${Number(pitch.id)})">تفاصيل الملعب</button><button class="primary" onclick="bookPitch(${Number(pitch.id)})">احجز الآن ←</button></div></div></article>`;
   }).join("");
 }
 
@@ -4012,11 +4021,11 @@ function showPitchDetails(pitchId) {
   const content = document.getElementById("pitchDetailContent");
   const location = pitch.location || "كربلاء";
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
-  const features = PITCH_FEATURES.map(feature => `<span class="pitch-feature">✓ ${escapeHTML(feature)}</span>`).join("");
+  const features = (Array.isArray(pitch.displayFeatures) ? pitch.displayFeatures : PITCH_FEATURES).map(feature => `<span class="pitch-feature">✓ ${escapeHTML(feature)}</span>`).join("");
   const photos = (Array.isArray(pitch.photo_paths) ? pitch.photo_paths : []).slice(0, 5);
   const galleryPhotos = photos.length ? photos : [pitchDefaultPhoto(pitch)];
   const gallery = `<div class="pitch-photo-gallery">${galleryPhotos.map((path, index) => `<img src="${escapeHTML(photos.length ? pitchPhotoPublicUrl(path) : path)}" alt="${escapeHTML(pitch.name)} - صورة ${index + 1}" loading="lazy">`).join("")}</div>${photos.length ? "" : '<p class="muted">صورة توضيحية مؤقتة؛ صاحب الملعب يگدر يبدّلها بصوره الحقيقية.</p>'}`;
-  content.innerHTML = `<article class="card pitch-details-card"><div class="pitch-detail-mark" aria-hidden="true">⚽</div><h3>${escapeHTML(pitch.name)}</h3>${gallery}<p class="muted">${PITCH_TYPE_LABEL} · مرافق الملعب</p><div class="pitch-detail-facts"><div class="pitch-detail-fact"><span>الموقع</span><strong>${escapeHTML(location)}</strong><br><a href="${mapUrl}" target="_blank" rel="noopener noreferrer">عرض الموقع على الخريطة ↗</a></div><div class="pitch-detail-fact"><span>سعر الحجز</span><strong>${formatPrice(PITCH_HOURLY_RATE)} للساعة الواحدة</strong></div><div class="pitch-detail-fact"><span>مدة الحجز</span><strong>ساعة واحدة لكل موعد</strong></div><div class="pitch-detail-fact"><span>نوع الملعب</span><strong>${PITCH_TYPE_LABEL}</strong></div></div><h3>مرافق الملعب</h3><div class="pitch-features">${features}</div><p class="muted">اختَر اليوم والساعة بعد الضغط على الحجز.</p><div class="pitch-card-actions"><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">اختيار موعد وحجز الملعب</button><button type="button" onclick="sharePitchQr(${Number(pitch.id)})">مشاركة QR</button></div></article>`;
+  content.innerHTML = `<article class="card pitch-details-card"><div class="pitch-detail-mark" aria-hidden="true">⚽</div><h3>${escapeHTML(pitch.name)}</h3>${gallery}<p class="muted">${escapeHTML(pitch.displayType)} · مرافق الملعب</p><div class="pitch-detail-facts"><div class="pitch-detail-fact"><span>الموقع</span><strong>${escapeHTML(location)}</strong><br><a href="${mapUrl}" target="_blank" rel="noopener noreferrer">عرض الموقع على الخريطة ↗</a></div><div class="pitch-detail-fact"><span>سعر الحجز</span><strong>${formatPrice(pitch.price)} للساعة الواحدة</strong></div><div class="pitch-detail-fact"><span>مدة الحجز</span><strong>ساعة واحدة لكل موعد</strong></div><div class="pitch-detail-fact"><span>نوع الملعب</span><strong>${escapeHTML(pitch.displayType)}</strong></div></div><h3>مرافق الملعب</h3><div class="pitch-features">${features}</div><p class="muted">اختَر اليوم والساعة بعد الضغط على الحجز.</p><div class="pitch-card-actions"><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">اختيار موعد وحجز الملعب</button><button type="button" onclick="sharePitchQr(${Number(pitch.id)})">مشاركة QR</button></div></article>`;
   showSection("pitchDetails");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -4030,7 +4039,7 @@ function showSharedPitch(pitchId) {
   const hasPhoto = Array.isArray(pitch.photo_paths) && pitch.photo_paths.length > 0;
   const photo = hasPhoto ? pitchPhotoPublicUrl(pitch.photo_paths[0]) : pitchDefaultPhoto(pitch);
   const content = document.getElementById("sharedPitchContent");
-  content.innerHTML = `<article class="shared-pitch-card"><img class="shared-pitch-photo" src="${escapeHTML(photo)}" alt="صورة ملعب ${escapeHTML(pitch.name)}">${hasPhoto ? "" : '<p class="muted" style="padding:0 22px">صورة توضيحية مؤقتة</p>'}<div class="shared-pitch-info"><h1>${escapeHTML(pitch.name)}</h1><p>${PITCH_TYPE_LABEL}</p><p>⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p>${formatPrice(PITCH_HOURLY_RATE)} <small>للساعة</small></p><div class="shared-pitch-actions"><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">احجز الآن</button><button type="button" onclick="showPitchDetails(${Number(pitch.id)})">تفاصيل الملعب</button></div></div></article>`;
+  content.innerHTML = `<article class="shared-pitch-card"><img class="shared-pitch-photo" src="${escapeHTML(photo)}" alt="صورة ملعب ${escapeHTML(pitch.name)}">${hasPhoto ? "" : '<p class="muted" style="padding:0 22px">صورة توضيحية مؤقتة</p>'}<div class="shared-pitch-info"><h1>${escapeHTML(pitch.name)}</h1><p>${escapeHTML(pitch.displayType)}</p><p>⌖ ${escapeHTML(pitch.location || "كربلاء")}</p><p>${formatPrice(pitch.price)} <small>للساعة</small></p><div class="shared-pitch-actions"><button class="primary" type="button" onclick="bookPitch(${Number(pitch.id)})">احجز الآن</button><button type="button" onclick="showPitchDetails(${Number(pitch.id)})">تفاصيل الملعب</button></div></div></article>`;
   showSection("sharedPitchView");
   document.body.classList.add("qr-pitch-view");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -4080,7 +4089,7 @@ function openBookingContact(pitch, date, time) {
   overlay.className = "time-overlay";
   const box = document.createElement("div");
   box.className = "time-box";
-  box.innerHTML = `<h2>بيانات الحجز</h2><p>${escapeHTML(pitch.name)}</p><p class="muted">التاريخ: ${escapeHTML(date)} · الوقت: ${escapeHTML(time)}</p><p class="muted">مدة الحجز ساعة واحدة · ${formatPrice(PITCH_HOURLY_RATE)}</p><label>الاسم الكامل</label><input id="customerName" maxlength="100" placeholder="اكتب اسمك"><label>رقم الهاتف</label><input id="customerPhone" type="tel" maxlength="30" placeholder="07xxxxxxxxx"><button class="primary" id="confirmBooking">تأكيد الحجز</button><button onclick="this.closest('.time-overlay').remove()">إغلاق</button>`;
+  box.innerHTML = `<h2>بيانات الحجز</h2><p>${escapeHTML(pitch.name)}</p><p class="muted">التاريخ: ${escapeHTML(date)} · الوقت: ${escapeHTML(time)}</p><p class="muted">مدة الحجز ساعة واحدة · ${formatPrice(pitch.price)}</p><label>الاسم الكامل</label><input id="customerName" maxlength="100" placeholder="اكتب اسمك"><label>رقم الهاتف</label><input id="customerPhone" type="tel" maxlength="30" placeholder="07xxxxxxxxx"><button class="primary" id="confirmBooking">تأكيد الحجز</button><button onclick="this.closest('.time-overlay').remove()">إغلاق</button>`;
   overlay.appendChild(box);
   document.body.appendChild(overlay);
   box.querySelector("#confirmBooking").onclick = () => {
